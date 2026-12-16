@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+package-lock.json linguist-generated=true
+content/** linguist-generated=true
+public/favicon.svg linguist-generated=true
+public/brand/*.svg linguist-generated=true
+src/brand/wordmark.ts linguist-generated=true

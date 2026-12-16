@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+.vite
+*.log
+*.tsbuildinfo
+.eslintcache
+.env
+.env.*
+.idea
+.vscode
+.DS_Store

@@ -1,20 +1,17 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
+import { HOME_SOURCE } from '../content/home'
 import type { NavItem } from '../content/nav'
 import { site } from '../content/site'
 import { useMarkdown } from '../hooks/useMarkdown'
 import { DEFAULT_LOCALE } from '../i18n/locales'
 import { useLocale } from '../i18n/useLocale'
 import { extractHeadings } from '../lib/markdown.ts'
-import { Hero } from './Hero'
 import { Icon } from './Icon'
 import { Markdown } from './Markdown'
-import { MicroAgents } from './MicroAgents'
 import { PageNav } from './PageNav'
 import { Toc } from './Toc'
-import { VideoSection } from './VideoSection'
 
-const HOME_SOURCE = 'README.md'
 const HOME_LEAD = /^# .+\n+\*\*[^\n]+\*\*\n+/
 
 export function DocPage({ page }: { page: NavItem }) {
@@ -34,11 +31,15 @@ export function DocPage({ page }: { page: NavItem }) {
   }, [isHome, title])
 
   const ready = text !== null
+  const arrived = useRef(false)
   useEffect(() => {
     if (!ready) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const behavior: ScrollBehavior = arrived.current && !reduced ? 'smooth' : 'auto'
+    arrived.current = true
     const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null
-    if (target) target.scrollIntoView()
-    else window.scrollTo(0, 0)
+    if (target) target.scrollIntoView({ behavior })
+    else window.scrollTo({ top: 0, behavior })
   }, [ready, hash, key])
 
   const showNotice = ready && locale !== DEFAULT_LOCALE && !translated
@@ -47,9 +48,6 @@ export function DocPage({ page }: { page: NavItem }) {
     <>
       <main className="content" id="content">
         <article className="doc">
-          {isHome && <Hero />}
-          {isHome && <MicroAgents />}
-          {isHome && <VideoSection />}
           {!translated && (
             <a
               className="edit-link"

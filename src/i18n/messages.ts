@@ -61,6 +61,24 @@ export interface Messages {
   vizAgent: string
   vizDomains: string[]
   vizProbe: string
+  landingAnnounceTag: string
+  landingAnnounce: string
+  docsCue: string
+  connectTitle: string
+  connectLead: string
+  connectClients: string
+  connectTransport: string
+  connectRemote: string
+  connectLocal: string
+  connectOther: string
+  connectClone: string
+  connectCopy: string
+  connectCopied: string
+  connectNoteRemote: string
+  connectNoteLocal: string
+  connectCaps: string
+  connectTools: { name: string; text: string }[]
+  connectMore: string
   sections: Record<string, string>
   pages: Record<string, string>
 }
@@ -126,6 +144,30 @@ const en: Messages = {
   vizAgent: 'agent',
   vizDomains: ['memory', 'disk', 'network'],
   vizProbe: 'injected anomaly',
+  landingAnnounceTag: 'New',
+  landingAnnounce: 'MCP server for AI agents',
+  docsCue: 'Documentation',
+  connectTitle: 'Connect your AI agent',
+  connectLead: 'Let Claude, Cursor or any MCP client read these docs, so it installs and uses Sysora from the real pages instead of guessing.',
+  connectClients: 'AI client',
+  connectTransport: 'Connection',
+  connectRemote: 'Remote URL',
+  connectLocal: 'Local process',
+  connectOther: 'Any client',
+  connectClone: 'Get the server',
+  connectCopy: 'Copy',
+  connectCopied: 'Copied',
+  connectNoteRemote: 'Read only, no login. It serves the documentation of this site, so the agent reads the same pages you do.',
+  connectNoteLocal: 'Runs on your machine from a clone of this repository and needs Node 22.18 or newer.',
+  connectCaps: 'What the agent gets',
+  connectTools: [
+    { name: 'get_install_guide', text: 'How to install Sysora: npm, a release binary, Docker, Kubernetes, systemd or a Rust dependency.' },
+    { name: 'search_docs', text: 'Full text search across every page, by section.' },
+    { name: 'read_doc', text: 'One page, or one section of it, as markdown.' },
+    { name: 'list_docs', text: 'Every page, grouped like the sidebar.' },
+    { name: 'sysora://docs/…', text: 'Each page as a resource, plus the install-sysora prompt.' },
+  ],
+  connectMore: 'How the MCP server works',
   sections: {},
   pages: {},
 }
@@ -191,6 +233,30 @@ const pt: Messages = {
   vizAgent: 'agente',
   vizDomains: ['memória', 'disco', 'rede'],
   vizProbe: 'anomalia injetada',
+  landingAnnounceTag: 'Novo',
+  landingAnnounce: 'Servidor MCP para agentes de IA',
+  docsCue: 'Documentação',
+  connectTitle: 'Conecte seu agente de IA',
+  connectLead: 'Deixe o Claude, o Cursor ou qualquer cliente MCP ler esta documentação, para instalar e usar o Sysora a partir das páginas reais, sem adivinhar.',
+  connectClients: 'Cliente de IA',
+  connectTransport: 'Conexão',
+  connectRemote: 'URL remota',
+  connectLocal: 'Processo local',
+  connectOther: 'Outro cliente',
+  connectClone: 'Baixe o servidor',
+  connectCopy: 'Copiar',
+  connectCopied: 'Copiado',
+  connectNoteRemote: 'Somente leitura, sem login. Serve a documentação deste site, então o agente lê as mesmas páginas que você.',
+  connectNoteLocal: 'Roda na sua máquina a partir de um clone deste repositório e precisa do Node 22.18 ou mais novo.',
+  connectCaps: 'O que o agente recebe',
+  connectTools: [
+    { name: 'get_install_guide', text: 'Como instalar o Sysora: npm, binário de release, Docker, Kubernetes, systemd ou dependência Rust.' },
+    { name: 'search_docs', text: 'Busca em texto completo em todas as páginas, por seção.' },
+    { name: 'read_doc', text: 'Uma página, ou uma seção dela, em markdown.' },
+    { name: 'list_docs', text: 'Todas as páginas, agrupadas como na barra lateral.' },
+    { name: 'sysora://docs/…', text: 'Cada página como recurso, mais o prompt install-sysora.' },
+  ],
+  connectMore: 'Como funciona o servidor MCP',
   sections: {
     Introduction: 'Introdução',
     Concepts: 'Conceitos',
@@ -304,6 +370,30 @@ const es: Messages = {
   vizAgent: 'agente',
   vizDomains: ['memoria', 'disco', 'red'],
   vizProbe: 'anomalía inyectada',
+  landingAnnounceTag: 'Nuevo',
+  landingAnnounce: 'Servidor MCP para agentes de IA',
+  docsCue: 'Documentación',
+  connectTitle: 'Conecta tu agente de IA',
+  connectLead: 'Deja que Claude, Cursor o cualquier cliente MCP lea esta documentación, para instalar y usar Sysora desde las páginas reales, sin adivinar.',
+  connectClients: 'Cliente de IA',
+  connectTransport: 'Conexión',
+  connectRemote: 'URL remota',
+  connectLocal: 'Proceso local',
+  connectOther: 'Otro cliente',
+  connectClone: 'Obtén el servidor',
+  connectCopy: 'Copiar',
+  connectCopied: 'Copiado',
+  connectNoteRemote: 'Solo lectura, sin inicio de sesión. Sirve la documentación de este sitio, así que el agente lee las mismas páginas que tú.',
+  connectNoteLocal: 'Se ejecuta en tu máquina desde un clon de este repositorio y necesita Node 22.18 o posterior.',
+  connectCaps: 'Qué recibe el agente',
+  connectTools: [
+    { name: 'get_install_guide', text: 'Cómo instalar Sysora: npm, binario de release, Docker, Kubernetes, systemd o dependencia de Rust.' },
+    { name: 'search_docs', text: 'Búsqueda de texto completo en todas las páginas, por sección.' },
+    { name: 'read_doc', text: 'Una página, o una sección de ella, en markdown.' },
+    { name: 'list_docs', text: 'Todas las páginas, agrupadas como en la barra lateral.' },
+    { name: 'sysora://docs/…', text: 'Cada página como recurso, más el prompt install-sysora.' },
+  ],
+  connectMore: 'Cómo funciona el servidor MCP',
   sections: {
     Introduction: 'Introducción',
     Concepts: 'Conceptos',

@@ -5,6 +5,7 @@ import { useLocale } from '../i18n/useLocale'
 import { Icon } from './Icon'
 
 const COLLAPSED_BY_DEFAULT = new Set(['Crates', 'Decisions'])
+const REVEAL_MARGIN_PX = 8
 
 interface SidebarProps {
   open: boolean
@@ -17,7 +18,13 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const navRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    navRef.current?.querySelector('.nav-link.active')?.scrollIntoView({ block: 'nearest' })
+    const nav = navRef.current
+    const active = nav?.querySelector('.nav-link.active')
+    if (!nav || !active) return
+    const box = nav.getBoundingClientRect()
+    const item = active.getBoundingClientRect()
+    if (item.top < box.top) nav.scrollTop -= box.top - item.top + REVEAL_MARGIN_PX
+    else if (item.bottom > box.bottom) nav.scrollTop += item.bottom - box.bottom + REVEAL_MARGIN_PX
   }, [path])
 
   return (

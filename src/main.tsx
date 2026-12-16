@@ -12,6 +12,7 @@ import './styles/glass.css'
 import './styles/layout.css'
 import './styles/prose.css'
 import './styles/components.css'
+import './styles/landing.css'
 import './styles/highlight.css'
 
 const root = document.getElementById('root')

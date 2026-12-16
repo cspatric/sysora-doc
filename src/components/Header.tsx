@@ -1,25 +1,29 @@
 import { Link, NavLink } from 'react-router-dom'
 import { pageBySource } from '../content/nav'
 import { site } from '../content/site'
+import { useScrolled } from '../hooks/useScrolled'
 import { useTheme } from '../hooks/useTheme'
 import { useLocale } from '../i18n/useLocale'
 import { Icon } from './Icon'
 import { Logo } from './Logo'
 
 interface HeaderProps {
+  autoHide: boolean
   onOpenMenu: () => void
   onOpenSearch: () => void
 }
 
 const TOP_LINKS = ['README.md', 'docs/cli.md', 'docs/roadmap.md']
+const REVEAL_AFTER_PX = 64
 
-export function Header({ onOpenMenu, onOpenSearch }: HeaderProps) {
+export function Header({ autoHide, onOpenMenu, onOpenSearch }: HeaderProps) {
   const { theme, toggle } = useTheme()
   const { messages, localize, labelOf } = useLocale()
+  const scrolled = useScrolled(REVEAL_AFTER_PX)
   const themeLabel = theme === 'dark' ? messages.lightMode : messages.darkMode
 
   return (
-    <header className="header">
+    <header className={`header${autoHide && !scrolled ? ' is-hidden' : ''}`}>
       <div className="header-inner">
         <button type="button" className="icon-button menu-button" onClick={onOpenMenu} aria-label={messages.openNavigation}>
           <Icon name="menu" size={22} />
@@ -41,6 +45,7 @@ export function Header({ onOpenMenu, onOpenSearch }: HeaderProps) {
               </NavLink>
             )
           })}
+          <Link to={{ pathname: localize('/'), hash: 'connect' }}>MCP</Link>
         </nav>
         <button type="button" className="search-trigger" onClick={onOpenSearch} aria-label={messages.searchPlaceholder}>
           <Icon name="search" size={18} />

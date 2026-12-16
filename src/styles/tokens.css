@@ -36,7 +36,7 @@
   --glass-solid: oklch(0.975 0 0);
   --glass-blur: 18px;
   --well: oklch(0 0 0 / 0.04);
-  --viz-background: 247 248 247;
+  --viz-background: 255 255 255;
   --viz-line: 0 128 44;
   --viz-hot: 0 82 28;
   --viz-text: 18 24 20;
@@ -67,7 +67,7 @@
   --glass-strong: oklch(0.2 0 0 / 0.72);
   --glass-solid: oklch(0.2 0 0);
   --well: oklch(0 0 0 / 0.38);
-  --viz-background: 8 10 9;
+  --viz-background: 10 10 10;
   --viz-line: 0 196 68;
   --viz-hot: 132 255 170;
   --viz-text: 232 242 235;

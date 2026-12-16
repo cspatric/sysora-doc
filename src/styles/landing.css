@@ -139,17 +139,7 @@
 }
 
 .landing-visual {
-  position: relative;
   min-width: 0;
-}
-
-.landing-visual::before {
-  content: '';
-  position: absolute;
-  inset: -14% -10%;
-  z-index: -1;
-  background: radial-gradient(closest-side, var(--ambient), transparent);
-  pointer-events: none;
 }
 
 .viz {
@@ -159,35 +149,9 @@
 .viz-stage {
   position: relative;
   aspect-ratio: 6 / 5;
-  overflow: hidden;
-  border-radius: 1.5rem;
-  background:
-    linear-gradient(180deg, var(--glass), transparent 55%),
-    rgb(var(--viz-background) / 0.6);
   color: rgb(var(--viz-text));
   cursor: crosshair;
   touch-action: pan-y;
-}
-
-.viz-stage::before,
-.viz-stage::after {
-  position: absolute;
-  color: rgb(var(--viz-dim) / 0.7);
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  line-height: 1;
-  content: '+';
-  pointer-events: none;
-}
-
-.viz-stage::before {
-  right: 1.1rem;
-  bottom: 0.85rem;
-}
-
-.viz-stage::after {
-  top: 3.4rem;
-  left: 1.1rem;
 }
 
 .viz-stage canvas {
@@ -209,9 +173,9 @@
 }
 
 .viz-tag {
-  top: 1.05rem;
-  left: 1.1rem;
-  max-width: calc(100% - 2.2rem);
+  top: 0;
+  left: 0;
+  max-width: 100%;
   display: flex;
   align-items: center;
   gap: 0.55rem;
@@ -230,15 +194,15 @@
 }
 
 .viz-equation {
-  top: 2.6rem;
-  right: 1.1rem;
+  top: 1.7rem;
+  right: 0;
   color: rgb(var(--viz-text) / 0.78);
   font-size: 0.75rem;
 }
 
 .viz-update {
-  bottom: 0.9rem;
-  left: 1.1rem;
+  bottom: 0;
+  left: 0;
   color: rgb(var(--viz-dim));
   font-size: 0.75rem;
 }
@@ -637,8 +601,7 @@
     aspect-ratio: 4 / 3;
   }
 
-  .viz-equation,
-  .viz-stage::after {
+  .viz-equation {
     display: none;
   }
 }

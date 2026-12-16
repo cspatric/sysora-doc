@@ -36,7 +36,8 @@
     "sync": "node scripts/sync-docs.mjs",
     "brand": "node scripts/build-brand.mjs",
     "brand:png": "sh scripts/render-brand.sh",
-    "mcp": "node mcp/server.ts"
+    "mcp": "node mcp/server.ts",
+    "mcp:http": "node mcp/server.ts --http"
   },
   "dependencies": {
     "@fontsource/instrument-sans": "^5.3.1",

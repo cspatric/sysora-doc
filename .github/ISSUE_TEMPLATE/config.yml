@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/cspatric/sysora-doc/security/policy
+    about: Do not open a public issue for a vulnerability. Read the security policy and report it privately.
+  - name: A synced page says something wrong about Sysora
+    url: https://github.com/cspatric/sysora/issues/new/choose
+    about: The pages under content/ are copied from the Sysora repository. Report a mistake in their text there, so that the fix reaches every reader of the project.
+  - name: A problem with the Sysora agent itself
+    url: https://github.com/cspatric/sysora/issues/new/choose
+    about: This repository holds the documentation site and its MCP server, not the agent.

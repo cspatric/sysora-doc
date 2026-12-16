@@ -1,0 +1,64 @@
+name: Bug report
+description: The site or the MCP server does not work as expected
+title: "bug: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report security vulnerabilities here. Follow the security policy and report them privately.
+        This repository holds the documentation site and its MCP server. A mistake in the text of a synced page belongs to the Sysora repository, and a problem with the agent too.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Site layout or theme
+        - Navigation, sidebar or table of contents
+        - Search
+        - Language switcher or a translation
+        - Markdown rendering, code blocks or diagrams
+        - Home figure or presentation video
+        - MCP server
+        - Content sync
+        - Build or CI
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Page or tool
+      description: The address of the page, or the MCP tool and its arguments.
+    validations:
+      required: false
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and system, or Node version
+      description: For example Firefox 130 on Linux, or the output of `node --version` for the MCP server.
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened and what did you expect
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The smallest set of steps that shows the problem.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues
+          required: true
+        - label: What I pasted contains no secrets, tokens or personal data
+          required: true

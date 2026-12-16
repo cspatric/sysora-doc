@@ -323,17 +323,10 @@
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   align-items: start;
-  gap: 1.5rem;
+  gap: clamp(2rem, 5vw, 5rem);
   width: min(100% - 3rem, 78rem);
   margin: 0 auto;
-  padding: 1rem 0 4.5rem;
-}
-
-.showcase-card {
-  min-width: 0;
-  padding: 1.5rem;
-  border-radius: 1.5rem;
-  scroll-margin-top: var(--header-clearance);
+  padding: 2rem 0 5rem;
 }
 
 .landing-showcase > :first-child {
@@ -341,13 +334,18 @@
   top: var(--header-clearance);
 }
 
-.showcase-card h2 {
-  margin: 0 0 1rem;
+.connect {
+  min-width: 0;
+  scroll-margin-top: var(--header-clearance);
+}
+
+.connect h2 {
+  margin: 0 0 0.75rem;
   color: var(--heading);
-  font-size: 1.25rem;
+  font-size: 1.75rem;
   font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
 .docs-start {
@@ -389,7 +387,6 @@
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: 1px solid var(--glass-edge);
   border-radius: 1rem;
   background: #000000;
 }
@@ -411,7 +408,6 @@
   justify-content: center;
   gap: 0.35rem;
   padding: 1rem;
-  border-style: dashed;
   background: var(--well);
   color: var(--muted-foreground);
   text-align: center;
@@ -448,7 +444,6 @@
 
 .is-placeholder .video-play {
   background: var(--glass-hover);
-  box-shadow: inset 0 0 0 1px var(--glass-edge-strong);
   color: var(--text-secondary);
 }
 
@@ -474,15 +469,11 @@
   font-size: 0.8rem;
 }
 
-.connect h2 {
-  margin-bottom: 0.6rem;
-  font-size: 1.6rem;
-}
-
 .connect-lead {
-  margin: 0 0 1.25rem;
+  max-width: 38rem;
+  margin: 0 0 1.5rem;
   color: var(--text-secondary);
-  font-size: 0.95rem;
+  font-size: 1rem;
   line-height: 1.6;
 }
 
@@ -491,45 +482,42 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem 0.75rem;
-  margin: 0 0 0.9rem;
+  gap: 0.35rem 1.5rem;
+  margin: 0 0 1rem -0.65rem;
 }
 
 .connect-tabs,
-.segmented {
-  display: inline-flex;
+.connect-transport {
+  display: flex;
   flex-wrap: wrap;
   gap: 0.15rem;
-  padding: 0.25rem;
-  border: 1px solid var(--glass-edge);
-  border-radius: 0.9rem;
-  background: var(--glass);
 }
 
 .connect-tabs button,
-.segmented button {
-  padding: 0.35rem 0.8rem;
+.connect-transport button {
+  padding: 0.3rem 0.65rem;
   border: 0;
-  border-radius: 0.65rem;
+  border-radius: 0.6rem;
   background: transparent;
-  color: var(--text-secondary);
-  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
 }
 
+.connect-transport button {
+  font-size: 0.8125rem;
+}
+
 .connect-tabs button:hover,
-.segmented button:hover {
+.connect-transport button:hover {
   color: var(--heading);
 }
 
 .connect-tabs button[aria-selected='true'],
-.segmented button[aria-pressed='true'] {
+.connect-transport button[aria-pressed='true'] {
   background: var(--glass-hover);
-  box-shadow:
-    inset 0 0 0 1px var(--glass-edge-strong),
-    var(--glass-shine);
   color: var(--heading);
 }
 
@@ -545,8 +533,7 @@
 }
 
 .code-panel {
-  overflow: hidden;
-  border: 1px solid var(--glass-edge);
+  position: relative;
   border-radius: 1rem;
   background: var(--well);
 }
@@ -555,13 +542,9 @@
   margin-top: 0.6rem;
 }
 
-.code-panel-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.4rem 0.5rem 0.4rem 1rem;
-  border-bottom: 1px solid var(--glass-edge);
+.code-panel-label {
+  display: block;
+  padding: 0.8rem 5.5rem 0 1.1rem;
   color: var(--muted-foreground);
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -569,7 +552,7 @@
 
 .code-panel pre {
   margin: 0;
-  padding: 0.95rem 1.1rem;
+  padding: 0.95rem 5.5rem 0.95rem 1.1rem;
   overflow-x: auto;
   color: var(--prose);
   font-family: var(--font-mono);
@@ -578,6 +561,10 @@
   tab-size: 2;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.code-panel-label + pre {
+  padding-top: 0.35rem;
 }
 
 .code-panel code {
@@ -590,13 +577,19 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.3rem 0.65rem;
-  border: 1px solid var(--glass-edge);
+  border: 0;
   border-radius: 0.6rem;
-  background: var(--glass);
-  color: var(--text-secondary);
+  background: transparent;
+  color: var(--muted-foreground);
   font-family: var(--font-sans);
   font-size: 0.75rem;
   cursor: pointer;
+}
+
+.code-panel .copy-button {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
 }
 
 .copy-button:hover {
@@ -633,62 +626,10 @@
 }
 
 .connect-note {
-  margin: 0.9rem 0 0;
+  margin: 1rem 0 0;
   color: var(--muted-foreground);
   font-size: 0.8125rem;
   line-height: 1.55;
-}
-
-.connect-caps-title {
-  margin: 1.4rem 0 0.6rem;
-  color: var(--muted-foreground);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.connect-caps {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.connect-caps li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  min-width: 0;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--glass-edge);
-  border-radius: 0.8rem;
-  background: var(--glass);
-}
-
-.connect-caps li:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-}
-
-.connect-caps code {
-  color: var(--link);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  overflow-wrap: anywhere;
-}
-
-.connect-caps span {
-  color: var(--text-secondary);
-  font-size: 0.8125rem;
-  line-height: 1.45;
-}
-
-.connect-more {
-  display: inline-block;
-  margin-top: 1rem;
-  font-size: 0.8125rem;
 }
 
 @media (min-width: 1001px) and (max-height: 860px) {
@@ -745,14 +686,6 @@
   .viz-equation,
   .viz-stage::after {
     display: none;
-  }
-
-  .showcase-card {
-    padding: 1.1rem;
-  }
-
-  .connect-caps {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

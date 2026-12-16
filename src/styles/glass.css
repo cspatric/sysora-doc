@@ -1,8 +1,7 @@
 .glass,
 .header-inner,
 .language-switcher,
-.search-dialog,
-.showcase-card {
+.search-dialog {
   border: 1px solid var(--glass-edge);
   background: var(--glass);
   box-shadow: var(--glass-shine), var(--glass-shadow);
@@ -27,8 +26,7 @@
   .chip,
   .header-inner,
   .language-switcher,
-  .search-dialog,
-  .showcase-card {
+  .search-dialog {
     background: var(--glass-solid);
   }
 }
@@ -38,8 +36,7 @@
   .chip,
   .header-inner,
   .language-switcher,
-  .search-dialog,
-  .showcase-card {
+  .search-dialog {
     background: var(--glass-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

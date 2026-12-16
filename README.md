@@ -85,7 +85,7 @@ Keep a clear space around the logo equal to the diameter of the green point, and
 The home page is a landing page that scrolls into the documentation:
 
 1. **Hero.** One screen with the logo, the headline, the calls to action, the version and the figure. The header is hidden here.
-2. **Showcase.** The presentation video on the left, which stays in view while the panel on the right is read, and the panel that shows how to connect an AI agent.
+2. **Showcase.** The presentation video on the left, which stays in view while the text on the right is read, and how to connect an AI agent: one tab per client and one command to copy. Neither sits in a card.
 3. **Documentation.** A divider, then the sidebar, the text of the Sysora readme and the table of contents, like any other page. The text starts after the title, the lead line and the status callout of the readme, which the hero replaces (`src/lib/homeLead.ts`). The model context server still serves the whole readme.
 
 The glass header appears after the page scrolls 64 pixels, and while it holds keyboard focus, so a keyboard user can always reach it. It hides only on the home page, and every documentation page keeps it in view. The scroll cue and the pill under the logo link to `#documentation` and `#connect`. The code is in `src/components/Landing.tsx` and `src/components/Header.tsx`, and the styles are in `src/styles/landing.css`.
@@ -102,7 +102,7 @@ In the hero, the home page draws a wireframe surface on a canvas: an anomaly lan
 
 ## Presentation video
 
-The showcase of the home page has a Presentation card, next to the connect panel. It shows a placeholder until a video is set in `src/config/video.ts`:
+The showcase of the home page shows the presentation video next to the connect panel. It shows a placeholder until a video is set in `src/config/video.ts`:
 
 ```ts
 export const presentationVideo: PresentationVideo | null = {

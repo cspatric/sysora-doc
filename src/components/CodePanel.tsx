@@ -14,10 +14,7 @@ export function CodePanel({ destination, language, code }: CodePanelProps) {
 
   return (
     <div className="code-panel">
-      <div className="code-panel-bar">
-        <span>{destination}</span>
-        <CopyButton text={code} />
-      </div>
+      {language !== 'bash' && <span className="code-panel-label">{destination}</span>}
       <pre tabIndex={0}>
         <code>
           {tokens.map((token, index) => (
@@ -27,6 +24,7 @@ export function CodePanel({ destination, language, code }: CodePanelProps) {
           ))}
         </code>
       </pre>
+      <CopyButton text={code} />
     </div>
   )
 }

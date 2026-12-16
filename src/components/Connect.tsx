@@ -46,7 +46,7 @@ export function Connect() {
   }
 
   return (
-    <section className="connect showcase-card" id="connect" aria-labelledby={`${id}-title`}>
+    <section className="connect" id="connect" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>{messages.connectTitle}</h2>
       <p className="connect-lead">{messages.connectLead}</p>
 
@@ -72,7 +72,7 @@ export function Connect() {
         </div>
 
         {transports.length > 1 && (
-          <div className="segmented" role="group" aria-label={messages.connectTransport}>
+          <div className="connect-transport" role="group" aria-label={messages.connectTransport}>
             {transports.map((entry) => (
               <button key={entry} type="button" aria-pressed={entry === transport} onClick={() => setTransport(entry)}>
                 {entry === 'remote' ? messages.connectRemote : messages.connectLocal}
@@ -92,21 +92,12 @@ export function Connect() {
         <CodePanel destination={snippet.destination} language={snippet.language} code={snippet.code} />
       </div>
 
-      <p className="connect-note">{transport === 'remote' ? messages.connectNoteRemote : messages.connectNoteLocal}</p>
-
-      <p className="connect-caps-title">{messages.connectCaps}</p>
-      <ul className="connect-caps">
-        {messages.connectTools.map((tool) => (
-          <li key={tool.name}>
-            <code>{tool.name}</code>
-            <span>{tool.text}</span>
-          </li>
-        ))}
-      </ul>
-
-      <a className="connect-more" href={`${DOCS_REPOSITORY}#mcp-server-for-ai-agents`} target="_blank" rel="noreferrer noopener">
-        {messages.connectMore}
-      </a>
+      <p className="connect-note">
+        {transport === 'remote' ? messages.connectNoteRemote : messages.connectNoteLocal}{' '}
+        <a href={`${DOCS_REPOSITORY}#mcp-server-for-ai-agents`} target="_blank" rel="noreferrer noopener">
+          {messages.connectMore}
+        </a>
+      </p>
     </section>
   )
 }

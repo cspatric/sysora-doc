@@ -69,8 +69,6 @@ export interface Messages {
   connectCopied: string
   connectNoteRemote: string
   connectNoteLocal: string
-  connectCaps: string
-  connectTools: { name: string; text: string }[]
   connectMore: string
   sections: Record<string, string>
   pages: Record<string, string>
@@ -143,16 +141,8 @@ const en: Messages = {
   connectClone: 'Get the server',
   connectCopy: 'Copy',
   connectCopied: 'Copied',
-  connectNoteRemote: 'Read only, no login. It serves the documentation of this site, so the agent reads the same pages you do.',
+  connectNoteRemote: 'Read only, no login.',
   connectNoteLocal: 'Runs on your machine from a clone of this repository and needs Node 22.18 or newer.',
-  connectCaps: 'What the agent gets',
-  connectTools: [
-    { name: 'get_install_guide', text: 'How to install Sysora: npm, a release binary, Docker, Kubernetes, systemd or a Rust dependency.' },
-    { name: 'search_docs', text: 'Full text search across every page, by section.' },
-    { name: 'read_doc', text: 'One page, or one section of it, as markdown.' },
-    { name: 'list_docs', text: 'Every page, grouped like the sidebar.' },
-    { name: 'sysora://docs/…', text: 'Each page as a resource, plus the install-sysora prompt.' },
-  ],
   connectMore: 'How the MCP server works',
   sections: {},
   pages: {},
@@ -225,16 +215,8 @@ const pt: Messages = {
   connectClone: 'Baixe o servidor',
   connectCopy: 'Copiar',
   connectCopied: 'Copiado',
-  connectNoteRemote: 'Somente leitura, sem login. Serve a documentação deste site, então o agente lê as mesmas páginas que você.',
+  connectNoteRemote: 'Somente leitura, sem login.',
   connectNoteLocal: 'Roda na sua máquina a partir de um clone deste repositório e precisa do Node 22.18 ou mais novo.',
-  connectCaps: 'O que o agente recebe',
-  connectTools: [
-    { name: 'get_install_guide', text: 'Como instalar o Sysora: npm, binário de release, Docker, Kubernetes, systemd ou dependência Rust.' },
-    { name: 'search_docs', text: 'Busca em texto completo em todas as páginas, por seção.' },
-    { name: 'read_doc', text: 'Uma página, ou uma seção dela, em markdown.' },
-    { name: 'list_docs', text: 'Todas as páginas, agrupadas como na barra lateral.' },
-    { name: 'sysora://docs/…', text: 'Cada página como recurso, mais o prompt install-sysora.' },
-  ],
   connectMore: 'Como funciona o servidor MCP',
   sections: {
     Introduction: 'Introdução',
@@ -355,16 +337,8 @@ const es: Messages = {
   connectClone: 'Obtén el servidor',
   connectCopy: 'Copiar',
   connectCopied: 'Copiado',
-  connectNoteRemote: 'Solo lectura, sin inicio de sesión. Sirve la documentación de este sitio, así que el agente lee las mismas páginas que tú.',
+  connectNoteRemote: 'Solo lectura, sin inicio de sesión.',
   connectNoteLocal: 'Se ejecuta en tu máquina desde un clon de este repositorio y necesita Node 22.18 o posterior.',
-  connectCaps: 'Qué recibe el agente',
-  connectTools: [
-    { name: 'get_install_guide', text: 'Cómo instalar Sysora: npm, binario de release, Docker, Kubernetes, systemd o dependencia de Rust.' },
-    { name: 'search_docs', text: 'Búsqueda de texto completo en todas las páginas, por sección.' },
-    { name: 'read_doc', text: 'Una página, o una sección de ella, en markdown.' },
-    { name: 'list_docs', text: 'Todas las páginas, agrupadas como en la barra lateral.' },
-    { name: 'sysora://docs/…', text: 'Cada página como recurso, más el prompt install-sysora.' },
-  ],
   connectMore: 'Cómo funciona el servidor MCP',
   sections: {
     Introduction: 'Introducción',

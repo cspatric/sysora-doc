@@ -14,7 +14,7 @@ The documentation site of [Sysora](https://github.com/cspatric/sysora), and an M
 - **Site.** React, Vite and TypeScript. A landing page that scrolls into the documentation, a glass header that appears on scroll, a sidebar, a table of contents that follows the scroll, full text search, a black and white theme in the style of meetpatric.dev, a figure of micro-agents, a slot for a presentation video, a panel that shows how to connect an AI agent, three interface languages, Mermaid diagrams, highlighted code with copy buttons and previous and next links.
 - **MCP server.** Four read-only tools, one resource per page and one prompt, served over stdio or over streamable HTTP from the same synced content.
 
-Both are generated from the markdown that is committed in the Sysora repository. Nothing in `content/` is written by hand. Translations live apart, in `translations/`. The Sysora commit that the content comes from is in `content/manifest.json`, and the footer of every page shows it.
+Both are generated from the markdown that is committed in the Sysora repository. Nothing in `content/` is written by hand. Translations live apart, in `translations/`. The Sysora commit that the content comes from is in `content/manifest.json`.
 
 ## Run the site
 

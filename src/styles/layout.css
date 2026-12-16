@@ -158,6 +158,7 @@
   max-width: var(--page-width);
   margin: 0 auto;
   padding-top: var(--header-clearance);
+  padding-bottom: 5rem;
 }
 
 .layout.is-home {
@@ -288,18 +289,6 @@
 
 .toc-level-3 a {
   padding-left: 0.85rem;
-}
-
-.footer {
-  margin-top: auto;
-  padding: 3rem 1.25rem 2.5rem;
-  color: var(--muted-foreground);
-  font-size: 0.8125rem;
-  text-align: center;
-}
-
-.footer p {
-  margin: 0.2rem 0;
 }
 
 .language-switcher {

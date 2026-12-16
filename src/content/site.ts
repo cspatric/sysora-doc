@@ -11,5 +11,3 @@ export interface Site {
 }
 
 export const site: Site = manifest
-
-export const repositoryName = site.repository.replace(/^https?:\/\/github\.com\//, '')

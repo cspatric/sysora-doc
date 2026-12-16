@@ -33,8 +33,6 @@ export interface Messages {
   notFoundHome: string
   notFoundSearch: string
   untranslated: string
-  footerSnapshot: (repository: string, commit: string, license: string) => string
-  footerProposal: string
   diagramDrawing: string
   diagramFailed: string
   heroTitle: string
@@ -105,8 +103,6 @@ const en: Messages = {
   notFoundHome: 'Back to the overview',
   notFoundSearch: 'or press / to search.',
   untranslated: 'This page has not been translated yet. The original English version is shown below.',
-  footerSnapshot: (repository, commit, license) => `Documentation of ${repository} at commit ${commit}, licensed under ${license}.`,
-  footerProposal: 'Sysora is a proposal with one part built: the v0.1 observer agent. Figures in these pages are targets, not results.',
   diagramDrawing: 'Drawing diagram…',
   diagramFailed: 'The diagram could not be drawn:',
   heroTitle: 'Autonomous infrastructure intelligence',
@@ -177,8 +173,6 @@ const pt: Messages = {
   notFoundHome: 'Voltar para a visão geral',
   notFoundSearch: 'ou pressione / para buscar.',
   untranslated: 'Esta página ainda não foi traduzida. A versão original em inglês é exibida abaixo.',
-  footerSnapshot: (repository, commit, license) => `Documentação de ${repository} no commit ${commit}, sob a licença ${license}.`,
-  footerProposal: 'O Sysora é uma proposta com uma parte construída: o agente observador da v0.1. Os números destas páginas são metas, não resultados.',
   diagramDrawing: 'Desenhando o diagrama…',
   diagramFailed: 'Não foi possível desenhar o diagrama:',
   heroTitle: 'Inteligência autônoma de infraestrutura',
@@ -297,8 +291,6 @@ const es: Messages = {
   notFoundHome: 'Volver a la visión general',
   notFoundSearch: 'o pulsa / para buscar.',
   untranslated: 'Esta página todavía no está traducida. Se muestra la versión original en inglés.',
-  footerSnapshot: (repository, commit, license) => `Documentación de ${repository} en el commit ${commit}, con licencia ${license}.`,
-  footerProposal: 'Sysora es una propuesta con una parte construida: el agente observador de la v0.1. Las cifras de estas páginas son objetivos, no resultados.',
   diagramDrawing: 'Dibujando el diagrama…',
   diagramFailed: 'No se pudo dibujar el diagrama:',
   heroTitle: 'Inteligencia autónoma de infraestructura',

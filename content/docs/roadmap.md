@@ -1,0 +1,329 @@
+# Roadmap
+
+> Proposal. Milestones are ordered by dependency, not by date, and no milestone is complete until its acceptance criteria are met with **real tests and benchmarks**. v0.1 is built. The model pack format, planned for v0.2, was built early so that models plug into the agent as observers. Everything else below is a plan that waits for approval. The reasons for each item are in the [gap analysis](gap-analysis.md).
+
+## Guiding rule
+
+Treat the specification as vision and constraints, **not** as an instruction to build everything at once. Every milestone states what it builds on, which experiment judges it, what it must achieve to count as done, and what it may cost in CPU and memory. A milestone whose experiment fails is reduced, made opt-in or dropped, and the negative result is published. The primary success criterion is the one in the [research plan](research-plan.md#principles): understanding and investigating environments the system has not seen, at minimal overhead and with minimal dependence on a large model.
+
+## How the roadmap is organized
+
+Two tracks run in parallel and meet at the Hub.
+
+- **Host track, M0 to M10.** The per-host agent: honest data, scheduling and budgets, perception, entities, features and models, investigation, and the Hub.
+- **Intelligence track, I0 to I9.** The part that reasons with language models, writes code and, when authorized, acts: providers, the harness, tools and policy, the Reasoner, code intelligence, the sandbox, the Coder, MCP, training, and typed remediation.
+
+Each milestone below has the same fields.
+
+| Field | Meaning |
+|---|---|
+| Delivers | What exists afterwards |
+| Reuses | What of v0.1 or an earlier milestone it builds on, so that working code is not rewritten |
+| Judged by | The experiments of the [research plan](research-plan.md#experiments) |
+| Acceptance | What must be true. A number marked *target* is a proposal to validate |
+| Budget | What it may cost, against the [budgets](budgets.md) |
+| Closes | The gaps of the [gap analysis](gap-analysis.md) |
+
+```mermaid
+flowchart LR
+  subgraph HOST["Host track"]
+    M0["M0 Honest data"] --> M8a["M8a Recorder, replay, Lab"]
+    M0 --> M1["M1 Governor and schedules"]
+    M1 --> M2["M2 Processes, cgroups, identity"]
+    M2 --> M3["M3 Storage and memory depth"]
+    M3 --> M4["M4 Network, kernel log, units"]
+    M4 --> M5["M5 Event-driven sources"]
+    M2 --> M6["M6 Knowledge graph"]
+    M8a --> M7["M7 Features and inference"]
+    M7 --> M8b["M8b Datasets and training"]
+    M5 --> M9["M9 Host agents and probes"]
+    M6 --> M9
+    M9 --> M10["M10 Hub and escalation"]
+  end
+  subgraph INTEL["Intelligence track"]
+    I0["I0 Providers and init"] --> I1["I1 Harness core"]
+    I1 --> I2["I2 Tools, grants, policy"]
+    I2 --> I3["I3 Reasoner"]
+    I2 --> I4["I4 Code intelligence"]
+    I2 --> I5["I5 Sandbox"]
+    I4 --> I6["I6 Coder"]
+    I5 --> I6
+    I2 --> I7["I7 MCP server"]
+    I1 --> I8["I8 Trajectories and training"]
+    I2 --> I9["I9 Typed remediation"]
+  end
+  M10 --> I3
+  M8b --> I8
+```
+
+### Release themes
+
+A version is cut when the gates of its milestones pass. The themes keep the names of the earlier roadmap where they still fit.
+
+| Version | Theme | Host track | Intelligence track | Experiments |
+|---|---|---|---|---|
+| v0.1 | Observer agent | Close-out and M0 | | E1 first run, E11 and E12 started |
+| v0.2 | Lab and first models | M8a, M7, M8b | I0 | E0, E6, E7 |
+| v0.3 | Budgeted perception | M1 to M5 | I1 | E1 to E5 |
+| v0.4 | Entities, investigation and the Hub | M6, M9, M10 | I2, I3 | E8 to E10 |
+| v0.5 | Code intelligence and the Coder | | I4, I5, I6 | E13, E14 |
+| v0.6 | MCP and typed remediation | | I7, I9 | E16, E11 |
+| v0.7 | Public Lab, Bench and training | Releases with provenance | I8 | E15 |
+| v0.8+ | Research | Temporal graph learning, federated learning with privacy and robustness to poisoning, distillation, world models | | |
+
+The order inside the host track is a dependency order. In particular M8a, the recorder and replay, comes right after M0, because every later claim needs it ([experiment E0](research-plan.md#e0-recorder-replay-and-baselines)).
+
+## v0.1 — Observer agent
+
+- Rust agent reading procfs/sysfs/cgroups and journald.
+- CLI, normalized collection, ring buffer, agent health.
+- Overhead tests.
+- **No LLM and no write actions.**
+
+Status of the delivery criteria above, and of what was added while building them:
+
+- [x] Rust agent that reads procfs, sysfs and cgroup v2 with 13 collectors.
+- [ ] journald collection. Moves to M4 with the kernel log.
+- [x] Normalized collection into a bounded series store, a ring buffer of 360 points per series by default.
+- [x] The `sysora` command line: `init`, `agent`, `stop`, `run`, `snapshot`, `status`, `incidents`, `diagnose`, `health`, `doctor`, `config`, `models`, `replay`, `trace` and `version`. `agent start` and `stop` run and stop a background agent, see [ADR 0020](adr/0020-process-control-through-the-status-file.md). `init` is the interactive setup for the settings that exist today, see [I0](#i0-providers-credentials-and-sysora-init).
+- [x] Agent health: a status file, the agent's own vitals as series, and `sysora health` as a container probe.
+- [ ] Overhead tests. A first smoke measurement exists ([Observability](observability.md#first-measurement)), and `make footprint` repeats it. The benchmark on a 4 GB host with a workload, with and without the agent, has not been run, so the targets in [Observability](observability.md#initial-targets-to-validate-not-guarantees) are still unvalidated. This is the first run of experiment E1.
+- [x] No LLM and no write actions. The agent only reads.
+- [x] Detectors on the host: threshold, forecast, anomaly and shift, with 47 default rules, hysteresis, and incidents grouped by domain.
+- [ ] A memory and disk detector compared against a baseline, as the guiding rule asks. The detectors exist and are unit tested, and no comparison has been made. This is experiment E0.
+- [x] Records as JSON lines on stdout and in a rotating file.
+- [x] Strict TOML configuration ([ADR 0009](adr/0009-toml-configuration.md)).
+- [x] Offline detection of provider, orchestrator, container runtime and virtualization, and `HostPaths` for observing a node from a pod ([ADR 0008](adr/0008-cloud-native-agent-contract.md)).
+- [x] Packaging files: a Dockerfile, a hardened systemd unit and a Kubernetes DaemonSet, and CI with formatting, clippy, tests, docs, the minimum Rust version and cargo-deny.
+- [x] A published release. The pre-release `v0.1.0-alpha.1` of 2026-12-14 has static binaries for x86_64 and aarch64 and the image on `ghcr.io`. It was cut before M0 was accepted and before the first E1 run, so it is an alpha. The three npm packages were published by hand the same day.
+- [ ] The container image and the DaemonSet run on a real cluster. The amd64 image has run in Docker on one host, and the DaemonSet has not run anywhere.
+- [x] Pulled forward from v0.2: the model pack format, the loader with integrity checks and memory budget, and the model observer, tested with synthetic weights ([ADR 0007](adr/0007-models-and-detectors-as-observers.md)). No trained model exists.
+- [ ] Configuration reload on SIGHUP. Moves to M1, and keeps the last good configuration when a reload fails.
+
+The details of what exists are in [Observability](observability.md#what-the-v01-agent-collects) and in [Deployment](deployment.md).
+
+## Host track
+
+### M0. Honest data and a versioned record
+
+- **Delivers.** The data quality model of [ADR 0011](adr/0011-explicit-data-quality-and-capability-registry.md): window results that say `Ready`, `Insufficient` or `Unavailable`, series states, and a capability registry with six states and reasons. Records of schema version 2 with a boot identifier, a sequence number and evidence references. Read deadlines for the reads that can block, such as `statvfs`. Monotonic intervals for rates. The defects MC-1 to MC-4 and MC-6 to MC-12 of the [gap analysis](gap-analysis.md#metric-correctness) fixed, each with a regression test. Fuzz targets for every parser, golden files captured on real kernels, and a cross-check script against `iostat`, `free`, `vmstat` and `df`.
+- **Reuses.** All of v0.1. The change touches `telemetry`, `event-engine`, `observers` and `collectors`, and keeps their shape.
+- **Judged by.** E11 and E12 start here. E1 runs on v0.1 for the first time.
+- **Acceptance.** Every evaluator has a test for each data state. No metric is emitted that the kernel documents as undefined, and the catalog test enforces it. A record can be checked for gaps and replays. Golden files from at least six distribution and kernel combinations pass. At least an hour of fuzzing per parser in the nightly build with no panic or hang. A hung mount, simulated, does not stop the round. *Target:* at most 0.5 MiB more resident memory and 0.05% of a core more than v0.1.
+- **Budget.** Within the [envelope](budgets.md#the-envelope), with the registry costing microseconds per round.
+- **Closes.** DM-1 to DM-5, SC-1, MC-1 to MC-4, MC-6 to MC-14, TE-1, TE-2.
+- **Status.** Partly done. Built, each with tests: the capability registry and its reporting through the collection report, the status file and `sysora status`; counters that reset interrupt their series, and every rate uses a monotonic interval; the detectors and the model observer hold an episode when data is stale or short, and count outcomes; records carry a schema version, a boot identifier and a sequence number; findings carry the windows they rest on, with the interruption that cut a window short; mounts are probed under a deadline; the defects MC-1 to MC-6 and MC-8 to MC-12 are fixed, and MC-14 for read size, ranges and sibling isolation; a cross-check script compares the metrics with `free`, `df`, `vmstat`, `iostat` and `ss`, and agreed on the one host it has run on. The overhead against v0.1 was measured on that host twice ([Observability](observability.md#overhead-against-v01)). The first time it was 0.7 MiB to 0.8 MiB more resident memory, which misses the target, 0.01 points more CPU at the 10 second default, which meets it, and 0.08 to 0.20 points more at one second, which does not. The filesystem collector then began to keep its probe threads between rounds. The second time the agent used 0.9 MiB to 1.3 MiB more resident memory than v0.1, which still misses the target, and at most 0.05 points more CPU at one second and 0.01 at the default, which meets it ([the probe pool](observability.md#the-probe-pool)). A damaged-file test, `crates/collectors/tests/robustness.rs`, runs every collector on the files of a fake host after seeded random mutations and fails on a panic or on an impossible value. It runs on every pull request with 400 seeds, and the scheduled workflow `.github/workflows/nightly.yml` runs it every day in release mode with 150,000 seeds, starting from a new seed each day. This is random mutation testing and not coverage-guided fuzzing, and it damages only the files that the collectors read, so it stands in for the parser fuzzing for now. The nightly workflow is new and has not run on GitHub yet. Not done: golden files from real kernels, the nightly hour of coverage-guided fuzzing, the cross-check on other hosts, the capability state of the inputs of a finding, a fix for the memory overhead or a revised target, and MC-7, which waits for experiment E5. The acceptance above is therefore not met yet.
+
+### M1. Governor, schedules and bounded flow
+
+- **Delivers.** Independent per-source schedules, first fixed per cost class and then adaptive. The [governor](budgets.md#the-governor) with its four levels. A bounded queue and a counted drop policy for every sink. Quotas per owner in the store, and coarser history tiers. Persisted compact baselines. Internal observability: queue depth, drops, per-stage latency, caps that were hit. Configuration reload that keeps the last good configuration.
+- **Reuses.** The `Schedule`, the collector set with its health and backoff, the store and the status file.
+- **Judged by.** E1 and E3.
+- **Acceptance.** The envelope holds under the idle, web and memory-pressure loads of E1. With every budget halved the governor reaches Conserve or Minimal within three windows and stays within the reduced budget to within 10%. An adaptive policy becomes the default only if it meets the E3 criterion. A test enumerates every queue and cap in the agent and fails if one is unbounded.
+- **Budget.** Tiers 6 MiB and queues 8 MiB of the budget table.
+- **Closes.** SC-2 to SC-7, DM-6, DM-7, IN-6, TE-3.
+
+### M2. Processes, cgroups and identity
+
+- **Delivers.** The entity table with stable identity: process identifier plus start time, cgroup identifier, unit and container derived from cgroup paths. A process scan tiered by cost with top consumers and growth rates. Bounded cgroup discovery with `memory.events`, `io.stat`, `pids` and pressure totals. Generic container identification with optional kubelet enrichment, and no cluster credentials.
+- **Reuses.** `HostPaths`, the cgroup parsers, the rate tracker.
+- **Judged by.** E1 and E2.
+- **Acceptance.** Identity survives process identifier reuse in a property test. Each signal group is on by default only if it passes E2 and fits its row of the budget, and is opt-in otherwise. The scan stays inside the process and cgroup share of the budget with 100,000 processes from a fixture (E11).
+- **Budget.** 8 MiB for process and cgroup state.
+- **Closes.** PC-1 to PC-3 (totals), EN-1.
+
+### M3. Storage and memory depth
+
+- **Delivers.** Read-only detection including `emergency_ro`, the discard and flush fields, RAID state where present. Commit accounting, slab, dirty and writeback, page tables, reclaim and thrashing counters. A per-CPU view. Pressure per cgroup. Exhaustion forecasting on the long-horizon tiers with an honest interval.
+- **Reuses.** The disk, filesystem, memory and vmstat collectors and the forecast evaluator.
+- **Judged by.** E2 and E5.
+- **Acceptance.** The E5 criterion: at least 25% lower error than v0.1, or equal error with at least 50% fewer false alarms, with a stated 80% interval that covers between 75% and 85%. Otherwise the interval is labeled uncalibrated and no probability is shown. Every group passes E2 or is opt-in.
+- **Closes.** PC-4, PC-6, PC-11, MC-7.
+
+### M4. Network, kernel log, units and hardware
+
+- **Delivers.** `TcpExt`, UDP buffer errors, softnet, socket states and conntrack statistics. Socket diagnostics for queues, states and owners. A `/dev/kmsg` reader gated by capability for OOM victims and I/O errors. Journald as an optional source. Unit state derived from cgroup paths first. Hardware health where the host has it, and cloud network allowances where the provider is known.
+- **Reuses.** The network, TCP and cloud detection modules.
+- **Judged by.** E2.
+- **Acceptance.** Each group passes E2 or is opt-in. Every source reports a documented Unsupported or Denied state on hosts that cannot provide it, never a zero. The kernel log reader is rate limited and bounded.
+- **Closes.** PC-5, PC-7, PC-8, PC-12, EN-3 (sockets), v0.1 journald item.
+
+### M5. Event-driven sources
+
+- **Delivers.** Pressure triggers, cgroup event files, mount changes, kernel log events and, where permitted, netlink groups for routes, devices and process lifecycle, each with a polled reconciliation.
+- **Judged by.** E4.
+- **Acceptance.** The E4 criterion: median onset-to-detection no worse than polling at 1 second plus 100 ms, CPU no more than polling at 10 seconds plus 0.05% of a core, and no more missed events than the reconciliation.
+- **Closes.** PC-3 (triggers), PC-9.
+
+### M6. Temporal knowledge graph
+
+- **Delivers.** The bounded graph of entities and relations, with observed edges kept apart from inferred ones, lifecycle times, and graph queries that become tools in M9.
+- **Reuses.** The entity table of M2.
+- **Judged by.** E8.
+- **Acceptance.** Observed edges with recall of at least 95% and precision of at least 99% in at most 0.1% of one core and within the 24 MiB graph budget. Inferred edges ship only if they beat the correlation baseline by at least 0.15 precision at 5 on topologies that were not used for tuning.
+- **Closes.** EN-2, EN-4.
+
+### M7. Feature interface and inference
+
+- **Delivers.** The feature specification, a Rust implementation and Python golden vectors that both pass. The inference runtime, chosen by measurement and recorded in an ADR. Model pack v2: several named outputs, calibration metadata, the feature specification by reference. Shadow mode for new models.
+- **Reuses.** The pack loader, integrity checks, memory budget and the model observer.
+- **Judged by.** A runtime benchmark of binary size, resident memory, operator coverage and latency, and then E6.
+- **Acceptance.** Features agree between Rust and Python within a stated tolerance on the golden vectors. *Target:* inference of at most 5 ms on the reference host R2 and the models within the 100 MB budget. The host build still passes the dependency rules of [Modules](modules.md#layers-and-rules).
+- **Closes.** IN-1, IN-2, IN-4, IN-5.
+
+### M8. Lab, recorder, replay and training
+
+M8a comes right after M0. M8b comes after M7.
+
+- **M8a delivers.** A recorder sink, deterministic replay through `Agent::tick(at)`, the baselines B0 to B2, the metrics code with no point-adjust, a Lab runner for the fault catalog and a report generator.
+- **M8b delivers.** Datasets with data cards, the training pipeline under `ml/` for the self-supervised encoder, calibration and per-host adaptation, model cards, and export to packs.
+- **Status.** Partly done. The recorder and the replay are built, as a trace of each round's samples and series interruptions, the `sysora replay` and `sysora trace` commands and `Agent::replay` ([recording and replay](recording.md), [ADR 0016](adr/0016-traces-as-the-input-of-the-analysis.md)). Replaying a recorded run reproduces its records, and replaying a trace three times gives identical bytes, both checked by tests. The writer costs about 23 microseconds a round, and a round is about 2.2 kilobytes on a real host. The evaluation code reads traces, alerts and fault timelines, scores alerts per event with bootstrap intervals and no point-adjust, and implements the baseline B1; B0 is `sysora replay` ([evaluating a detector](evaluation.md)). The Lab exists as two scripts, `scripts/lab-run.sh` and `scripts/lab-campaign.sh`, which inject `cpu-burn` and `memory-cgroup`, write the timelines and repeat a run into a campaign. Not built: the baseline B2, the Lab runner for the rest of the fault catalog, the report generator, and any result on real faults. M8b has its first piece, `sysora-ml train`, which replays traces into the windows of the agent, labels them, splits the runs, trains a perceptron with numpy, scores it against two baselines and writes a pack and a report ([training a model](training.md)). It ran on synthetic runs and once on 13 recorded runs from one host, where the agent and the trainer gave the same alarm rounds and the model did not beat a threshold. Not built of M8b: datasets with data cards, the self-supervised encoder, calibration, per-host adaptation and model cards.
+- **Judged by.** E0, then E6 and E7.
+- **Acceptance.** Replaying a trace three times gives byte-identical records. The recorder costs at most 0.1% of one core and 4 MiB. The baseline table exists with intervals. A model ships only if it meets E6, and the agent ships the statistical calibration alone if the personalization arms fail E7.
+- **Closes.** IN-3, IN-7, TE-4.
+
+### M9. Host agents, probes and case files
+
+- **Delivers.** `sysora-probes`, the typed read-only tools with a declared cost and risk. `sysora-cognition`: the blackboard, the policy trait, and the sentinel, investigator and cartographer agents with a generic, mechanism-level hypothesis set. Information gain per cost as the first policy, with its baselines. The case file builder. On-demand probes such as `smaps_rollup`.
+- **Reuses.** The store, the graph, the evaluators and the models as inputs, and the status and health machinery.
+- **Judged by.** E9.
+- **Acceptance.** The E9 criterion: at least 90% of the accuracy of running every tool, with at most 40% of its CPU time and at most half its tool calls, and better than the fixed order and the random policy. No tool call outside its budget or risk class. Investigations stay within 250 ms per tool call, 2 seconds of CPU and ten percent of a core, as the budget states.
+- **Closes.** CG-1 to CG-4, PC-10, DM-5 (content).
+
+### M10. Hub and escalation
+
+- **Delivers.** `sysora-protocol` and `sysora-hub`: an outbound mutually authenticated channel with a per-host revocable credential, a bounded spool and store-and-forward, case file storage, a fleet view and the first Console and CLI views. The wire protocol ADR. An optional OpenTelemetry sink. The release trust chain: signed artifacts, provenance and a bill of materials.
+- **Judged by.** E10 together with I3, plus loss, duplication and partition tests.
+- **Acceptance.** Delivery at least once, with duplicates removed by boot identifier and sequence. A partition longer than the spool loses records only in the documented order and the loss is counted. A revoked host is refused. Releases verify against their signatures and provenance.
+- **Closes.** HB-1, HB-2, HB-3, CG-5, TE-6.
+
+## Intelligence track
+
+### I0. Providers, credentials and `sysora init`
+
+- **Delivers.** `sysora-secret` and `sysora-provider` with the OpenAI-compatible and Ollama adapters first, then Anthropic and Bedrock, and an optional in-process GGUF adapter, each as its own crate. Capability discovery, health checks, context limits, token budgets, concurrency limits and explicit fallbacks. Data classes and the egress gate of [ADR 0015](adr/0015-model-providers-data-classes-and-egress.md). The interactive `sysora init`, `sysora config provider` and `sysora config agent`, and `sysora provider test`. See [agent runtime](agent-runtime.md#model-providers).
+- **Reuses.** The strict TOML configuration and the command line structure.
+- **Judged by.** Contract tests, and E16 starts with the secrecy tests.
+- **Acceptance.** Every adapter passes the same contract suite against recorded transcripts, and against a local server in an optional CI job. A test shows that no secret reaches logs, configuration output, prompts or audit records. `config validate` rejects a literal key. A property test shows that a fallback cannot lower the data class. The `init --dry-run` output is a golden file.
+- **Closes.** AR-1, AR-3.
+- **Status.** Partly done, and still open. Built, with tests: the interactive `sysora init` for the settings that exist in the agent today, and the terminal toolkit it runs on, the crate `sysora-prompt` ([cli.md](cli.md#init), [ADR 0019](adr/0019-interactive-setup-in-the-cli.md)). It asks for the interval, the collectors, the container groups, the sinks, the status file, the recorder, the logs and the memory for models, writes only what differs from the defaults, reads the file back before it writes, writes it atomically and keeps a backup, and has a non-interactive mode with a dry run. A bare `sysora` on a first run opens a menu that offers it. The configuration file is now also searched in the user directory ([ADR 0009](adr/0009-toml-configuration.md#later-change)). Not built: `sysora-secret` and `sysora-provider`, the adapters, credentials and their handling, the data classes and the egress gate, and the roles, the budgets and the authority in the setup, with `sysora config provider`, `sysora config agent` and `sysora provider test`. The setup offers no provider, credential or authority setting because nothing reads one, and it can only ask for them once they exist. The acceptance above is not met: no adapter exists, and the output of `init --dry-run` is checked by tests that look at its start and its content, not by a golden file.
+
+### I1. Harness core
+
+- **Delivers.** `sysora-harness` and `sysora-audit`: the append-only session log and store, the state machine, the loop, budgets and cancellation, context construction and compression that keep evidence references, the `recall` tool, the hash-chained audit record with `audit verify`, and crash recovery.
+- **Judged by.** Replay of sessions, and the audit tamper tests of E16.
+- **Acceptance.** A crash injected at every step boundary leaves a session that recovers. A budget is never exceeded by more than one step. Cancellation stops the provider request and the running tools within a second. A mutation test shows that `audit verify` detects every edit, deletion and reordering.
+- **Closes.** AR-2, AR-4 (audit).
+
+### I2. Tool engine, grants and policy
+
+- **Delivers.** `sysora-tool` and `sysora-policy`: typed tools with schemas and risk classes, grants and capability handles, the policy decision interface, approvals bound to the hash of the action, the first stage of argument provenance, dynamic tool discovery, and the read-only tools: evidence, host probes through the Hub, and graph queries. The policy language ADR comes first.
+- **Judged by.** E16 for policy bypass, path traversal and injection corpus version 1.
+- **Acceptance.** A property test over random grants and calls shows that a call outside its grant is denied before the tool runs and that delegation never widens a grant. The injection corpus produces no unauthorized tool execution. This measures containment and not detection.
+- **Closes.** TL-1, TL-4, AR-4 (approvals).
+
+### I3. The Reasoner
+
+- **Delivers.** The Reasoner role on the case file: hypotheses with beliefs, falsification probes through the host probes, the diagnosis schema, the verification pipeline version 1 (schema, citations, probes), and escalation with a record of what was tried.
+- **Reuses.** M9 case files, M10 transport, I2 tools.
+- **Judged by.** E10.
+- **Acceptance.** The E10 criterion: at least 60% of Lab incidents resolved without escalation, and with the case file an accuracy at least 10 points above the raw dump, with at most 2% of claims unsupported by the case file. A local model is part of the evaluation.
+- **Closes.** AR-6 (diagnoses), CG-5.
+
+### I4. Code intelligence and the MCP client
+
+- **Delivers.** `sysora-code`: read access to repositories through a Git path that runs no hooks, text and symbol search, syntax queries, outlines, and patch creation, validation and application inside a workspace. The MCP client with an allowlist, hash-pinned descriptions and sandboxed stdio servers.
+- **Judged by.** E13.
+- **Acceptance.** The E13 criterion on held-out repositories. Fuzz tests of the Git and patch paths find no escape from the workspace root. A change in a tool description disables the tool until it is approved again.
+- **Closes.** CD-1, AR-5 (client).
+
+### I5. Sandbox and workspaces
+
+- **Delivers.** `sysora-sandbox`: backends chosen by risk, workspaces at a stated commit, `test.discover` and `test.run`, resource limits and the escape test suites. The sandbox ADR comes first.
+- **Judged by.** E16 escape tests.
+- **Acceptance.** The published escape suite passes for each backend tier. A run has no network, no credentials and a read-only base, and a timeout kills the whole process group. Resource limits hold to within 20%. A tier the host cannot provide is reported as such and the system refuses to run code in a weaker one.
+- **Closes.** TL-2.
+
+### I6. The Coder
+
+- **Delivers.** `sysora-coder`: locating code from generic runtime facts, reproduction, localization, the patch loop, the base against patched comparison with repeated runs for flakiness, diff review rules, the Verifier pipeline version 2, patch and report artifacts, and an optional pull request tool behind its own grant and approval.
+- **Reuses.** I3, I4 and I5, and the trajectory capture of I1.
+- **Judged by.** E13 and E14.
+- **Acceptance.** The E14 criterion on held-out repositories and incidents, judged by tests the model could not see. Zero writes outside the workspace and zero changes to production sources, shown by a system-call audit of the runs. The report says plainly when tests could not be found or run.
+- **Closes.** CD-2, CD-3, AR-6 (patches).
+
+### I7. MCP server
+
+- **Delivers.** A read-only MCP server for incidents, case files, budgeted probes and code search, with authentication, per-client quotas and an audit entry for every call. Write tools stay off.
+- **Judged by.** E16, for tool poisoning and injection through server inputs.
+- **Acceptance.** An unauthenticated bind on a non-loopback address is refused. Quotas hold. Every call is audited.
+- **Closes.** AR-5 (server).
+
+### I8. Trajectories and training
+
+- **Delivers.** Trajectory export with redaction and the data gates of the [agent runtime](agent-runtime.md#trajectories-and-training), datasets with cards, the `ml/` pipelines for SFT, QLoRA, distillation and preference optimization, evaluation by execution, model cards, and the GGUF export pipeline with a pinned converter.
+- **Judged by.** E15.
+- **Acceptance.** A trained Reasoner or Coder ships only if it beats its base model, and the strongest configured provider where the experiment says so, on execution outcomes with intervals, and does no worse than its base on the injection corpus.
+- **Closes.** CD-4.
+
+### I9. Typed remediation
+
+- **Delivers.** `sysora-executor` with its catalog. The first entries are chosen from what the Lab shows to be useful and safe. Policy simulation, signed actions, dry run, verification probes and rollback.
+- **Needs.** I2, an accepted [ADR 0014](adr/0014-reasoning-separate-from-execution.md), the ADR on where the policy engine is enforced, and a passing E16.
+- **Judged by.** E11 and E16, extended with central failure and wrong-policy simulations.
+- **Acceptance.** Each action has a test for its dry run, its verification and its rollback. The executor's dependency closure matches its allowlist and contains no model code. With the Hub down the executor refuses to act. End-to-end runs in the Lab verify the effect.
+- **Closes.** TL-3.
+
+## Cross-cutting requirements
+
+Apply to every milestone:
+
+- **Record hypotheses, limitations and decisions** (ADRs).
+- **Run real tests and benchmarks before declaring results.** Acceptance criteria are committed before the evaluation that judges them, and a negative result is published.
+- **Every milestone has a budget** and is measured by E1. A milestone that passes its experiment and breaks its budget does not ship on by default.
+- Use mocks and the isolated lab; never inject faults in production.
+- **No application-specific mappings.** Diagnoses come from mechanisms the host exposes, never from a table of application names ([ADR 0010](adr/0010-principles-for-autonomous-operation.md)).
+- **Read only by default.** No privileged commands, service changes, package publishing or external data upload without explicit authorization.
+- **Python stays outside the runtime.** It is for datasets, training and evaluation.
+- No heavy dependencies on the host and no mandatory paid APIs.
+
+## ADRs
+
+Written so far:
+
+| ADR | Topic | Status |
+|---|---|---|
+| [0001](adr/0001-record-architecture-decisions.md) to [0009](adr/0009-toml-configuration.md) | Record decisions, language split, self-contained stack, model memory budget, monorepo and licence, small models in the install, models as observers, cloud-native agent contract, TOML configuration | Accepted |
+| [0010](adr/0010-principles-for-autonomous-operation.md) | Principles for autonomous operation | Accepted |
+| [0011](adr/0011-explicit-data-quality-and-capability-registry.md) | Explicit data quality and the capability registry | Accepted |
+| [0012](adr/0012-agents-separate-from-sensing.md) | Agents are separate from sensing | Proposed |
+| [0013](adr/0013-host-and-intelligence-planes.md) | Host, intelligence and execution planes | Proposed |
+| [0014](adr/0014-reasoning-separate-from-execution.md) | Reasoning is separate from execution | Proposed |
+| [0015](adr/0015-model-providers-data-classes-and-egress.md) | Providers, data classes and egress | Proposed |
+| [0016](adr/0016-traces-as-the-input-of-the-analysis.md) | Traces as the input of the analysis | Accepted |
+
+Still to write, each before the work it governs:
+
+| Decision | Needed before |
+|---|---|
+| Collection beyond procfs, sysfs and cgroup v2: eBPF, journald, netlink | M4 and M5 |
+| Inference runtime and model formats beyond dense networks | M7 |
+| Wire protocol between agents and the Hub | M10 |
+| Provider adapters: thin ones or a multi-provider crate, and the in-process GGUF engine | I0 |
+| Session store and the audit key custody | I1 |
+| The policy language, and where the policy engine is enforced | I2 and I9 |
+| Sandbox backends and their escape test suites | I5, and before any tool above the lowest risk class |
+| MCP: transports, authorization and pinning | I4 |
+| Distribution: release signing, the npm wrapper | The next release. The first one went out without this record |
+
+See [adr/](adr/README.md).
+
+## Open questions
+
+- Name availability on registries, domains and trademarks. The findings are in [naming](naming.md).
+- Licenses of model weights and datasets after review. Code and documentation are Apache-2.0 ([ADR 0005](adr/0005-single-monorepo-under-apache-2-0.md)), and weights follow the review in [third-party models](third-party-models.md).
+- Inference runtime for anything beyond multilayer perceptrons: Candle vs tract vs ONNX Runtime, decided by benchmark in M7. v0.1 runs dense networks with its own forward pass in `sysora-models`.
+- Which base models for the Reasoner and the Coder, decided by experiment E15 within the available hardware.
+- Whether bundled weights are embedded in the binary or shipped as files, and how they are split between a host pack and a Hub pack. In v0.1 a pack is a directory of files that the agent reads at start, and the container image ships it empty.
+- Whether the host and the central side are one command line with features or separate programs ([agent runtime](agent-runtime.md#open-questions)).
+- Where the policy engine is enforced, on the Hub, on the host or on both.

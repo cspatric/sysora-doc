@@ -1,0 +1,281 @@
+{
+  "version": "0.1.0-alpha.2",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/cspatric/sysora",
+  "commit": "af0ed9b",
+  "branch": "main",
+  "pages": [
+    {
+      "source": "CHANGELOG.md",
+      "title": "Changelog"
+    },
+    {
+      "source": "CONTRIBUTING.md",
+      "title": "Contributing"
+    },
+    {
+      "source": "README.md",
+      "title": "Sysora"
+    },
+    {
+      "source": "SECURITY.md",
+      "title": "Security policy"
+    },
+    {
+      "source": "crates/agent/README.md",
+      "title": "sysora-agent"
+    },
+    {
+      "source": "crates/cli/README.md",
+      "title": "sysora-cli"
+    },
+    {
+      "source": "crates/cloud/README.md",
+      "title": "sysora-cloud"
+    },
+    {
+      "source": "crates/collectors/README.md",
+      "title": "sysora-collectors"
+    },
+    {
+      "source": "crates/event-engine/README.md",
+      "title": "sysora-event-engine"
+    },
+    {
+      "source": "crates/host/README.md",
+      "title": "sysora-host"
+    },
+    {
+      "source": "crates/models/README.md",
+      "title": "sysora-models"
+    },
+    {
+      "source": "crates/observers/README.md",
+      "title": "sysora-observers"
+    },
+    {
+      "source": "crates/prompt/README.md",
+      "title": "sysora-prompt"
+    },
+    {
+      "source": "crates/telemetry/README.md",
+      "title": "sysora-telemetry"
+    },
+    {
+      "source": "docs/README.md",
+      "title": "Sysora documentation"
+    },
+    {
+      "source": "docs/adr/0001-record-architecture-decisions.md",
+      "title": "0001. Record architecture decisions"
+    },
+    {
+      "source": "docs/adr/0002-rust-as-primary-runtime-language.md",
+      "title": "0002. Rust for the runtime, Python for AI and models"
+    },
+    {
+      "source": "docs/adr/0003-self-contained-observability-stack.md",
+      "title": "0003. Self-contained observability stack"
+    },
+    {
+      "source": "docs/adr/0004-host-model-memory-budget.md",
+      "title": "0004. Host model memory budget of 100 MB"
+    },
+    {
+      "source": "docs/adr/0005-single-monorepo-under-apache-2-0.md",
+      "title": "0005. One monorepo, licensed under Apache-2.0"
+    },
+    {
+      "source": "docs/adr/0006-ship-small-models-with-the-install.md",
+      "title": "0006. Ship the small models with the install; connect only the Reasoner"
+    },
+    {
+      "source": "docs/adr/0007-models-and-detectors-as-observers.md",
+      "title": "0007. Models and statistical detectors are observers"
+    },
+    {
+      "source": "docs/adr/0008-cloud-native-agent-contract.md",
+      "title": "0008. Cloud-native agent contract: stdout, status file, offline detection, host paths"
+    },
+    {
+      "source": "docs/adr/0009-toml-configuration.md",
+      "title": "0009. TOML configuration with strict keys and per-key defaults"
+    },
+    {
+      "source": "docs/adr/0010-principles-for-autonomous-operation.md",
+      "title": "0010. Principles for autonomous operation"
+    },
+    {
+      "source": "docs/adr/0011-explicit-data-quality-and-capability-registry.md",
+      "title": "0011. Explicit data quality and a capability registry"
+    },
+    {
+      "source": "docs/adr/0012-agents-separate-from-sensing.md",
+      "title": "0012. Agents are separate from sensing and evaluation"
+    },
+    {
+      "source": "docs/adr/0013-host-and-intelligence-planes.md",
+      "title": "0013. Host plane, intelligence plane and execution plane"
+    },
+    {
+      "source": "docs/adr/0014-reasoning-separate-from-execution.md",
+      "title": "0014. Reasoning is separate from execution, with an independent policy engine"
+    },
+    {
+      "source": "docs/adr/0015-model-providers-data-classes-and-egress.md",
+      "title": "0015. Model providers, data classes and egress control"
+    },
+    {
+      "source": "docs/adr/0016-traces-as-the-input-of-the-analysis.md",
+      "title": "0016. Traces as the input of the analysis"
+    },
+    {
+      "source": "docs/adr/0017-container-names-from-the-runtime-socket.md",
+      "title": "0017. Container names from the runtime socket, off by default"
+    },
+    {
+      "source": "docs/adr/0018-operator-authority-in-a-policy-file.md",
+      "title": "0018. The operator's authority is written in a policy file that the agent cannot write"
+    },
+    {
+      "source": "docs/adr/0019-interactive-setup-in-the-cli.md",
+      "title": "0019. Guided setup is a command of the binary, not an install script"
+    },
+    {
+      "source": "docs/adr/0020-process-control-through-the-status-file.md",
+      "title": "0020. Process control through the status file"
+    },
+    {
+      "source": "docs/adr/0021-model-pack-next-to-the-binary.md",
+      "title": "0021. The model pack ships as files next to the binary"
+    },
+    {
+      "source": "docs/adr/README.md",
+      "title": "Architecture Decision Records"
+    },
+    {
+      "source": "docs/adr/template.md",
+      "title": "NNNN. Title"
+    },
+    {
+      "source": "docs/agent-runtime.md",
+      "title": "Agent runtime and coding intelligence"
+    },
+    {
+      "source": "docs/architecture.md",
+      "title": "Architecture"
+    },
+    {
+      "source": "docs/autonomy.md",
+      "title": "Autonomy architecture"
+    },
+    {
+      "source": "docs/budgets.md",
+      "title": "Resource budgets"
+    },
+    {
+      "source": "docs/cli.md",
+      "title": "Command line"
+    },
+    {
+      "source": "docs/configuration.md",
+      "title": "Configuration"
+    },
+    {
+      "source": "docs/deployment.md",
+      "title": "Deployment"
+    },
+    {
+      "source": "docs/distribution.md",
+      "title": "Distribution and product"
+    },
+    {
+      "source": "docs/evaluation.md",
+      "title": "Evaluating a detector"
+    },
+    {
+      "source": "docs/gap-analysis.md",
+      "title": "Gap analysis"
+    },
+    {
+      "source": "docs/model-training-plan.md",
+      "title": "Plan: training the first host models"
+    },
+    {
+      "source": "docs/models.md",
+      "title": "Models"
+    },
+    {
+      "source": "docs/modules.md",
+      "title": "Modules and boundaries"
+    },
+    {
+      "source": "docs/naming.md",
+      "title": "Naming and availability"
+    },
+    {
+      "source": "docs/observability.md",
+      "title": "Observability"
+    },
+    {
+      "source": "docs/observers.md",
+      "title": "Observers"
+    },
+    {
+      "source": "docs/recording.md",
+      "title": "Recording and replay"
+    },
+    {
+      "source": "docs/related-work.md",
+      "title": "Related work"
+    },
+    {
+      "source": "docs/releasing.md",
+      "title": "Releasing"
+    },
+    {
+      "source": "docs/research-plan.md",
+      "title": "Research plan"
+    },
+    {
+      "source": "docs/roadmap.md",
+      "title": "Roadmap"
+    },
+    {
+      "source": "docs/security.md",
+      "title": "Security and remediation"
+    },
+    {
+      "source": "docs/third-party-models.md",
+      "title": "Third-party models: license review"
+    },
+    {
+      "source": "docs/threat-model.md",
+      "title": "Threat model"
+    },
+    {
+      "source": "docs/training.md",
+      "title": "Training a model"
+    },
+    {
+      "source": "docs/vision.md",
+      "title": "Vision"
+    },
+    {
+      "source": "ml/README.md",
+      "title": "sysora-ml"
+    },
+    {
+      "source": "models/sysora-trained/README.md",
+      "title": "sysora-trained"
+    },
+    {
+      "source": "packages/npm/README.md",
+      "title": "npm packages"
+    },
+    {
+      "source": "packages/npm/sysora/README.md",
+      "title": "sysora"
+    }
+  ]
+}

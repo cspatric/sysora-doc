@@ -1,2 +1,218 @@
-# sysora-doc
-The sysora Documentation
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/sysora-logo-on-dark.svg" />
+    <img alt="Sysora" src="public/brand/sysora-logo-on-light.svg" height="56" />
+  </picture>
+</p>
+
+# Sysora docs
+
+[![ci](https://github.com/cspatric/sysora-doc/actions/workflows/ci.yml/badge.svg)](https://github.com/cspatric/sysora-doc/actions/workflows/ci.yml)
+
+The documentation site of [Sysora](https://github.com/cspatric/sysora), and an MCP server that lets AI agents in other projects read the same documentation and install Sysora correctly.
+
+- **Site.** React, Vite and TypeScript. A sidebar, a table of contents that follows the scroll, full text search, a black and white theme in the style of meetpatric.dev, a figure of micro-agents on the home page, a slot for a presentation video, three interface languages, Mermaid diagrams, highlighted code with copy buttons and previous and next links.
+- **MCP server.** Four read-only tools, one resource per page and one prompt, served over stdio from the same synced content.
+
+Both are generated from the markdown that is committed in the Sysora repository. Nothing in `content/` is written by hand. Translations live apart, in `translations/`. The Sysora commit that the content comes from is in `content/manifest.json`, and the footer of every page shows it.
+
+## Run the site
+
+Needs Node 22.18 or newer, and `.nvmrc` selects Node 22.
+
+```console
+$ git clone https://github.com/cspatric/sysora-doc.git
+$ cd sysora-doc
+$ npm ci
+$ npm run dev
+```
+
+The dev server listens on http://localhost:5173. Other scripts:
+
+| Script | What it does |
+|---|---|
+| `npm run build` | Typechecks, builds into `dist/` and copies `index.html` to `404.html` so a static host can serve deep links |
+| `npm run preview` | Serves `dist/` |
+| `npm run typecheck` | Runs `tsc --noEmit` over the site and the MCP server |
+| `npm run lint` | Runs ESLint |
+| `npm test` | Runs the unit tests and an end to end test of the MCP server over stdio |
+| `npm run sync -- <path> [ref]` | Refreshes `content/` from a Sysora checkout |
+| `npm run brand` | Regenerates the SVG brand files and the wordmark outline |
+| `npm run brand:png` | Renders the PNG brand files with headless Chrome |
+| `npm run mcp` | Starts the MCP server on stdio |
+
+CI runs the typecheck, the lint, the tests and the build on Node 22 and 24.
+
+## Update the content
+
+```console
+$ npm run sync -- ../sysora
+$ npm run sync -- ../sysora origin/main
+```
+
+The script reads one commit of the checkout with `git show`, `HEAD` unless you pass a ref, so uncommitted drafts never reach the site and the working tree is never touched. A ref such as `origin/main` publishes what is merged upstream even when the local checkout has not pulled it. The script copies the root readme, the changelog, the contributing guide, the security policy, everything under `docs/`, the readme of each crate and of the npm packages, the readme of each model pack under `models/`, and it writes `content/manifest.json` with the version, the license, the repository and the commit. `SYSORA_REPO` and `SYSORA_REF` can replace the two arguments.
+
+Pages and the sidebar are derived from the manifest. Links between pages are resolved against the repository layout: a link to another synced page becomes a route, and a link to anything else, such as `Sysora.md` or `deploy/`, goes to the file on GitHub.
+
+After a sync, run `npm test`. A page that has no place in `src/content/navigation.ts` fails the navigation test, so a new upstream document is never left in an unlabeled corner of the sidebar. [CONTRIBUTING.md](CONTRIBUTING.md#updating-the-content) lists the steps.
+
+## Theme
+
+Light is white, dark is black, with a single green accent (`#00ac38`), the Instrument Sans typeface and the neutral grays that meetpatric.dev uses. The first visit follows the system preference and the header button stores the choice. All colors are tokens in `src/styles/tokens.css`.
+
+## Brand
+
+The mark is an S drawn as one trace that gets thicker toward the present, with a green point where the agent is looking now. It is built from two circular arcs, so the geometry is a short function in `src/brand/mark.ts`, and every file below is generated from it:
+
+| File | Use |
+|---|---|
+| `public/favicon.svg` | The browser tab icon. It follows the system color scheme |
+| `public/brand/sysora-mark-on-light.svg`, `sysora-mark-on-dark.svg` | The mark alone, for light and for dark backgrounds |
+| `public/brand/sysora-logo-on-light.svg`, `sysora-logo-on-dark.svg` | The mark and the wordmark. The wordmark is outlined from Instrument Sans SemiBold, so it needs no font |
+| `public/brand/sysora-icon.svg`, `sysora-icon-square.svg` | The mark on a black tile, rounded for avatars and square for app icons |
+| `public/apple-touch-icon.png`, `public/favicon-32.png` | The raster icons that `index.html` links |
+| `public/brand/social-preview.png` | 1280×640, for the social preview in the repository settings |
+
+`npm run brand` rewrites the SVG files and `src/brand/wordmark.ts`, and `npm test` fails when a file in `public/` no longer matches the generator. `npm run brand:png` renders the PNG files from the HTML in `scripts/brand/` and needs Chrome, or the browser in `CHROME`.
+
+Keep a clear space around the logo equal to the diameter of the green point, and do not draw the mark smaller than 16 pixels. The green is `#00ac38` on white and `#00c444` on black. Do not recolor the point, stretch the mark or put the wordmark in another typeface.
+
+## Home figure
+
+Under the hero, the home page draws a wireframe surface on a canvas: an anomaly landscape `s(x) = Σ wᵢ exp(−½ (x − μᵢ)ᵀ Σᵢ⁻¹ (x − μᵢ))`, a mixture of anisotropic Gaussians whose means drift and whose weights breathe over time. It illustrates the micro-agent idea and is not measured data, which the caption says in every language.
+
+- **Agents.** Three labeled micro-agents climb the analytic gradient to the mode they answer for and follow it as it drifts. Eighteen unlabeled scouts run noisy gradient ascent, `x ← x + η∇s(x) + √(2T) ξ`, and respawn near a mode when their time is up.
+- **Interaction.** Moving the pointer over the figure injects a Gaussian anomaly under it, and the agents converge on it.
+- **Drawing.** An orthographic camera with a slow yaw, painter's order with opaque quads for hidden lines, and a horizon test along the view ray that hides scouts behind a ridge.
+- **Behavior.** It stops when scrolled out of view or when the tab is hidden, caps at about 60 frames per second, draws one still frame under `prefers-reduced-motion`, and follows the theme tokens `--viz-*` in `src/styles/tokens.css`.
+- **Code.** The math is in `src/lib/landscape.ts` with tests (`MODE_SPECS` sets the peaks), the simulation in `src/viz/scene.ts`, the drawing in `src/viz/renderer.ts`, and the labels and caption in `src/i18n/messages.ts`.
+
+## Presentation video
+
+The home page has a Presentation section between the hero and the text. It shows a placeholder until a video is set in `src/config/video.ts`:
+
+```ts
+export const presentationVideo: PresentationVideo | null = {
+  default: { type: 'youtube', id: 'VIDEO_ID' },
+}
+```
+
+| `type` | Fields | Notes |
+|---|---|---|
+| `file` | `src`, `poster`, `captions` | A `<video>` element. Put the file in `public/video/` and use `/video/intro.mp4` |
+| `youtube` | `id`, `start` | Loads `youtube-nocookie.com` only after the visitor clicks play |
+| `vimeo` | `id`, `hash` | Loads the player with `dnt=1` |
+
+A different video per language goes in `byLocale`, and any language without one falls back to `default`:
+
+```ts
+export const presentationVideo: PresentationVideo | null = {
+  default: { type: 'file', src: '/video/intro-en.mp4', poster: '/video/intro-en.jpg' },
+  byLocale: {
+    pt: { type: 'file', src: '/video/intro-pt.mp4', poster: '/video/intro-pt.jpg' },
+  },
+}
+```
+
+Set it to `null` to go back to the placeholder. Video ids are validated before an iframe is built.
+
+## Languages
+
+The interface and the home page come in English, Portuguese and Spanish. English has no prefix, the others live under `/pt` and `/es`. The pill at the bottom left switches language on the same page, the choice is remembered, and the first visit follows the browser language.
+
+- **Interface.** Every label, the sidebar sections and the page titles are in `src/i18n/messages.ts`.
+- **Pages.** `translations/<lang>/<source path>` replaces a synced page, for example `translations/pt/docs/vision.md` replaces `content/docs/vision.md`. Three pages are translated so far: the readme, the documentation guide and the vision. A page without a translation shows the English text with a notice.
+- **Anchors.** Give every translated heading the id of the English one, `## Visão {#vision}`, so links and the table of contents keep working across languages. `npm test` fails when a translation changes the anchors, the code blocks or the file name of a page.
+- **Search.** Each language has its own index, built from the translated page when there is one.
+- **A new language.** Add it to `src/i18n/locales.ts` and `src/i18n/messages.ts`, then add files under `translations/<code>/`.
+
+`npm run sync` rewrites `content/` only, so translations are never touched. They can lag behind the synced English text: compare them with the commit in `content/manifest.json` before publishing. The MCP server answers in English.
+
+## MCP server for AI agents
+
+Sysora is a pre-release: static binaries on GitHub, an image on `ghcr.io` and the npm dist-tag `next`, but nothing on crates.io. An agent that guesses `cargo add sysora-agent` fails, and one that runs `npm install sysora` without a tag depends on what `latest` points to. This server gives agents the documented path instead.
+
+| Tool | Purpose |
+|---|---|
+| `get_install_guide` | Install steps from the docs. `method` is `overview`, `npm`, `release-binary`, `binary`, `rust-library`, `docker`, `kubernetes` or `systemd`. Every guide names the documented commit and quotes the project status |
+| `search_docs` | Full text search by section, with the `read_doc` call to follow up |
+| `read_doc` | One page or one section of it, by source, route, title or short name such as `cli` or `0004` |
+| `list_docs` | Every page, grouped like the sidebar |
+
+Every page is also a resource, `sysora://docs/<source>`, and the `install-sysora` prompt starts an agent on the right path. The server runs TypeScript directly with Node, so run `npm ci` in this checkout first.
+
+### Register it
+
+Claude Code, for every project of the current user:
+
+```console
+$ claude mcp add --scope user sysora-docs -- node /absolute/path/to/sysora-doc/mcp/server.ts
+```
+
+Or in the `.mcp.json` of a project, which also works for Cursor, VS Code and Claude Desktop with their own file names:
+
+```json
+{
+  "mcpServers": {
+    "sysora-docs": {
+      "command": "node",
+      "args": ["/absolute/path/to/sysora-doc/mcp/server.ts"]
+    }
+  }
+}
+```
+
+`SYSORA_DOCS_CONTENT` points the server at another content directory.
+
+### Installing the command
+
+`get_install_guide` with `npm` answers with `npm install -g sysora@next` and two cautions. The launcher is for interactive use, because the hardened unit runs the native binary and Node does not start under `MemoryDenyWriteExecute=yes`. And the dist-tag can be older than the documented snapshot, because the launcher and the native packages are published one at a time, so the guide tells the agent to compare `npm view sysora@next version` with the documented version before it relies on a newer command. `release-binary` builds the download, checksum and unpack commands of the GitHub release from the manifest, and installs the documented version itself.
+
+### Using Sysora from a Rust project
+
+`get_install_guide` with `rust-library` answers with a git dependency pinned to the documented commit, because the crates set `publish = false`:
+
+```toml
+[dependencies]
+sysora-agent = { git = "https://github.com/cspatric/sysora", rev = "af0ed9b" }
+sysora-telemetry = { git = "https://github.com/cspatric/sysora", rev = "af0ed9b" }
+```
+
+On 2026-12-16 that snippet was built into a scratch crate against the pushed commit `af0ed9b`, and the `custom_observer` example of the agent crate ran: its first round collected 74 samples, and a later round raised two findings and opened two incidents on the host that ran it.
+
+### Models
+
+`get_install_guide` with `overview` also says that models are optional and that the agent runs on its statistical detectors without a pack. The repository carries a pack of three nano models in `models/sysora-trained`, which its readme calls Lab evidence only. The status line quoted at the top of every guide predates it and still says that no trained model exists, so the guide says so too.
+
+## Hosting
+
+`npm run build` writes a static site to `dist/`. Any static host works if it serves `index.html` for unknown paths. The build also copies `index.html` to `404.html`, which is how GitHub Pages serves deep links. To host below a path, set `SYSORA_DOCS_BASE` to it with both slashes, for example `SYSORA_DOCS_BASE=/sysora-doc/ npm run build` for the project page at `https://cspatric.github.io/sysora-doc/`.
+
+The repository has no deploy workflow yet. Publishing needs Pages switched on in the repository settings first, which only the owner can do.
+
+## Layout
+
+```text
+.github/        CI, Dependabot, issue and pull request templates, CODEOWNERS
+content/        synced markdown and manifest.json
+translations/   hand translated pages, one folder per language
+mcp/            the MCP server: document store, install guides, tools
+public/         favicon, brand files and static assets
+scripts/        sync-docs.mjs, build-brand.mjs, render-brand.sh and spa-fallback.mjs
+src/brand       the mark geometry, the wordmark outline and the asset generator
+src/components  header, sidebar, table of contents, search, markdown, diagrams, video
+src/config      the presentation video
+src/viz         the home figure: scene, palette, renderer and canvas controller
+src/i18n        locales, messages and the stored language preference
+src/content     navigation, manifest access and lazy markdown loading
+src/lib         link resolution, markdown scanning and search, shared with the MCP server
+src/styles      design tokens and the stylesheets
+```
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It covers the toolchain, the rules that the tooling and the review enforce, how to update the content and the translations, and the commit message format. Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md), and a vulnerability goes through the [security policy](SECURITY.md).
+
+## License
+
+Apache-2.0, like Sysora, see [LICENSE](LICENSE). The synced documents belong to the Sysora project.

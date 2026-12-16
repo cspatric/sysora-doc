@@ -61,7 +61,7 @@ After a sync, run `npm test`. A page that has no place in `src/content/navigatio
 
 Light is white, dark is black, with a single green accent (`#00ac38`), the Instrument Sans typeface and the neutral grays that meetpatric.dev uses. The first visit follows the system preference and the header button stores the choice. All colors are tokens in `src/styles/tokens.css`.
 
-Surfaces use a glass style: a translucent fill, a hairline border, an inner highlight and a backdrop blur. The `--glass-*` tokens define it, and `src/styles/glass.css` applies it to the header, the search dialog, the mobile drawer and the cards of the home page. The animated figure and the code blocks do not blur what is behind them, which keeps painting cheap and code legible. A browser without `backdrop-filter`, and a visitor who sets `prefers-reduced-transparency`, get the opaque `--glass-solid` fill instead.
+Surfaces use a glass style: a translucent fill and a backdrop blur, with no borders and no shadows, so depth comes from the fill alone. The `--glass-*` tokens define the fills, and `src/styles/glass.css` applies the blur to the header, the search dialog and the mobile drawer. Buttons, chips, code, callouts, diagrams and the stripes of a table use the same fills, and the keyboard focus ring is the only outline left. The animated figure and the code blocks do not blur what is behind them, which keeps painting cheap and code legible. A browser without `backdrop-filter`, and a visitor who sets `prefers-reduced-transparency`, get the opaque `--glass-solid` fill instead.
 
 ## Brand
 

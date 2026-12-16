@@ -1,16 +1,15 @@
 .code-block {
   position: relative;
   margin: 1.25rem 0;
-  border: 1px solid var(--glass-edge);
   border-radius: var(--radius);
   background: var(--code-background);
-  box-shadow: var(--glass-shine);
 }
 
 .code-block pre {
   margin: 0;
   padding: 0.95rem 1.15rem;
   overflow-x: auto;
+  scrollbar-width: thin;
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   line-height: 1.65;
@@ -65,10 +64,9 @@
   margin: 1.5rem 0;
   padding: 1rem;
   overflow-x: auto;
-  border: 1px solid var(--glass-edge);
+  scrollbar-width: thin;
   border-radius: var(--radius);
   background: var(--glass);
-  box-shadow: var(--glass-shine);
   text-align: center;
 }
 
@@ -98,9 +96,7 @@
   justify-content: space-between;
   gap: 1rem;
   max-width: 52rem;
-  margin: 3.5rem auto 0;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--glass-edge);
+  margin: 4rem auto 0;
 }
 
 .page-nav-link {
@@ -163,7 +159,6 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.55rem 0.8rem;
-  border-bottom: 1px solid var(--glass-edge);
   color: var(--muted-foreground);
 }
 
@@ -212,7 +207,6 @@
 
 .search-hit.is-active {
   background: var(--glass-hover);
-  box-shadow: inset 0 0 0 1px var(--glass-edge);
 }
 
 .hit-page {
@@ -243,7 +237,6 @@
 .search-footer {
   margin: 0;
   padding: 0.5rem 1rem;
-  border-top: 1px solid var(--glass-edge);
   color: var(--muted-foreground);
   font-size: 0.75rem;
 }

@@ -132,7 +132,7 @@
   height: 2.25rem;
   margin-right: 0.25rem;
   padding: 0 0.7rem;
-  border: 1px solid var(--glass-edge);
+  border: 0;
   border-radius: 0.6rem;
   background: var(--glass);
   color: var(--muted-foreground);
@@ -236,9 +236,6 @@
 
 .nav-link.active {
   background: var(--glass-hover);
-  box-shadow:
-    inset 0 0 0 1px var(--glass-edge),
-    var(--glass-shine);
   color: var(--heading);
   font-weight: 600;
 }
@@ -272,15 +269,9 @@
   font-weight: 600;
 }
 
-.toc ul {
-  border-left: 1px solid var(--border);
-}
-
 .toc a {
   display: block;
-  margin-left: -1px;
-  padding: 0.2rem 0 0.2rem 0.85rem;
-  border-left: 2px solid transparent;
+  padding: 0.2rem 0;
   color: var(--muted-foreground);
   line-height: 1.4;
 }
@@ -291,19 +282,17 @@
 }
 
 .toc a.active {
-  border-left-color: var(--brand);
-  color: var(--heading);
+  color: var(--link);
   font-weight: 500;
 }
 
 .toc-level-3 a {
-  padding-left: 1.7rem;
+  padding-left: 0.85rem;
 }
 
 .footer {
   margin-top: auto;
-  padding: 1.75rem 1.25rem 2.5rem;
-  border-top: 1px solid var(--glass-edge);
+  padding: 3rem 1.25rem 2.5rem;
   color: var(--muted-foreground);
   font-size: 0.8125rem;
   text-align: center;
@@ -380,9 +369,7 @@
     width: min(20rem, 86vw);
     height: 100vh;
     padding-top: 3.5rem;
-    border-right: 1px solid var(--glass-edge);
     background: var(--glass-strong);
-    box-shadow: var(--shadow);
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
     backdrop-filter: blur(var(--glass-blur)) saturate(160%);
     transform: translateX(-105%);

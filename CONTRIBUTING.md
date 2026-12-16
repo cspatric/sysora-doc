@@ -50,6 +50,7 @@ Run `npm run typecheck`, `npm run lint` and `npm test` before you open a pull re
 No tool checks these, so a reviewer will.
 
 - **No comments in code.** Names and types say what the code does. A reason belongs in the commit message or in the README.
+- **No borders and no shadows.** Surfaces are told apart by fill, space and type. A new component takes the `--glass*` fills, and a stronger fill is the way to emphasize it. The focus ring is the only outline.
 - **Library-grade structure.** Logic that does not draw anything lives in `src/lib` as small typed functions with tests, and components stay thin. A function that the MCP server needs too lives where both can import it, which is why `mcp/` imports from `src/lib` and `src/content`.
 - **Strict content rules.** An external id, such as a video id, is validated before it reaches an address or an iframe.
 - **Few dependencies.** Add one only when it earns its place, and record why in the commit message. A tool that only a script uses is a dev dependency.

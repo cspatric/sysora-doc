@@ -127,10 +127,8 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.7rem 1.3rem;
-  border: 1px solid var(--glass-edge);
   border-radius: 0.8rem;
   background: var(--glass);
-  box-shadow: var(--glass-shine);
   color: var(--heading);
   font-size: 0.9rem;
   font-weight: 600;
@@ -148,16 +146,12 @@
 }
 
 .button.is-primary {
-  border-color: transparent;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--brand) 86%, white), var(--brand));
-  box-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 0.35),
-    0 10px 30px -10px rgb(0 172 56 / 0.7);
+  background: var(--brand);
   color: var(--on-brand);
 }
 
 .button.is-primary:hover {
-  background: linear-gradient(180deg, color-mix(in oklab, var(--brand-hover) 86%, white), var(--brand-hover));
+  background: var(--brand-hover);
   color: var(--on-brand);
 }
 
@@ -194,14 +188,10 @@
   position: relative;
   aspect-ratio: 6 / 5;
   overflow: hidden;
-  border: 1px solid var(--glass-edge);
   border-radius: 1.5rem;
   background:
     linear-gradient(180deg, var(--glass), transparent 55%),
     rgb(var(--viz-background) / 0.6);
-  box-shadow:
-    var(--glass-shine),
-    var(--glass-shadow);
   color: rgb(var(--viz-text));
   cursor: crosshair;
   touch-action: pan-y;
@@ -359,23 +349,10 @@
 
 .docs-start {
   display: flex;
-  align-items: center;
-  gap: 1rem;
+  justify-content: center;
   width: min(100% - 3rem, 78rem);
   margin: 0 auto;
   scroll-margin-top: var(--header-clearance);
-}
-
-.docs-start::before,
-.docs-start::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--glass-edge-strong));
-}
-
-.docs-start::after {
-  transform: scaleX(-1);
 }
 
 .docs-start-label {
@@ -630,7 +607,7 @@
 .tok-url {
   color: var(--heading);
   text-decoration: underline;
-  text-decoration-color: var(--glass-edge-strong);
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
   text-underline-offset: 3px;
 }
 

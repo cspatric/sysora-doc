@@ -83,9 +83,17 @@
 }
 
 .doc hr {
-  margin: 2rem 0;
+  height: auto;
+  margin: 2.5rem 0;
+  overflow: visible;
   border: 0;
-  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.doc hr::after {
+  content: '···';
+  letter-spacing: 0.5em;
 }
 
 .doc strong {
@@ -121,8 +129,7 @@
 .doc blockquote {
   margin: 1.25rem 0;
   padding: 0.8rem 1.1rem 0.1rem;
-  border-left: 3px solid var(--brand);
-  border-radius: 0 var(--radius) var(--radius) 0;
+  border-radius: var(--radius);
   background: var(--brand-soft);
 }
 
@@ -133,7 +140,7 @@
 .table-wrap {
   margin: 1.25rem 0;
   overflow-x: auto;
-  border: 1px solid var(--border);
+  scrollbar-width: thin;
   border-radius: var(--radius);
 }
 
@@ -146,20 +153,19 @@
 .doc th,
 .doc td {
   padding: 0.6rem 0.9rem;
-  border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
 }
 
 .doc th {
-  background: var(--secondary);
+  background: var(--glass-hover);
   color: var(--heading);
   font-weight: 600;
   white-space: nowrap;
 }
 
-.doc tbody tr:last-child td {
-  border-bottom: 0;
+.doc tbody tr:nth-child(even) td {
+  background: var(--glass);
 }
 
 .doc-status {
@@ -169,9 +175,8 @@
 .notice {
   margin: 0 0 1.5rem;
   padding: 0.7rem 1rem;
-  border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--card);
+  background: var(--glass);
   color: var(--text-secondary);
   font-size: 0.875rem;
 }
@@ -190,6 +195,6 @@
 }
 
 .edit-link:hover {
-  background: var(--hover);
+  background: var(--glass-hover);
   color: var(--heading);
 }

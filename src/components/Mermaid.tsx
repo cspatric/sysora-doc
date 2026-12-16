@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTheme, type Theme } from '../hooks/useTheme'
 import { useLocale } from '../i18n/useLocale'
 
@@ -12,28 +12,28 @@ const FONT = '"Instrument Sans", ui-sans-serif, system-ui, sans-serif'
 
 const PALETTES: Record<Theme, Record<string, string>> = {
   light: {
-    primaryColor: '#f5f5f5',
-    primaryBorderColor: '#00ac38',
+    primaryColor: '#e6e6e6',
+    primaryBorderColor: '#e6e6e6',
     primaryTextColor: '#171717',
-    secondaryColor: '#ececec',
+    secondaryColor: '#dcdcdc',
     tertiaryColor: '#ffffff',
     lineColor: '#737373',
     textColor: '#171717',
-    clusterBkg: '#fafafa',
-    clusterBorder: '#d4d4d4',
-    edgeLabelBackground: '#ffffff',
+    clusterBkg: '#efefef',
+    clusterBorder: '#efefef',
+    edgeLabelBackground: '#f5f5f5',
   },
   dark: {
-    primaryColor: '#1a1a1a',
-    primaryBorderColor: '#00ac38',
+    primaryColor: '#303030',
+    primaryBorderColor: '#303030',
     primaryTextColor: '#fafafa',
-    secondaryColor: '#262626',
+    secondaryColor: '#3a3a3a',
     tertiaryColor: '#0a0a0a',
     lineColor: '#a3a3a3',
     textColor: '#fafafa',
-    clusterBkg: '#141414',
-    clusterBorder: '#333333',
-    edgeLabelBackground: '#0a0a0a',
+    clusterBkg: '#232323',
+    clusterBorder: '#232323',
+    edgeLabelBackground: '#191919',
   },
 }
 
@@ -52,7 +52,7 @@ async function render(chart: string, theme: Theme): Promise<string> {
     startOnLoad: false,
     securityLevel: 'strict',
     theme: 'base',
-    themeVariables: { fontFamily: FONT, ...PALETTES[theme] },
+    themeVariables: { fontFamily: FONT, useGradient: false, dropShadow: 'none', ...PALETTES[theme] },
     flowchart: { curve: 'basis', useMaxWidth: true },
   })
   const id = `sysora-diagram-${counter++}`
@@ -68,6 +68,7 @@ export function Mermaid({ chart }: { chart: string }) {
   const { theme } = useTheme()
   const { messages } = useLocale()
   const [rendered, setRendered] = useState<Rendered | null>(null)
+  const canvas = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -84,10 +85,16 @@ export function Mermaid({ chart }: { chart: string }) {
   }, [chart, theme])
 
   const current = rendered && rendered.chart === chart ? rendered : null
+  const drawn = current?.svg
+
+  useLayoutEffect(() => {
+    const shapes = canvas.current?.querySelectorAll<SVGElement>('.cluster rect, .node rect, .node polygon')
+    shapes?.forEach((shape) => shape.style.setProperty('stroke', 'none', 'important'))
+  }, [drawn])
 
   return (
     <figure className="diagram">
-      {current?.svg && <div className="diagram-canvas" dangerouslySetInnerHTML={{ __html: current.svg }} />}
+      {current?.svg && <div className="diagram-canvas" ref={canvas} dangerouslySetInnerHTML={{ __html: current.svg }} />}
       {current?.error && (
         <div className="diagram-error">
           <p>

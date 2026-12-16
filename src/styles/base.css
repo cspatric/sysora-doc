@@ -44,10 +44,8 @@ button {
 kbd {
   display: inline-block;
   padding: 0 0.4em;
-  border: 1px solid var(--border);
-  border-bottom-width: 2px;
   border-radius: 0.3rem;
-  background: var(--secondary);
+  background: var(--glass-hover);
   color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: 0.75em;
@@ -70,9 +68,8 @@ kbd {
   z-index: 100;
   padding: 0.5rem 0.9rem;
   border-radius: 0.5rem;
-  background: var(--background);
+  background: var(--glass-solid);
   color: var(--heading);
-  box-shadow: var(--shadow);
 }
 
 .skip-link:focus {

@@ -49,6 +49,15 @@
   font-weight: 500;
 }
 
+.landing-tools {
+  position: absolute;
+  top: 1.75rem;
+  right: -0.55rem;
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+}
+
 .landing-copy {
   min-width: 0;
 }

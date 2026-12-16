@@ -314,24 +314,20 @@
 }
 
 .language-switcher {
-  position: fixed;
-  left: 1.25rem;
-  bottom: 1.25rem;
-  z-index: 50;
-  display: flex;
-  gap: 0.15rem;
-  padding: 0.35rem;
-  border-radius: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
 }
 
 .language-switcher button {
-  padding: 0.375rem 0.75rem;
+  padding: 0.3rem 0.55rem;
   border: 0;
-  border-radius: 0.65rem;
+  border-radius: 0.6rem;
   background: transparent;
-  color: var(--text-secondary);
-  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
   font-weight: 600;
+  letter-spacing: 0.03em;
   cursor: pointer;
 }
 
@@ -341,10 +337,15 @@
 
 .language-switcher button.is-active {
   background: var(--glass-hover);
-  box-shadow:
-    inset 0 0 0 1px var(--glass-edge),
-    var(--glass-shine);
   color: var(--heading);
+}
+
+.header .language-switcher {
+  margin: 0 0.25rem;
+}
+
+.sidebar-language {
+  display: none;
 }
 
 @media (max-width: 1180px) {
@@ -399,6 +400,17 @@
     display: inline-grid;
   }
 
+  .header .language-switcher {
+    display: none;
+  }
+
+  .sidebar-language {
+    position: absolute;
+    top: 0.65rem;
+    left: 0.75rem;
+    display: block;
+  }
+
   .scrim.is-visible {
     position: fixed;
     inset: 0;
@@ -420,12 +432,6 @@
     display: none;
   }
 
-  .language-switcher {
-    left: 0.75rem;
-    bottom: 0.75rem;
-    padding: 0.25rem;
-  }
-
   .header {
     padding: 0 0.5rem;
   }
@@ -434,12 +440,4 @@
     padding: 0 0.35rem 0 0.5rem;
   }
 
-  .language-switcher button {
-    padding: 0.25rem 0.6rem;
-    font-size: 0.8125rem;
-  }
-
-  .footer {
-    padding-bottom: 4.5rem;
-  }
 }

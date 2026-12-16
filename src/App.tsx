@@ -3,7 +3,6 @@ import { useLocation } from 'react-router-dom'
 import { DocPage } from './components/DocPage'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
-import { LanguageSwitcher } from './components/LanguageSwitcher'
 import { Landing } from './components/Landing'
 import { NotFound } from './components/NotFound'
 import { SearchDialog } from './components/SearchDialog'
@@ -59,7 +58,6 @@ export function App() {
         {page ? <DocPage key={`${locale}:${page.source}`} page={page} /> : <NotFound />}
       </div>
       <Footer />
-      <LanguageSwitcher />
       {searchOpen && <SearchDialog key={locale} onClose={() => setSearchOpen(false)} />}
     </div>
   )

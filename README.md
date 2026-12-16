@@ -61,7 +61,7 @@ After a sync, run `npm test`. A page that has no place in `src/content/navigatio
 
 Light is white, dark is black, with a single green accent (`#00ac38`), the Instrument Sans typeface and the neutral grays that meetpatric.dev uses. The first visit follows the system preference and the header button stores the choice. All colors are tokens in `src/styles/tokens.css`.
 
-Surfaces use a glass style: a translucent fill, a hairline border, an inner highlight and a backdrop blur. The `--glass-*` tokens define it, and `src/styles/glass.css` applies it to the header, the language pill, the search dialog, the mobile drawer and the cards of the home page. The animated figure and the code blocks do not blur what is behind them, which keeps painting cheap and code legible. A browser without `backdrop-filter`, and a visitor who sets `prefers-reduced-transparency`, get the opaque `--glass-solid` fill instead.
+Surfaces use a glass style: a translucent fill, a hairline border, an inner highlight and a backdrop blur. The `--glass-*` tokens define it, and `src/styles/glass.css` applies it to the header, the search dialog, the mobile drawer and the cards of the home page. The animated figure and the code blocks do not blur what is behind them, which keeps painting cheap and code legible. A browser without `backdrop-filter`, and a visitor who sets `prefers-reduced-transparency`, get the opaque `--glass-solid` fill instead.
 
 ## Brand
 
@@ -131,7 +131,7 @@ Set it to `null` to go back to the placeholder. Video ids are validated before a
 
 ## Languages
 
-The interface and the home page come in English, Portuguese and Spanish. English has no prefix, the others live under `/pt` and `/es`. The pill at the bottom left switches language on the same page, the choice is remembered, and the first visit follows the browser language.
+The interface and the home page come in English, Portuguese and Spanish. English has no prefix, the others live under `/pt` and `/es`. The switcher in the header switches language on the same page. The home page also has one at the top right of the hero, where the header is hidden, and the mobile drawer has one at its top. The choice is remembered, and the first visit follows the browser language.
 
 - **Interface.** Every label, the sidebar sections and the page titles are in `src/i18n/messages.ts`.
 - **Pages.** `translations/<lang>/<source path>` replaces a synced page, for example `translations/pt/docs/vision.md` replaces `content/docs/vision.md`. Three pages are translated so far: the readme, the documentation guide and the vision. A page without a translation shows the English text with a notice.

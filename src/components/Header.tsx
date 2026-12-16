@@ -5,6 +5,7 @@ import { useScrolled } from '../hooks/useScrolled'
 import { useTheme } from '../hooks/useTheme'
 import { useLocale } from '../i18n/useLocale'
 import { Icon } from './Icon'
+import { LanguageSwitcher } from './LanguageSwitcher'
 import { Logo } from './Logo'
 
 interface HeaderProps {
@@ -52,6 +53,7 @@ export function Header({ autoHide, onOpenMenu, onOpenSearch }: HeaderProps) {
           <span className="search-trigger-label">{messages.searchButton}</span>
           <kbd>/</kbd>
         </button>
+        <LanguageSwitcher />
         <button type="button" className="icon-button" onClick={toggle} aria-label={themeLabel} title={themeLabel}>
           <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={20} />
         </button>

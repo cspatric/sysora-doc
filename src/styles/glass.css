@@ -1,6 +1,5 @@
 .glass,
 .header-inner,
-.language-switcher,
 .search-dialog {
   border: 1px solid var(--glass-edge);
   background: var(--glass);
@@ -16,7 +15,6 @@
 }
 
 .header-inner,
-.language-switcher,
 .search-dialog {
   background: var(--glass-strong);
 }
@@ -25,7 +23,6 @@
   .glass,
   .chip,
   .header-inner,
-  .language-switcher,
   .search-dialog {
     background: var(--glass-solid);
   }
@@ -35,7 +32,6 @@
   .glass,
   .chip,
   .header-inner,
-  .language-switcher,
   .search-dialog {
     background: var(--glass-solid);
     -webkit-backdrop-filter: none;

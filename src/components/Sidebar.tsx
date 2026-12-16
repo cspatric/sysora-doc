@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom'
 import { sections } from '../content/nav'
 import { useLocale } from '../i18n/useLocale'
 import { Icon } from './Icon'
+import { LanguageSwitcher } from './LanguageSwitcher'
 
 const COLLAPSED_BY_DEFAULT = new Set(['Crates', 'Decisions'])
 const REVEAL_MARGIN_PX = 8
@@ -31,6 +32,9 @@ export function Sidebar({ open, onClose }: SidebarProps) {
     <>
       <div className={`scrim${open ? ' is-visible' : ''}`} onClick={onClose} aria-hidden="true" />
       <nav ref={navRef} className={`sidebar${open ? ' is-open' : ''}`} aria-label={messages.navigationLabel}>
+        <div className="sidebar-language">
+          <LanguageSwitcher />
+        </div>
         <button type="button" className="icon-button sidebar-close" onClick={onClose} aria-label={messages.closeNavigation}>
           <Icon name="close" size={22} />
         </button>

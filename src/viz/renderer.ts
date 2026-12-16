@@ -9,6 +9,7 @@ import {
   type Camera,
   type Point,
 } from '../lib/landscape.ts'
+import { gait, legs, type Joint, type Walker } from '../lib/spider.ts'
 import { STEPS, withAlpha, type Palette } from './palette.ts'
 import { scoutAlpha, type Scene } from './scene.ts'
 
@@ -43,6 +44,11 @@ interface Offset {
 }
 
 const SLAB_DEPTH = 0.09
+const GROUND_LIFT = 0.012
+const SCOUT_BODY = 10
+const COMPACT_SCOUT_BODY = 7
+const ANCHOR_SCALE = 1.9
+const FULL_TURN = Math.PI * 2
 const LABEL_OFFSETS: readonly Offset[] = [
   { x: -58, y: -62 },
   { x: 46, y: -86 },
@@ -177,38 +183,94 @@ function drawMesh(ctx: CanvasRenderingContext2D, scene: Scene, mesh: Mesh, view:
   }
 }
 
-function drawScouts(ctx: CanvasRenderingContext2D, scene: Scene, view: View): void {
+function drawSpider(
+  ctx: CanvasRenderingContext2D,
+  scene: Scene,
+  view: View,
+  walker: Walker,
+  bodyPixels: number,
+  strength: number,
+): void {
   const { camera, palette } = view
+  const { height: base } = surfacePoint(scene, camera, walker)
+  if (!isVisible(scene.field, camera, walker.x, walker.y, HEIGHT * base + GROUND_LIFT)) return
+
+  const size = bodyPixels / camera.scale
+  const cos = Math.cos(walker.heading)
+  const sin = Math.sin(walker.heading)
+  const at = (joint: Joint): Point => {
+    const x = walker.x + (cos * joint.x - sin * joint.y) * size
+    const y = walker.y + (sin * joint.x + cos * joint.y) * size
+    const ground = Math.min(value(scene.field, x, y), PEAK)
+    return project(camera, x, y, HEIGHT * ground + GROUND_LIFT + joint.z * size)
+  }
+
+  const pose = gait(walker, scene.time)
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  ctx.lineWidth = bodyPixels > 14 ? 1.6 : 1.15
+  ctx.strokeStyle = withAlpha(palette.text, 0.9 * strength)
+  ctx.beginPath()
+  for (const leg of legs(pose.phase, pose.reach)) {
+    const hip = at(leg.hip)
+    const knee = at(leg.knee)
+    const foot = at(leg.foot)
+    ctx.moveTo(hip.x, hip.y)
+    ctx.lineTo(knee.x, knee.y)
+    ctx.lineTo(foot.x, foot.y)
+  }
+  ctx.stroke()
+
+  const front = at({ x: -0.04, y: 0, z: 0.22 })
+  const back = at({ x: -0.66, y: 0, z: 0.22 })
+  const left = at({ x: -0.35, y: 0.26, z: 0.22 })
+  const right = at({ x: -0.35, y: -0.26, z: 0.22 })
+  ctx.fillStyle = withAlpha(palette.text, 0.95 * strength)
+  ctx.beginPath()
+  ctx.ellipse(
+    (front.x + back.x) / 2,
+    (front.y + back.y) / 2,
+    Math.max(0.8, Math.hypot(front.x - back.x, front.y - back.y) / 2),
+    Math.max(0.8, Math.hypot(left.x - right.x, left.y - right.y) / 2),
+    Math.atan2(front.y - back.y, front.x - back.x),
+    0,
+    FULL_TURN,
+  )
+  ctx.fill()
+
+  const head = at({ x: 0.3, y: 0, z: 0.28 })
+  ctx.fillStyle = withAlpha(palette.accent, strength)
+  ctx.beginPath()
+  ctx.arc(head.x, head.y, Math.max(1.1, bodyPixels * 0.19), 0, FULL_TURN)
+  ctx.fill()
+}
+
+function drawScouts(ctx: CanvasRenderingContext2D, scene: Scene, view: View): void {
+  const { camera, palette, compact } = view
   ctx.lineCap = 'round'
   for (const scout of scene.scouts) {
     const strength = scoutAlpha(scout)
     if (strength <= 0.02) continue
 
     const points = [...scout.trail, { x: scout.x, y: scout.y }].map((point) => {
-      const { screen, height } = surfacePoint(scene, camera, point, 0.012)
-      return { screen, visible: isVisible(scene.field, camera, point.x, point.y, HEIGHT * height + 0.012) }
+      const { screen, height } = surfacePoint(scene, camera, point, GROUND_LIFT)
+      return { screen, visible: isVisible(scene.field, camera, point.x, point.y, HEIGHT * height + GROUND_LIFT) }
     })
 
-    ctx.lineWidth = 1.4
+    ctx.lineWidth = 1
     for (let index = 1; index < points.length; index += 1) {
       const from = points[index - 1]
       const to = points[index]
       if (!from || !to || !to.visible || !from.visible) continue
       const along = index / points.length
-      ctx.strokeStyle = withAlpha(palette.hot, 0.65 * strength * along * along)
+      ctx.strokeStyle = withAlpha(palette.hot, 0.5 * strength * along * along)
       ctx.beginPath()
       ctx.moveTo(from.screen.x, from.screen.y)
       ctx.lineTo(to.screen.x, to.screen.y)
       ctx.stroke()
     }
 
-    const head = points[points.length - 1]
-    if (head?.visible) {
-      ctx.fillStyle = withAlpha(palette.hot, 0.95 * strength)
-      ctx.beginPath()
-      ctx.arc(head.screen.x, head.screen.y, 2, 0, Math.PI * 2)
-      ctx.fill()
-    }
+    drawSpider(ctx, scene, view, scout, compact ? COMPACT_SCOUT_BODY : SCOUT_BODY, strength)
   }
 }
 
@@ -236,19 +298,13 @@ function drawAnchors(ctx: CanvasRenderingContext2D, scene: Scene, view: View): v
     ctx.stroke()
     ctx.setLineDash([])
 
+    const bodyPixels = (compact ? COMPACT_SCOUT_BODY : SCOUT_BODY) * ANCHOR_SCALE
     const pulse = (scene.time * 0.9 + index * 0.33) % 1
-    ctx.strokeStyle = withAlpha(palette.hot, 0.55 * (1 - pulse))
+    ctx.strokeStyle = withAlpha(palette.hot, 0.5 * (1 - pulse))
     ctx.beginPath()
-    ctx.arc(screen.x, screen.y, 5 + pulse * 11, 0, Math.PI * 2)
+    ctx.arc(screen.x, screen.y, bodyPixels * 0.6 + pulse * bodyPixels, 0, FULL_TURN)
     ctx.stroke()
-    ctx.fillStyle = withAlpha(palette.hot, 0.22)
-    ctx.beginPath()
-    ctx.arc(screen.x, screen.y, 8, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.fillStyle = palette.hot
-    ctx.beginPath()
-    ctx.arc(screen.x, screen.y, 3.2, 0, Math.PI * 2)
-    ctx.fill()
+    drawSpider(ctx, scene, view, anchor, bodyPixels, 1)
 
     const title = `${labels.agent} ${String(index + 1).padStart(2, '0')}`.toUpperCase()
     const domain = labels.domains[index] ?? ''

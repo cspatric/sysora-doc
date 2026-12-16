@@ -98,11 +98,12 @@ The glass header appears after the page scrolls 64 pixels, and while it holds ke
 
 In the hero, the home page draws a wireframe surface on a canvas: an anomaly landscape `s(x) = Σ wᵢ exp(−½ (x − μᵢ)ᵀ Σᵢ⁻¹ (x − μᵢ))`, a mixture of anisotropic Gaussians whose means drift and whose weights breathe over time. It illustrates the micro-agent idea and is not measured data.
 
-- **Agents.** Three labeled micro-agents climb the analytic gradient to the mode they answer for and follow it as it drifts. Eighteen unlabeled scouts run noisy gradient ascent, `x ← x + η∇s(x) + √(2T) ξ`, and respawn near a mode when their time is up.
-- **Interaction.** Moving the pointer over the figure injects a Gaussian anomaly under it, and the agents converge on it.
-- **Drawing.** An orthographic camera with a slow yaw, painter's order with opaque quads for hidden lines, and a horizon test along the view ray that hides scouts behind a ridge.
+- **Agents.** The micro-agents are spiders. Three larger, labeled spiders climb the analytic gradient to the mode they answer for and follow it as it drifts. Eighteen small ones run noisy gradient ascent, `x ← x + η∇s(x) + √(2T) ξ`, leave a thread of silk behind them, keep a little distance from each other and from the labeled spiders, and respawn near a mode when their time is up.
+- **Walking.** A spider faces the way it is moving, from a smoothed velocity, and turns at a limited rate. Its eight legs follow an alternating tripod gait whose phase advances with the distance walked, so a spider that is climbing scuttles and one that has settled only shifts its feet. Each foot is set on the surface at its own point, so the legs follow a slope.
+- **Interaction.** Moving the pointer over the figure injects a Gaussian anomaly under it, and the spiders converge on it.
+- **Drawing.** An orthographic camera with a slow yaw, painter's order with opaque quads for hidden lines, and a horizon test along the view ray that hides spiders behind a ridge.
 - **Behavior.** It stops when scrolled out of view or when the tab is hidden, caps at about 60 frames per second, draws one still frame under `prefers-reduced-motion`, and follows the theme tokens `--viz-*` in `src/styles/tokens.css`.
-- **Code.** The math is in `src/lib/landscape.ts` with tests (`MODE_SPECS` sets the peaks), the simulation in `src/viz/scene.ts`, the drawing in `src/viz/renderer.ts`, and the labels in `src/i18n/messages.ts`.
+- **Code.** The landscape math is in `src/lib/landscape.ts` with tests (`MODE_SPECS` sets the peaks), the spider math, meaning the pose of the legs, the heading, the stride and the spacing, is in `src/lib/spider.ts` with tests, the simulation in `src/viz/scene.ts`, the drawing in `src/viz/renderer.ts`, and the labels in `src/i18n/messages.ts`.
 
 ## Presentation video
 

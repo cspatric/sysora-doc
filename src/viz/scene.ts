@@ -10,8 +10,9 @@ import {
   type Point,
   type Random,
 } from '../lib/landscape.ts'
+import { CYCLE_LENGTH, createWalker, separation, stepWalker, type Walker } from '../lib/spider.ts'
 
-export interface Scout extends Point {
+export interface Scout extends Walker {
   age: number
   life: number
   trail: Point[]
@@ -28,7 +29,7 @@ export interface Scene {
   random: Random
   modes: Mode[]
   field: Kernel[]
-  anchors: Point[]
+  anchors: Walker[]
   scouts: Scout[]
   probe: Probe
 }
@@ -41,6 +42,10 @@ const TRAIL_INTERVAL = 0.04
 const PROBE_WEIGHT = 0.55
 const PROBE_SIGMA = 0.3
 const PROBE_EASE = 3
+
+const SCOUT_SPACING = 0.15
+const ANCHOR_SPACING = 0.27
+const SPACING_PUSH = 3.2
 
 const ANCHOR_CLIMB: Climb = { rate: 1.6, heat: 0, maxStep: 0.08 }
 const SCOUT_CLIMB: Climb = { rate: 1.3, heat: 0.05, maxStep: 0.05 }
@@ -61,7 +66,12 @@ function spawn(modes: readonly Mode[], random: Random): Scout {
     x: (mode?.x ?? 0) + Math.cos(angle) * radius,
     y: (mode?.y ?? 0) + Math.sin(angle) * radius * 0.6,
   })
-  return { ...origin, age: 0, life: 5 + random.uniform() * 4, trail: [] }
+  const walker = createWalker(origin, (random.uniform() - 0.5) * Math.PI * 2, random.uniform() * CYCLE_LENGTH)
+  return { ...walker, age: 0, life: 4 + random.uniform() * 3, trail: [] }
+}
+
+function anchorHeading(index: number): number {
+  return index % 2 === 0 ? Math.PI - 0.3 : 0.3
 }
 
 export function createScene(seed: number): Scene {
@@ -79,7 +89,7 @@ export function createScene(seed: number): Scene {
     random,
     modes,
     field: prepare(modes),
-    anchors: modes.slice(0, ANCHOR_COUNT).map((mode) => ({ x: mode.x, y: mode.y })),
+    anchors: modes.slice(0, ANCHOR_COUNT).map((mode, index) => createWalker(mode, anchorHeading(index), index * 0.09)),
     scouts,
     probe,
   }
@@ -100,18 +110,24 @@ export function advance(scene: Scene, dt: number): void {
   scene.probe.weight += (scene.probe.target - scene.probe.weight) * (1 - Math.exp(-PROBE_EASE * dt))
   scene.modes = currentModes(scene.time, scene.probe)
   scene.field = prepare(scene.modes)
-  scene.anchors = scene.anchors.map((anchor) => climb(scene.field, anchor, dt, ANCHOR_CLIMB, scene.random))
+  scene.anchors = scene.anchors.map((anchor) =>
+    stepWalker(anchor, climb(scene.field, anchor, dt, ANCHOR_CLIMB, scene.random), dt),
+  )
 
   scene.trailClock += dt
   const record = scene.trailClock >= TRAIL_INTERVAL
   if (record) scene.trailClock -= TRAIL_INTERVAL
 
-  scene.scouts = scene.scouts.map((scout) => {
+  const crowd = scene.scouts
+  scene.scouts = crowd.map((scout) => {
     const age = scout.age + dt
     if (age > scout.life) return spawn(scene.modes, scene.random)
-    const next = climb(scene.field, scout, dt, SCOUT_CLIMB, scene.random)
+    const climbed = climb(scene.field, scout, dt, SCOUT_CLIMB, scene.random)
+    const apart = separation(scout, crowd, SCOUT_SPACING, SPACING_PUSH)
+    const clear = separation(scout, scene.anchors, ANCHOR_SPACING, SPACING_PUSH)
+    const next = clampToBounds({ x: climbed.x + (apart.x + clear.x) * dt, y: climbed.y + (apart.y + clear.y) * dt })
     const trail = record ? [...scout.trail, { x: scout.x, y: scout.y }].slice(-TRAIL_LENGTH) : scout.trail
-    return { x: next.x, y: next.y, age, life: scout.life, trail }
+    return { ...stepWalker(scout, next, dt), age, life: scout.life, trail }
   })
 }
 

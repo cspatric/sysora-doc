@@ -11,8 +11,8 @@
 
 The documentation site of [Sysora](https://github.com/cspatric/sysora), and an MCP server that lets AI agents in other projects read the same documentation and install Sysora correctly.
 
-- **Site.** React, Vite and TypeScript. A sidebar, a table of contents that follows the scroll, full text search, a black and white theme in the style of meetpatric.dev, a figure of micro-agents on the home page, a slot for a presentation video, three interface languages, Mermaid diagrams, highlighted code with copy buttons and previous and next links.
-- **MCP server.** Four read-only tools, one resource per page and one prompt, served over stdio from the same synced content.
+- **Site.** React, Vite and TypeScript. A landing page that scrolls into the documentation, a glass header that appears on scroll, a sidebar, a table of contents that follows the scroll, full text search, a black and white theme in the style of meetpatric.dev, a figure of micro-agents, a slot for a presentation video, a panel that shows how to connect an AI agent, three interface languages, Mermaid diagrams, highlighted code with copy buttons and previous and next links.
+- **MCP server.** Four read-only tools, one resource per page and one prompt, served over stdio or over streamable HTTP from the same synced content.
 
 Both are generated from the markdown that is committed in the Sysora repository. Nothing in `content/` is written by hand. Translations live apart, in `translations/`. The Sysora commit that the content comes from is in `content/manifest.json`, and the footer of every page shows it.
 
@@ -27,7 +27,7 @@ $ npm ci
 $ npm run dev
 ```
 
-The dev server listens on http://localhost:5173. Other scripts:
+The dev server listens on http://localhost:5173, and it serves the MCP endpoint at http://localhost:5173/mcp. Other scripts:
 
 | Script | What it does |
 |---|---|
@@ -35,11 +35,12 @@ The dev server listens on http://localhost:5173. Other scripts:
 | `npm run preview` | Serves `dist/` |
 | `npm run typecheck` | Runs `tsc --noEmit` over the site and the MCP server |
 | `npm run lint` | Runs ESLint |
-| `npm test` | Runs the unit tests and an end to end test of the MCP server over stdio |
+| `npm test` | Runs the unit tests and end to end tests of the MCP server over stdio and over HTTP |
 | `npm run sync -- <path> [ref]` | Refreshes `content/` from a Sysora checkout |
 | `npm run brand` | Regenerates the SVG brand files and the wordmark outline |
 | `npm run brand:png` | Renders the PNG brand files with headless Chrome |
 | `npm run mcp` | Starts the MCP server on stdio |
+| `npm run mcp:http` | Starts the MCP server on http://127.0.0.1:8787/mcp |
 
 CI runs the typecheck, the lint, the tests and the build on Node 22 and 24.
 
@@ -60,6 +61,8 @@ After a sync, run `npm test`. A page that has no place in `src/content/navigatio
 
 Light is white, dark is black, with a single green accent (`#00ac38`), the Instrument Sans typeface and the neutral grays that meetpatric.dev uses. The first visit follows the system preference and the header button stores the choice. All colors are tokens in `src/styles/tokens.css`.
 
+Surfaces use a glass style: a translucent fill, a hairline border, an inner highlight and a backdrop blur. The `--glass-*` tokens define it, and `src/styles/glass.css` applies it to the header, the language pill, the search dialog, the mobile drawer and the cards of the home page. The animated figure and the code blocks do not blur what is behind them, which keeps painting cheap and code legible. A browser without `backdrop-filter`, and a visitor who sets `prefers-reduced-transparency`, get the opaque `--glass-solid` fill instead.
+
 ## Brand
 
 The mark is an S drawn as one trace that gets thicker toward the present, with a green point where the agent is looking now. It is built from two circular arcs, so the geometry is a short function in `src/brand/mark.ts`, and every file below is generated from it:
@@ -77,9 +80,19 @@ The mark is an S drawn as one trace that gets thicker toward the present, with a
 
 Keep a clear space around the logo equal to the diameter of the green point, and do not draw the mark smaller than 16 pixels. The green is `#00ac38` on white and `#00c444` on black. Do not recolor the point, stretch the mark or put the wordmark in another typeface.
 
+## Home page
+
+The home page is a landing page that scrolls into the documentation:
+
+1. **Hero.** One screen with the logo, the headline, the facts, the calls to action and the figure. The header is hidden here.
+2. **Showcase.** The presentation video on the left, which stays in view while the panel on the right is read, and the panel that shows how to connect an AI agent.
+3. **Documentation.** A divider, then the sidebar, the text of the Sysora readme and the table of contents, like any other page.
+
+The glass header appears after the page scrolls 64 pixels, and while it holds keyboard focus, so a keyboard user can always reach it. It hides only on the home page, and every documentation page keeps it in view. The scroll cue and the pill under the logo link to `#documentation` and `#connect`. The code is in `src/components/Landing.tsx` and `src/components/Header.tsx`, and the styles are in `src/styles/landing.css`.
+
 ## Home figure
 
-Under the hero, the home page draws a wireframe surface on a canvas: an anomaly landscape `s(x) = Σ wᵢ exp(−½ (x − μᵢ)ᵀ Σᵢ⁻¹ (x − μᵢ))`, a mixture of anisotropic Gaussians whose means drift and whose weights breathe over time. It illustrates the micro-agent idea and is not measured data, which the caption says in every language.
+In the hero, the home page draws a wireframe surface on a canvas: an anomaly landscape `s(x) = Σ wᵢ exp(−½ (x − μᵢ)ᵀ Σᵢ⁻¹ (x − μᵢ))`, a mixture of anisotropic Gaussians whose means drift and whose weights breathe over time. It illustrates the micro-agent idea and is not measured data, which the caption says in every language.
 
 - **Agents.** Three labeled micro-agents climb the analytic gradient to the mode they answer for and follow it as it drifts. Eighteen unlabeled scouts run noisy gradient ascent, `x ← x + η∇s(x) + √(2T) ξ`, and respawn near a mode when their time is up.
 - **Interaction.** Moving the pointer over the figure injects a Gaussian anomaly under it, and the agents converge on it.
@@ -89,7 +102,7 @@ Under the hero, the home page draws a wireframe surface on a canvas: an anomaly 
 
 ## Presentation video
 
-The home page has a Presentation section between the hero and the text. It shows a placeholder until a video is set in `src/config/video.ts`:
+The showcase of the home page has a Presentation card, next to the connect panel. It shows a placeholder until a video is set in `src/config/video.ts`:
 
 ```ts
 export const presentationVideo: PresentationVideo | null = {
@@ -141,15 +154,46 @@ Sysora is a pre-release: static binaries on GitHub, an image on `ghcr.io` and th
 
 Every page is also a resource, `sysora://docs/<source>`, and the `install-sysora` prompt starts an agent on the right path. The server runs TypeScript directly with Node, so run `npm ci` in this checkout first.
 
-### Register it
+### Run it
 
-Claude Code, for every project of the current user:
+The server speaks the Model Context Protocol over two transports, with the same tools and the same content:
+
+| Transport | Command | Use it when |
+|---|---|---|
+| stdio | `npm run mcp` | The client starts the process, which is how Claude Code, Cursor, VS Code and Claude Desktop run a local server |
+| Streamable HTTP | `npm run mcp:http`, or `npm run dev` | The client connects to a URL |
+
+`npm run mcp:http` listens on `http://127.0.0.1:8787/mcp`. `npm run dev` mounts the same endpoint on the dev server, at `http://localhost:5173/mcp`, and reloads the content when a file in `content/` changes. The HTTP transport is stateless: each request is answered on its own, there are no sessions, and `GET` and `DELETE` on `/mcp` answer 405. A browser that opens the address gets a page that says how to connect, and `GET /health` answers with the page count and the documented commit.
+
+| Option | Variable | Default |
+|---|---|---|
+| `--http` | `MCP_TRANSPORT=http` | stdio |
+| `--host <address>` | `MCP_HOST` | `127.0.0.1` |
+| `--port <number>` | `MCP_PORT`, `PORT` | `8787`, and `0` picks a free port |
+| `--allowed-host <name>` | `MCP_ALLOWED_HOSTS` | `localhost`, `*.localhost` and IP addresses |
+| `--allowed-origin <url>` | `MCP_ALLOWED_ORIGINS` | none, so an `Origin` passes only when its host passes the host check |
+
+The last two options repeat, and their variables take a comma or space separated list. A name that starts with a dot, such as `.example.com`, covers the domain and its subdomains, like the `allowedHosts` setting of Vite. Pass `*` to turn a check off. Without `--http` or `MCP_TRANSPORT=http`, the server refuses the other options.
+
+The server does not authenticate, because it serves public documentation and its tools only read. It guards against DNS rebinding instead: a request whose `Host` is not allowed, or whose `Origin` is not allowed, gets a 403, and a request without an `Origin` header passes the origin check. A request body is capped at 1 MiB. To serve it beyond the machine, bind it with `--host 0.0.0.0`, name the host with `--allowed-host docs.example.com` and put TLS in front of it.
+
+### Connect a client
+
+The connect panel on the home page shows the snippet of each client, for the URL of the server or for a local checkout, and copies it. The page that a browser gets from `/mcp` shows the same snippets, and both read them from `src/lib/mcpClients.ts`.
+
+Claude Code, for every project of the current user, over HTTP:
+
+```console
+$ claude mcp add --scope user --transport http sysora-docs http://localhost:5173/mcp
+```
+
+Or from a checkout, over stdio:
 
 ```console
 $ claude mcp add --scope user sysora-docs -- node /absolute/path/to/sysora-doc/mcp/server.ts
 ```
 
-Or in the `.mcp.json` of a project, which also works for Cursor, VS Code and Claude Desktop with their own file names:
+The other clients read a file: `.cursor/mcp.json` for Cursor, `.vscode/mcp.json` for VS Code and `claude_desktop_config.json` for Claude Desktop. Cursor and Claude Desktop use this shape, VS Code names the key `servers` and adds a `type`, and Claude Desktop reaches a URL through `npx -y mcp-remote <url>`:
 
 ```json
 {
@@ -161,6 +205,8 @@ Or in the `.mcp.json` of a project, which also works for Cursor, VS Code and Cla
   }
 }
 ```
+
+The tests exercise the protocol with the official SDK client over both transports. No client application runs in CI, so the snippets follow the documentation of each client and are not executed.
 
 `SYSORA_DOCS_CONTENT` points the server at another content directory.
 
@@ -190,23 +236,26 @@ On 2026-12-16 that snippet was built into a scratch crate against the pushed com
 
 The repository has no deploy workflow yet. Publishing needs Pages switched on in the repository settings first, which only the owner can do.
 
+The MCP endpoint is not part of the static build, and a static host cannot run it. In `npm run dev` the connect panel offers the URL of the dev server. In a build it offers only the local process snippets, unless `VITE_MCP_URL` names a server that you run, for example `VITE_MCP_URL=https://docs.example.com/mcp npm run build`, and then it offers that URL first. Run `npm run mcp:http` on a host with Node 22.18 or newer, behind TLS, and name its address with `--allowed-host`.
+
 ## Layout
 
 ```text
 .github/        CI, Dependabot, issue and pull request templates, CODEOWNERS
 content/        synced markdown and manifest.json
 translations/   hand translated pages, one folder per language
-mcp/            the MCP server: document store, install guides, tools
+mcp/            the MCP server: document store, install guides, tools, HTTP transport and access policy
 public/         favicon, brand files and static assets
 scripts/        sync-docs.mjs, build-brand.mjs, render-brand.sh and spa-fallback.mjs
 src/brand       the mark geometry, the wordmark outline and the asset generator
-src/components  header, sidebar, table of contents, search, markdown, diagrams, video
-src/config      the presentation video
+src/components  header, landing, connect panel, sidebar, table of contents, search, markdown, diagrams, video
+src/config      the presentation video and the MCP endpoint
+src/hooks       theme, scroll position, copy and active heading
 src/viz         the home figure: scene, palette, renderer and canvas controller
 src/i18n        locales, messages and the stored language preference
 src/content     navigation, manifest access and lazy markdown loading
-src/lib         link resolution, markdown scanning and search, shared with the MCP server
-src/styles      design tokens and the stylesheets
+src/lib         link resolution, markdown scanning and search, and the client snippets, shared with the MCP server
+src/styles      design tokens, the glass surfaces, the landing and the other stylesheets
 ```
 
 ## Contributing

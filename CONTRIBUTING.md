@@ -23,16 +23,17 @@ $ npm run dev
 
 | Script | What it does |
 |---|---|
-| `npm run dev` | Starts the Vite dev server on http://localhost:5173 |
+| `npm run dev` | Starts the Vite dev server on http://localhost:5173, which also serves the MCP endpoint at `/mcp` |
 | `npm run build` | Typechecks, builds into `dist/` and copies `index.html` to `404.html` |
 | `npm run preview` | Serves `dist/` |
 | `npm run typecheck` | `tsc --noEmit` over `src`, `mcp` and `vite.config.ts` |
 | `npm run lint` | ESLint over the site, the MCP server and the scripts |
-| `npm test` | Vitest: unit tests and an end to end test of the MCP server over stdio |
+| `npm test` | Vitest: unit tests and end to end tests of the MCP server over stdio and over HTTP |
 | `npm run sync -- <path> [ref]` | Refreshes `content/` from a Sysora checkout |
 | `npm run brand` | Regenerates the SVG brand files and `src/brand/wordmark.ts` |
 | `npm run brand:png` | Renders the PNG brand files with headless Chrome |
 | `npm run mcp` | Starts the MCP server on stdio |
+| `npm run mcp:http` | Starts the MCP server on http://127.0.0.1:8787/mcp |
 
 Run `npm run typecheck`, `npm run lint` and `npm test` before you open a pull request, and `npm run build` when you touch the toolchain, the styles or the routes. CI runs the same four commands in `.github/workflows/ci.yml`.
 
@@ -52,7 +53,7 @@ No tool checks these, so a reviewer will.
 - **Library-grade structure.** Logic that does not draw anything lives in `src/lib` as small typed functions with tests, and components stay thin. A function that the MCP server needs too lives where both can import it, which is why `mcp/` imports from `src/lib` and `src/content`.
 - **Strict content rules.** An external id, such as a video id, is validated before it reaches an address or an iframe.
 - **Few dependencies.** Add one only when it earns its place, and record why in the commit message. A tool that only a script uses is a dev dependency.
-- **No network.** The site requests nothing outside its own files except the video player that a visitor starts, and the MCP server makes no network call. A change that adds one needs a reason in the pull request.
+- **No network.** The site requests nothing outside its own files except the video player that a visitor starts, and the MCP server makes no outgoing network call and listens only when it starts with `--http` or runs inside the dev server. A change that adds a request or opens a port needs a reason in the pull request.
 
 ## Updating the content
 

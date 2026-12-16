@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { DocPage } from './components/DocPage'
 import { Header } from './components/Header'
 import { Landing } from './components/Landing'
+import { Lights } from './components/Lights'
 import { NotFound } from './components/NotFound'
 import { SearchDialog } from './components/SearchDialog'
 import { Sidebar } from './components/Sidebar'
@@ -43,6 +44,7 @@ export function App() {
 
   return (
     <div className="app">
+      <Lights />
       <a className="skip-link" href="#content">
         {messages.skipToContent}
       </a>

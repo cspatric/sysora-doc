@@ -59,7 +59,9 @@ After a sync, run `npm test`. A page that has no place in `src/content/navigatio
 
 ## Theme
 
-Light is white, dark is black, with a single green accent (`#00ac38`), the Instrument Sans typeface and the neutral grays that meetpatric.dev uses. The first visit follows the system preference and the header button stores the choice. All colors are tokens in `src/styles/tokens.css`.
+Light is white, dark is pure black, with a single green accent (`#00ac38`), the Instrument Sans typeface and the neutral grays that meetpatric.dev uses. The first visit follows the system preference and the header button stores the choice. All colors are tokens in `src/styles/tokens.css`.
+
+Behind every page three soft lights drift slowly, one green high on the left, one pale on the right and one green low in the middle. They are `src/components/Lights.tsx` and the `.light` rules in `src/styles/layout.css`, move with transforms only so the browser composites them without repainting, and stand still for a visitor who sets `prefers-reduced-motion`.
 
 Surfaces use a glass style: a translucent fill and a backdrop blur, with no borders and no shadows, so depth comes from the fill alone. The `--glass-*` tokens define the fills, and `src/styles/glass.css` applies the blur to the header, the search dialog and the mobile drawer. Buttons, chips, code, callouts, diagrams and the stripes of a table use the same fills, and the keyboard focus ring is the only outline left. The animated figure and the code blocks do not blur what is behind them, which keeps painting cheap and code legible. A browser without `backdrop-filter`, and a visitor who sets `prefers-reduced-transparency`, get the opaque `--glass-solid` fill instead.
 

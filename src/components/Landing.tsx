@@ -14,7 +14,6 @@ export function Landing() {
   return (
     <>
       <section className="landing" aria-labelledby="landing-title">
-        <div className="landing-backdrop" aria-hidden="true" />
         <div className="landing-hero">
           <div className="landing-brand">
             <Logo size={34} />

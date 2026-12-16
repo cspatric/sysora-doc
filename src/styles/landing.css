@@ -4,19 +4,6 @@
   overflow: clip;
 }
 
-.landing-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 25%, transparent 78%);
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 25%, transparent 78%);
-  pointer-events: none;
-}
-
 .landing-hero {
   position: relative;
   display: grid;

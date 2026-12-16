@@ -28,8 +28,7 @@
   --mark: oklch(0.945 0.129 101.54);
   --scrim: oklch(0 0 0 / 0.45);
   --ambient: rgb(0 172 56 / 0.17);
-  --ambient-soft: oklch(0 0 0 / 0.05);
-  --grid-line: oklch(0 0 0 / 0.055);
+  --ambient-soft: rgb(0 172 56 / 0.07);
   --glass: oklch(0 0 0 / 0.04);
   --glass-hover: oklch(0 0 0 / 0.07);
   --glass-strong: oklch(0.975 0 0 / 0.84);
@@ -45,7 +44,7 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --background: oklch(0.145 0 0);
+  --background: oklch(0 0 0);
   --foreground: oklch(0.985 0 0);
   --heading: oklch(1 0 0);
   --prose: oklch(1 0 0 / 0.86);
@@ -55,19 +54,18 @@
   --link: oklch(0.792 0.209 151.711);
   --link-hover: oklch(0.871 0.15 154.449);
   --brand-soft: rgb(0 172 56 / 0.12);
-  --code-background: oklch(0.19 0 0);
+  --code-background: oklch(0.16 0 0);
   --inline-code-background: oklch(1 0 0 / 0.1);
   --mark: rgb(0 172 56 / 0.4);
   --scrim: oklch(0 0 0 / 0.65);
-  --ambient: rgb(0 172 56 / 0.24);
-  --ambient-soft: oklch(1 0 0 / 0.055);
-  --grid-line: oklch(1 0 0 / 0.05);
+  --ambient: rgb(0 172 56 / 0.2);
+  --ambient-soft: oklch(1 0 0 / 0.045);
   --glass: oklch(1 0 0 / 0.05);
   --glass-hover: oklch(1 0 0 / 0.09);
   --glass-strong: oklch(0.2 0 0 / 0.72);
   --glass-solid: oklch(0.2 0 0);
-  --well: oklch(0 0 0 / 0.38);
-  --viz-background: 10 10 10;
+  --well: oklch(1 0 0 / 0.05);
+  --viz-background: 0 0 0;
   --viz-line: 0 196 68;
   --viz-hot: 132 255 170;
   --viz-text: 232 242 235;

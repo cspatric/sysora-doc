@@ -62,34 +62,6 @@
   min-width: 0;
 }
 
-.landing-announce {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0 0 1.5rem;
-  padding: 0.3rem 0.85rem 0.3rem 0.3rem;
-  border-radius: 999px;
-  color: var(--text-secondary);
-  font-size: 0.8125rem;
-}
-
-.landing-announce:hover {
-  background: var(--glass-hover);
-  color: var(--heading);
-  text-decoration: none;
-}
-
-.landing-announce-tag {
-  padding: 0.1rem 0.6rem;
-  border-radius: 999px;
-  background: var(--brand);
-  color: var(--on-brand);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
 .landing-title {
   margin: 0 0 1.25rem;
   color: var(--heading);
@@ -621,10 +593,6 @@
 @media (min-width: 1001px) and (max-height: 860px) {
   .landing-hero {
     padding: 5rem 0 4.5rem;
-  }
-
-  .landing-announce {
-    margin-bottom: 1rem;
   }
 
   .landing-title {

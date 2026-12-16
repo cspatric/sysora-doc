@@ -28,11 +28,6 @@ export function Landing() {
           </div>
 
           <div className="landing-copy">
-            <Link className="landing-announce chip" to={{ hash: 'connect' }}>
-              <span className="landing-announce-tag">{messages.landingAnnounceTag}</span>
-              {messages.landingAnnounce}
-              <Icon name="forward" size={14} />
-            </Link>
             <h1 id="landing-title" className="landing-title">
               {messages.heroTitle} <span className="accent">{messages.heroAccent}</span>
             </h1>

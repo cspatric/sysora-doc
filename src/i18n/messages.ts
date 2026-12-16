@@ -54,8 +54,6 @@ export interface Messages {
   vizAgent: string
   vizDomains: string[]
   vizProbe: string
-  landingAnnounceTag: string
-  landingAnnounce: string
   docsCue: string
   connectTitle: string
   connectLead: string
@@ -128,8 +126,6 @@ const en: Messages = {
   vizAgent: 'agent',
   vizDomains: ['memory', 'disk', 'network'],
   vizProbe: 'injected anomaly',
-  landingAnnounceTag: 'New',
-  landingAnnounce: 'MCP server for AI agents',
   docsCue: 'Documentation',
   connectTitle: 'Connect your AI agent',
   connectLead: 'Let Claude, Cursor or any MCP client read these docs, so it installs and uses Sysora from the real pages instead of guessing.',
@@ -202,8 +198,6 @@ const pt: Messages = {
   vizAgent: 'agente',
   vizDomains: ['memória', 'disco', 'rede'],
   vizProbe: 'anomalia injetada',
-  landingAnnounceTag: 'Novo',
-  landingAnnounce: 'Servidor MCP para agentes de IA',
   docsCue: 'Documentação',
   connectTitle: 'Conecte seu agente de IA',
   connectLead: 'Deixe o Claude, o Cursor ou qualquer cliente MCP ler esta documentação, para instalar e usar o Sysora a partir das páginas reais, sem adivinhar.',
@@ -324,8 +318,6 @@ const es: Messages = {
   vizAgent: 'agente',
   vizDomains: ['memoria', 'disco', 'red'],
   vizProbe: 'anomalía inyectada',
-  landingAnnounceTag: 'Nuevo',
-  landingAnnounce: 'Servidor MCP para agentes de IA',
   docsCue: 'Documentación',
   connectTitle: 'Conecta tu agente de IA',
   connectLead: 'Deja que Claude, Cursor o cualquier cliente MCP lea esta documentación, para instalar y usar Sysora desde las páginas reales, sin adivinar.',

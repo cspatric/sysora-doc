@@ -20,10 +20,25 @@ describe('generated brand files', () => {
 })
 
 describe('mark geometry', () => {
-  it('draws a single closed outline', () => {
-    expect(mark.body.startsWith('M')).toBe(true)
-    expect(mark.body.endsWith('Z')).toBe(true)
-    expect(mark.body.match(/M/g)).toHaveLength(1)
+  it('draws eight legs of two segments each', () => {
+    expect(mark.legs.startsWith('M')).toBe(true)
+    expect(mark.legs.match(/M/g)).toHaveLength(8)
+    expect(mark.legs.match(/L/g)).toHaveLength(16)
+  })
+
+  it('mirrors the legs around the vertical axis', () => {
+    const points = [...mark.legs.matchAll(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g)].map((match) => [Number(match[1]), Number(match[2])] as const)
+    expect(points).toHaveLength(24)
+    for (const [x, y] of points) {
+      const twin = points.some(([otherX, otherY]) => Math.abs(otherX - (mark.size - x)) < 0.02 && Math.abs(otherY - y) < 0.02)
+      expect(twin).toBe(true)
+    }
+  })
+
+  it('keeps the legs thicker than a hairline and the body on the axis', () => {
+    expect(mark.strokeWidth).toBeGreaterThan(1)
+    expect(mark.head.cx).toBe(mark.size / 2)
+    expect(mark.abdomen.cx).toBe(mark.size / 2)
   })
 
   it('stays inside the canvas and is centred on it', () => {

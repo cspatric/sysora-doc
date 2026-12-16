@@ -22,13 +22,19 @@ function head(fill: string, className?: string): string {
   return `<circle${attribute} cx="${mark.head.cx}" cy="${mark.head.cy}" r="${mark.head.r}"/>`
 }
 
-function body(fill: string, className?: string): string {
+function abdomen(fill: string, className?: string): string {
   const attribute = className ? ` class="${className}"` : ` fill="${fill}"`
-  return `<path${attribute} d="${mark.body}"/>`
+  const { cx, cy, rx, ry } = mark.abdomen
+  return `<ellipse${attribute} cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`
+}
+
+function legs(stroke: string, className?: string): string {
+  const attribute = className ? ` class="${className}"` : ` stroke="${stroke}"`
+  return `<path${attribute} fill="none" stroke-width="${mark.strokeWidth}" stroke-linecap="round" stroke-linejoin="round" d="${mark.legs}"/>`
 }
 
 function markGroup(scheme: Scheme): string {
-  return body(INK[scheme]) + head(ACCENT[scheme])
+  return legs(INK[scheme]) + abdomen(INK[scheme]) + head(ACCENT[scheme])
 }
 
 function labelled(viewBox: string, content: string): string {
@@ -63,9 +69,9 @@ export function iconSvg(rounded = true): string {
 
 export function faviconSvg(): string {
   const style =
-    `<style>.ink{fill:${INK.light}}.accent{fill:${ACCENT.light}}` +
-    `@media (prefers-color-scheme:dark){.ink{fill:${INK.dark}}.accent{fill:${ACCENT.dark}}}</style>`
-  return `<svg xmlns="${NAMESPACE}" viewBox="0 0 ${mark.size} ${mark.size}">${style}${body('', 'ink')}${head('', 'accent')}</svg>\n`
+    `<style>.ink{fill:${INK.light}}.line{stroke:${INK.light}}.accent{fill:${ACCENT.light}}` +
+    `@media (prefers-color-scheme:dark){.ink{fill:${INK.dark}}.line{stroke:${INK.dark}}.accent{fill:${ACCENT.dark}}}</style>`
+  return `<svg xmlns="${NAMESPACE}" viewBox="0 0 ${mark.size} ${mark.size}">${style}${legs('', 'line')}${abdomen('', 'ink')}${head('', 'accent')}</svg>\n`
 }
 
 export function brandFiles(): Record<string, string> {

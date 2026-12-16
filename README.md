@@ -69,7 +69,7 @@ Diagrams are drawn without gradients, shadows or outlines. A node that carries i
 
 ## Brand
 
-The mark is an S drawn as one trace that gets thicker toward the present, with a green point where the agent is looking now. It is built from two circular arcs, so the geometry is a short function in `src/brand/mark.ts`, and every file below is generated from it:
+The mark is a spider, the small agent that Sysora runs on every host: eight legs, an oval body and a green head, the point where the agent is looking now. The legs are four two-segment strokes mirrored around the vertical axis, so the geometry is a short function in `src/brand/mark.ts`, and every file below is generated from it:
 
 | File | Use |
 |---|---|

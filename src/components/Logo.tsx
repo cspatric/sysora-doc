@@ -17,7 +17,8 @@ export function Logo({ size = 28, title }: LogoProps) {
       aria-hidden={described ? undefined : true}
       focusable="false"
     >
-      <path d={mark.body} fill="currentColor" />
+      <path d={mark.legs} fill="none" stroke="currentColor" strokeWidth={mark.strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+      <ellipse cx={mark.abdomen.cx} cy={mark.abdomen.cy} rx={mark.abdomen.rx} ry={mark.abdomen.ry} fill="currentColor" />
       <circle cx={mark.head.cx} cy={mark.head.cy} r={mark.head.r} fill="var(--brand)" />
     </svg>
   )

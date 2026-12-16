@@ -3,92 +3,84 @@ interface Point {
   y: number
 }
 
+interface Ellipse {
+  cx: number
+  cy: number
+  rx: number
+  ry: number
+}
+
 export interface MarkGeometry {
   size: number
-  body: string
+  strokeWidth: number
+  legs: string
+  abdomen: Ellipse
   head: { cx: number; cy: number; r: number }
   bounds: { x: number; y: number; width: number; height: number }
 }
 
 const SIZE = 64
-const RADIUS = 12
-const TOP_CENTER: Point = { x: 32, y: 20 }
-const BOTTOM_CENTER: Point = { x: 32, y: 44 }
-const SPAN = (235 * Math.PI) / 180
-const ARC = SPAN * RADIUS
-const LENGTH = 2 * ARC
-const HEAD_ANGLE = -1.5 * Math.PI + SPAN
-const STEPS = 64
-const HEAD_WIDTH = 10.5
-const TAIL_WIDTH = 5
-const HEAD_RADIUS = 5.8
-
-function angleAt(distance: number): number {
-  return distance <= ARC ? HEAD_ANGLE - distance / RADIUS : -Math.PI / 2 + (distance - ARC) / RADIUS
-}
-
-function pointAt(distance: number): Point {
-  const angle = angleAt(distance)
-  const center = distance <= ARC ? TOP_CENTER : BOTTOM_CENTER
-  return { x: center.x + RADIUS * Math.cos(angle), y: center.y + RADIUS * Math.sin(angle) }
-}
-
-function directionAt(distance: number): Point {
-  const angle = angleAt(distance)
-  return distance <= ARC ? { x: Math.sin(angle), y: -Math.cos(angle) } : { x: -Math.sin(angle), y: Math.cos(angle) }
-}
-
-function widthAt(distance: number): number {
-  return HEAD_WIDTH - (HEAD_WIDTH - TAIL_WIDTH) * (distance / LENGTH)
-}
+const FIT = 56
+const STROKE = 3
+const LEFT_LEGS: readonly (readonly Point[])[] = [
+  [
+    { x: -4, y: -10 },
+    { x: -13, y: -24 },
+    { x: -25, y: -22 },
+  ],
+  [
+    { x: -5.5, y: -5 },
+    { x: -20, y: -15 },
+    { x: -30, y: -8 },
+  ],
+  [
+    { x: -5.5, y: 0 },
+    { x: -20, y: 4 },
+    { x: -29, y: 13 },
+  ],
+  [
+    { x: -4.5, y: 5 },
+    { x: -15, y: 15 },
+    { x: -20, y: 28 },
+  ],
+]
+const HEAD = { x: 0, y: -10.5, r: 5.3 }
+const ABDOMEN: Ellipse = { cx: 0, cy: 6, rx: 7.2, ry: 10.6 }
 
 function round(value: number): number {
   return Number(value.toFixed(2))
 }
 
-function outline(): { left: Point[]; right: Point[] } {
-  const left: Point[] = []
-  const right: Point[] = []
-  for (let step = 0; step <= STEPS; step += 1) {
-    const distance = (LENGTH * step) / STEPS
-    const point = pointAt(distance)
-    const direction = directionAt(distance)
-    const half = widthAt(distance) / 2
-    left.push({ x: point.x - direction.y * half, y: point.y + direction.x * half })
-    right.push({ x: point.x + direction.y * half, y: point.y - direction.x * half })
-  }
-  return { left, right }
-}
-
 function build(): MarkGeometry {
-  const { left, right } = outline()
-  const headCenter = pointAt(0)
-  const all = [...left, ...right]
-  const minX = Math.min(...all.map((p) => p.x), headCenter.x - HEAD_RADIUS)
-  const maxX = Math.max(...all.map((p) => p.x), headCenter.x + HEAD_RADIUS)
-  const minY = Math.min(...all.map((p) => p.y), headCenter.y - HEAD_RADIUS)
-  const maxY = Math.max(...all.map((p) => p.y), headCenter.y + HEAD_RADIUS)
-  const dx = SIZE / 2 - (minX + maxX) / 2
-  const dy = SIZE / 2 - (minY + maxY) / 2
-  const place = (p: Point): string => `${round(p.x + dx)} ${round(p.y + dy)}`
-
-  const tailRadius = round(TAIL_WIDTH / 2)
-  const commands = [
-    `M${place(left[0] as Point)}`,
-    ...left.slice(1).map((p) => `L${place(p)}`),
-    `A${tailRadius} ${tailRadius} 0 0 0 ${place(right[STEPS] as Point)}`,
-    ...right
-      .slice(0, STEPS)
-      .reverse()
-      .map((p) => `L${place(p)}`),
-    'Z',
-  ]
+  const legs = [...LEFT_LEGS, ...LEFT_LEGS.map((leg) => leg.map((point) => ({ x: -point.x, y: point.y })))]
+  const reach = legs.flat()
+  const half = STROKE / 2
+  const minX = Math.min(Math.min(...reach.map((p) => p.x)) - half, HEAD.x - HEAD.r, ABDOMEN.cx - ABDOMEN.rx)
+  const maxX = Math.max(Math.max(...reach.map((p) => p.x)) + half, HEAD.x + HEAD.r, ABDOMEN.cx + ABDOMEN.rx)
+  const minY = Math.min(Math.min(...reach.map((p) => p.y)) - half, HEAD.y - HEAD.r, ABDOMEN.cy - ABDOMEN.ry)
+  const maxY = Math.max(Math.max(...reach.map((p) => p.y)) + half, HEAD.y + HEAD.r, ABDOMEN.cy + ABDOMEN.ry)
+  const scale = FIT / Math.max(maxX - minX, maxY - minY)
+  const dx = SIZE / 2 - ((minX + maxX) / 2) * scale
+  const dy = SIZE / 2 - ((minY + maxY) / 2) * scale
+  const place = (point: Point): string => `${round(point.x * scale + dx)} ${round(point.y * scale + dy)}`
 
   return {
     size: SIZE,
-    body: commands.join(''),
-    head: { cx: round(headCenter.x + dx), cy: round(headCenter.y + dy), r: HEAD_RADIUS },
-    bounds: { x: round(minX + dx), y: round(minY + dy), width: round(maxX - minX), height: round(maxY - minY) },
+    strokeWidth: round(STROKE * scale),
+    legs: legs.map((leg) => leg.map((point, index) => `${index === 0 ? 'M' : 'L'}${place(point)}`).join('')).join(''),
+    abdomen: {
+      cx: round(ABDOMEN.cx * scale + dx),
+      cy: round(ABDOMEN.cy * scale + dy),
+      rx: round(ABDOMEN.rx * scale),
+      ry: round(ABDOMEN.ry * scale),
+    },
+    head: { cx: round(HEAD.x * scale + dx), cy: round(HEAD.y * scale + dy), r: round(HEAD.r * scale) },
+    bounds: {
+      x: round(minX * scale + dx),
+      y: round(minY * scale + dy),
+      width: round((maxX - minX) * scale),
+      height: round((maxY - minY) * scale),
+    },
   }
 }
 

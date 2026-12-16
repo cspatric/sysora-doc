@@ -32,13 +32,6 @@ export function Landing() {
               {messages.heroTitle} <span className="accent">{messages.heroAccent}</span>
             </h1>
             <p className="landing-lead">{messages.heroLead}</p>
-            <ul className="landing-facts">
-              {messages.heroFacts.map((fact) => (
-                <li className="chip" key={fact}>
-                  {fact}
-                </li>
-              ))}
-            </ul>
             <div className="landing-actions">
               <Link className="button is-primary" to={{ hash: 'quick-start' }}>
                 {messages.quickStart}
@@ -51,24 +44,9 @@ export function Landing() {
                 {messages.source}
               </a>
             </div>
-            <ul className="landing-badges">
-              <li className="chip">
-                <span>{messages.badgeVersion}</span>
-                <strong>{site.version}</strong>
-              </li>
-              <li className="chip">
-                <span>{messages.badgeLicense}</span>
-                <strong>{site.license}</strong>
-              </li>
-              <li className="chip">
-                <span>{messages.badgeLanguage}</span>
-                <strong>Rust 1.88+</strong>
-              </li>
-              <li className="chip is-status">
-                <span>{messages.badgeStatus}</span>
-                <strong>{messages.badgeStatusValue}</strong>
-              </li>
-            </ul>
+            <p className="landing-version">
+              {messages.versionLabel} <strong>{site.version}</strong>
+            </p>
           </div>
 
           <div className="landing-visual">

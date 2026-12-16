@@ -100,37 +100,10 @@
 
 .landing-lead {
   max-width: 36rem;
-  margin: 0 0 1.5rem;
+  margin: 0 0 2rem;
   color: var(--text-secondary);
   font-size: 1.15rem;
   line-height: 1.6;
-}
-
-.landing-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0 0 2rem;
-  padding: 0;
-  list-style: none;
-}
-
-.landing-facts li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.3rem 0.8rem;
-  border-radius: 999px;
-  color: var(--text-secondary);
-  font-size: 0.8125rem;
-}
-
-.landing-facts li::before {
-  content: '';
-  width: 0.35rem;
-  height: 0.35rem;
-  border-radius: 50%;
-  background: var(--brand);
 }
 
 .landing-actions {
@@ -179,37 +152,15 @@
   color: var(--on-brand);
 }
 
-.landing-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+.landing-version {
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.landing-badges li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.15rem 0.6rem;
-  border-radius: 0.5rem;
-  font-size: 0.75rem;
-  line-height: 1.6;
-}
-
-.landing-badges span {
   color: var(--muted-foreground);
+  font-size: 0.8125rem;
 }
 
-.landing-badges strong {
-  color: var(--heading);
+.landing-version strong {
+  color: var(--text-secondary);
   font-weight: 600;
-}
-
-.landing-badges .is-status {
-  border-color: rgb(0 172 56 / 0.4);
-  background: var(--brand-soft);
 }
 
 .landing-visual {
@@ -329,13 +280,6 @@
 .viz-stage sup {
   font-size: 0.68em;
   line-height: 0;
-}
-
-.viz-caption {
-  margin: 0.9rem 0.25rem 0;
-  color: var(--muted-foreground);
-  font-size: 0.75rem;
-  line-height: 1.6;
 }
 
 @keyframes viz-pulse {
@@ -528,27 +472,6 @@
   margin-top: 0.5rem;
   color: var(--muted-foreground);
   font-size: 0.8rem;
-}
-
-.connect-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 0.6rem;
-  color: var(--muted-foreground);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.connect-eyebrow::before {
-  content: '';
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: var(--brand);
-  box-shadow: 0 0 10px var(--brand);
 }
 
 .connect h2 {
@@ -787,7 +710,6 @@
     font-size: 1.05rem;
   }
 
-  .landing-facts,
   .landing-actions {
     margin-bottom: 1.25rem;
   }

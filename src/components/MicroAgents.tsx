@@ -35,7 +35,6 @@ export function MicroAgents() {
           <i>x</i> ← <i>x</i> + η∇s(<i>x</i>) + √(2T) ξ
         </p>
       </div>
-      <figcaption className="viz-caption">{messages.vizCaption}</figcaption>
     </figure>
   )
 }

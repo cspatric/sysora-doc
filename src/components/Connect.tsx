@@ -47,7 +47,6 @@ export function Connect() {
 
   return (
     <section className="connect showcase-card" id="connect" aria-labelledby={`${id}-title`}>
-      <p className="connect-eyebrow">Model Context Protocol</p>
       <h2 id={`${id}-title`}>{messages.connectTitle}</h2>
       <p className="connect-lead">{messages.connectLead}</p>
 

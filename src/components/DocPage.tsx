@@ -6,13 +6,12 @@ import { site } from '../content/site'
 import { useMarkdown } from '../hooks/useMarkdown'
 import { DEFAULT_LOCALE } from '../i18n/locales'
 import { useLocale } from '../i18n/useLocale'
+import { stripHomeLead } from '../lib/homeLead.ts'
 import { extractHeadings } from '../lib/markdown.ts'
 import { Icon } from './Icon'
 import { Markdown } from './Markdown'
 import { PageNav } from './PageNav'
 import { Toc } from './Toc'
-
-const HOME_LEAD = /^# .+\n+\*\*[^\n]+\*\*\n+/
 
 export function DocPage({ page }: { page: NavItem }) {
   const { locale, messages, labelOf } = useLocale()
@@ -22,7 +21,7 @@ export function DocPage({ page }: { page: NavItem }) {
   const raw = state.status === 'ready' ? state.text : null
   const translated = state.status === 'ready' && state.translated
 
-  const text = useMemo(() => (raw !== null && isHome ? raw.replace(HOME_LEAD, '') : raw), [raw, isHome])
+  const text = useMemo(() => (raw !== null && isHome ? stripHomeLead(raw) : raw), [raw, isHome])
   const headings = useMemo(() => (text ? extractHeadings(text, 2, 3) : []), [text])
   const title = labelOf(page)
 

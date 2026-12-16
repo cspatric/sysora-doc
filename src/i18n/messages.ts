@@ -40,16 +40,10 @@ export interface Messages {
   heroTitle: string
   heroAccent: string
   heroLead: string
-  heroFacts: string[]
-  badgeVersion: string
-  badgeLicense: string
-  badgeLanguage: string
-  badgeStatus: string
-  badgeStatusValue: string
+  versionLabel: string
   quickStart: string
   commandReference: string
   source: string
-  videoHeading: string
   videoPlaceholderTitle: string
   videoPlaceholderText: string
   videoPlay: string
@@ -57,7 +51,6 @@ export interface Messages {
   videoUnsupported: string
   vizTag: string
   vizAria: string
-  vizCaption: string
   vizAgent: string
   vizDomains: string[]
   vizProbe: string
@@ -123,16 +116,10 @@ const en: Messages = {
   heroTitle: 'Autonomous infrastructure intelligence',
   heroAccent: 'for Linux servers.',
   heroLead: 'A local-first observer agent that reads the host, detects problems early and says why. Written in Rust, with small models that act as observers.',
-  heroFacts: ['Rust', 'Local-first', 'Cloud-independent', 'No LLM required'],
-  badgeVersion: 'version',
-  badgeLicense: 'license',
-  badgeLanguage: 'language',
-  badgeStatus: 'status',
-  badgeStatusValue: 'v0.1 agent in pre-release, rest proposed',
+  versionLabel: 'version',
   quickStart: 'Quick start',
   commandReference: 'Command reference',
   source: 'Source',
-  videoHeading: 'Presentation',
   videoPlaceholderTitle: 'Presentation video',
   videoPlaceholderText: 'The presentation video will appear here.',
   videoPlay: 'Play the presentation video',
@@ -140,7 +127,6 @@ const en: Messages = {
   videoUnsupported: 'Your browser cannot play this video.',
   vizTag: 'Micro-agents on the anomaly surface',
   vizAria: 'Animated illustration of a three-dimensional wireframe surface with three peaks. Small agents climb the gradient of the surface and settle on the peaks, and each peak is labeled as one micro-agent that watches one signal.',
-  vizCaption: 'An illustration, not measured data. A micro-agent is a small model that watches one signal. Here the signal is a synthetic anomaly surface s(x), a mixture of Gaussians that drifts over time, and each agent climbs its gradient to the mode it answers for. Move the pointer over the figure to inject an anomaly and watch the agents converge on it.',
   vizAgent: 'agent',
   vizDomains: ['memory', 'disk', 'network'],
   vizProbe: 'injected anomaly',
@@ -212,16 +198,10 @@ const pt: Messages = {
   heroTitle: 'Inteligência autônoma de infraestrutura',
   heroAccent: 'para servidores Linux.',
   heroLead: 'Um agente observador local-first que lê o host, detecta problemas cedo e explica o porquê. Escrito em Rust, com modelos pequenos que atuam como observadores.',
-  heroFacts: ['Rust', 'Local-first', 'Independente de nuvem', 'Sem LLM obrigatório'],
-  badgeVersion: 'versão',
-  badgeLicense: 'licença',
-  badgeLanguage: 'linguagem',
-  badgeStatus: 'status',
-  badgeStatusValue: 'agente v0.1 em pré-lançamento, o resto proposto',
+  versionLabel: 'versão',
   quickStart: 'Início rápido',
   commandReference: 'Referência de comandos',
   source: 'Código-fonte',
-  videoHeading: 'Apresentação',
   videoPlaceholderTitle: 'Vídeo de apresentação',
   videoPlaceholderText: 'O vídeo de apresentação aparecerá aqui.',
   videoPlay: 'Reproduzir o vídeo de apresentação',
@@ -229,7 +209,6 @@ const pt: Messages = {
   videoUnsupported: 'Seu navegador não consegue reproduzir este vídeo.',
   vizTag: 'Microagentes sobre a superfície de anomalia',
   vizAria: 'Ilustração animada de uma superfície tridimensional em malha com três picos. Pequenos agentes sobem o gradiente da superfície e se fixam nos picos, e cada pico é rotulado como um microagente que observa um sinal.',
-  vizCaption: 'Uma ilustração, não são dados medidos. Um microagente é um modelo pequeno que observa um sinal. Aqui o sinal é uma superfície de anomalia sintética s(x), uma mistura de gaussianas que se move no tempo, e cada agente sobe o seu gradiente até o modo pelo qual responde. Passe o ponteiro sobre a figura para injetar uma anomalia e veja os agentes convergirem para ela.',
   vizAgent: 'agente',
   vizDomains: ['memória', 'disco', 'rede'],
   vizProbe: 'anomalia injetada',
@@ -349,16 +328,10 @@ const es: Messages = {
   heroTitle: 'Inteligencia autónoma de infraestructura',
   heroAccent: 'para servidores Linux.',
   heroLead: 'Un agente observador local-first que lee el host, detecta problemas a tiempo y explica el porqué. Escrito en Rust, con modelos pequeños que actúan como observadores.',
-  heroFacts: ['Rust', 'Local-first', 'Independiente de la nube', 'Sin LLM obligatorio'],
-  badgeVersion: 'versión',
-  badgeLicense: 'licencia',
-  badgeLanguage: 'lenguaje',
-  badgeStatus: 'estado',
-  badgeStatusValue: 'agente v0.1 en versión preliminar, el resto propuesto',
+  versionLabel: 'versión',
   quickStart: 'Inicio rápido',
   commandReference: 'Referencia de comandos',
   source: 'Código fuente',
-  videoHeading: 'Presentación',
   videoPlaceholderTitle: 'Vídeo de presentación',
   videoPlaceholderText: 'El vídeo de presentación aparecerá aquí.',
   videoPlay: 'Reproducir el vídeo de presentación',
@@ -366,7 +339,6 @@ const es: Messages = {
   videoUnsupported: 'Tu navegador no puede reproducir este vídeo.',
   vizTag: 'Microagentes sobre la superficie de anomalía',
   vizAria: 'Ilustración animada de una superficie tridimensional en malla con tres picos. Pequeños agentes suben el gradiente de la superficie y se detienen en los picos, y cada pico está etiquetado como un microagente que observa una señal.',
-  vizCaption: 'Una ilustración, no son datos medidos. Un microagente es un modelo pequeño que observa una señal. Aquí la señal es una superficie de anomalía sintética s(x), una mezcla de gaussianas que se mueve con el tiempo, y cada agente sube su gradiente hasta el modo del que responde. Pasa el puntero sobre la figura para inyectar una anomalía y mira cómo los agentes convergen hacia ella.',
   vizAgent: 'agente',
   vizDomains: ['memoria', 'disco', 'red'],
   vizProbe: 'anomalía inyectada',

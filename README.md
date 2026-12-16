@@ -84,21 +84,21 @@ Keep a clear space around the logo equal to the diameter of the green point, and
 
 The home page is a landing page that scrolls into the documentation:
 
-1. **Hero.** One screen with the logo, the headline, the facts, the calls to action and the figure. The header is hidden here.
+1. **Hero.** One screen with the logo, the headline, the calls to action, the version and the figure. The header is hidden here.
 2. **Showcase.** The presentation video on the left, which stays in view while the panel on the right is read, and the panel that shows how to connect an AI agent.
-3. **Documentation.** A divider, then the sidebar, the text of the Sysora readme and the table of contents, like any other page.
+3. **Documentation.** A divider, then the sidebar, the text of the Sysora readme and the table of contents, like any other page. The text starts after the title, the lead line and the status callout of the readme, which the hero replaces (`src/lib/homeLead.ts`). The model context server still serves the whole readme.
 
 The glass header appears after the page scrolls 64 pixels, and while it holds keyboard focus, so a keyboard user can always reach it. It hides only on the home page, and every documentation page keeps it in view. The scroll cue and the pill under the logo link to `#documentation` and `#connect`. The code is in `src/components/Landing.tsx` and `src/components/Header.tsx`, and the styles are in `src/styles/landing.css`.
 
 ## Home figure
 
-In the hero, the home page draws a wireframe surface on a canvas: an anomaly landscape `s(x) = Σ wᵢ exp(−½ (x − μᵢ)ᵀ Σᵢ⁻¹ (x − μᵢ))`, a mixture of anisotropic Gaussians whose means drift and whose weights breathe over time. It illustrates the micro-agent idea and is not measured data, which the caption says in every language.
+In the hero, the home page draws a wireframe surface on a canvas: an anomaly landscape `s(x) = Σ wᵢ exp(−½ (x − μᵢ)ᵀ Σᵢ⁻¹ (x − μᵢ))`, a mixture of anisotropic Gaussians whose means drift and whose weights breathe over time. It illustrates the micro-agent idea and is not measured data.
 
 - **Agents.** Three labeled micro-agents climb the analytic gradient to the mode they answer for and follow it as it drifts. Eighteen unlabeled scouts run noisy gradient ascent, `x ← x + η∇s(x) + √(2T) ξ`, and respawn near a mode when their time is up.
 - **Interaction.** Moving the pointer over the figure injects a Gaussian anomaly under it, and the agents converge on it.
 - **Drawing.** An orthographic camera with a slow yaw, painter's order with opaque quads for hidden lines, and a horizon test along the view ray that hides scouts behind a ridge.
 - **Behavior.** It stops when scrolled out of view or when the tab is hidden, caps at about 60 frames per second, draws one still frame under `prefers-reduced-motion`, and follows the theme tokens `--viz-*` in `src/styles/tokens.css`.
-- **Code.** The math is in `src/lib/landscape.ts` with tests (`MODE_SPECS` sets the peaks), the simulation in `src/viz/scene.ts`, the drawing in `src/viz/renderer.ts`, and the labels and caption in `src/i18n/messages.ts`.
+- **Code.** The math is in `src/lib/landscape.ts` with tests (`MODE_SPECS` sets the peaks), the simulation in `src/viz/scene.ts`, the drawing in `src/viz/renderer.ts`, and the labels in `src/i18n/messages.ts`.
 
 ## Presentation video
 

@@ -71,8 +71,7 @@ export function VideoSection() {
   const source = pickSource(presentationVideo, locale)
 
   return (
-    <section className="video-section showcase-card" aria-labelledby="video-heading">
-      <h2 id="video-heading">{messages.videoHeading}</h2>
+    <section className="video-section showcase-card" aria-label={messages.videoFrameTitle}>
       {source && isPlayable(source) ? <Player key={JSON.stringify(source)} source={source} /> : <Placeholder />}
     </section>
   )

@@ -63,6 +63,8 @@ Light is white, dark is black, with a single green accent (`#00ac38`), the Instr
 
 Surfaces use a glass style: a translucent fill and a backdrop blur, with no borders and no shadows, so depth comes from the fill alone. The `--glass-*` tokens define the fills, and `src/styles/glass.css` applies the blur to the header, the search dialog and the mobile drawer. Buttons, chips, code, callouts, diagrams and the stripes of a table use the same fills, and the keyboard focus ring is the only outline left. The animated figure and the code blocks do not blur what is behind them, which keeps painting cheap and code legible. A browser without `backdrop-filter`, and a visitor who sets `prefers-reduced-transparency`, get the opaque `--glass-solid` fill instead.
 
+Diagrams are drawn without gradients, shadows or outlines. A node that carries its own fill, as the `classDef` colors of the gap analysis do, gets the label color with the better contrast on it, so a pastel node reads in both themes.
+
 ## Brand
 
 The mark is an S drawn as one trace that gets thicker toward the present, with a green point where the agent is looking now. It is built from two circular arcs, so the geometry is a short function in `src/brand/mark.ts`, and every file below is generated from it:

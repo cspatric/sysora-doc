@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTheme, type Theme } from '../hooks/useTheme'
 import { useLocale } from '../i18n/useLocale'
+import { flattenDiagram } from '../lib/diagramStyle.ts'
 
 interface Rendered {
   chart: string
@@ -10,15 +11,17 @@ interface Rendered {
 
 const FONT = '"Instrument Sans", ui-sans-serif, system-ui, sans-serif'
 
+const TEXT: Record<Theme, string> = { light: '#171717', dark: '#fafafa' }
+
 const PALETTES: Record<Theme, Record<string, string>> = {
   light: {
     primaryColor: '#e6e6e6',
     primaryBorderColor: '#e6e6e6',
-    primaryTextColor: '#171717',
+    primaryTextColor: TEXT.light,
     secondaryColor: '#dcdcdc',
     tertiaryColor: '#ffffff',
     lineColor: '#737373',
-    textColor: '#171717',
+    textColor: TEXT.light,
     clusterBkg: '#efefef',
     clusterBorder: '#efefef',
     edgeLabelBackground: '#f5f5f5',
@@ -26,16 +29,18 @@ const PALETTES: Record<Theme, Record<string, string>> = {
   dark: {
     primaryColor: '#303030',
     primaryBorderColor: '#303030',
-    primaryTextColor: '#fafafa',
+    primaryTextColor: TEXT.dark,
     secondaryColor: '#3a3a3a',
     tertiaryColor: '#0a0a0a',
     lineColor: '#a3a3a3',
-    textColor: '#fafafa',
+    textColor: TEXT.dark,
     clusterBkg: '#232323',
     clusterBorder: '#232323',
     edgeLabelBackground: '#191919',
   },
 }
+
+const INKS = { dark: TEXT.light, light: TEXT.dark }
 
 let counter = 0
 let queue: Promise<unknown> = Promise.resolve()
@@ -88,8 +93,7 @@ export function Mermaid({ chart }: { chart: string }) {
   const drawn = current?.svg
 
   useLayoutEffect(() => {
-    const shapes = canvas.current?.querySelectorAll<SVGElement>('.cluster rect, .node rect, .node polygon')
-    shapes?.forEach((shape) => shape.style.setProperty('stroke', 'none', 'important'))
+    if (canvas.current) flattenDiagram(canvas.current, INKS)
   }, [drawn])
 
   return (

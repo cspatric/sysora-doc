@@ -26,6 +26,7 @@ export interface Flow {
 
 export interface Frame {
   progress: number
+  tide: number
   time: number
   index: number
   modes: Mode[]
@@ -40,11 +41,12 @@ interface Gear {
   turnSpeed: number
 }
 
+export const SEED = 9
 export const DURATION = 12
 export const TICK = 1 / 60
 export const ITERATIONS = 240
 export const ANCHOR_COUNT = 3
-export const SCOUT_COUNT = 18
+export const SCOUT_COUNT = 9
 export const START_LOSS = { min: 2.4, max: 6.4 } as const
 
 const FIELDS = 6
@@ -176,7 +178,7 @@ function staggered(count: number, random: Random): number[] {
   return slots
 }
 
-export function buildFlow(seed = 7): Flow {
+export function buildFlow(seed = SEED): Flow {
   const random = createRandom(seed)
   const steps = Math.round(DURATION / TICK) + 1
   const opening = prepare(modesAt(0))
@@ -245,16 +247,18 @@ function poseAt(track: Float32Array, index: number): Walker {
   }
 }
 
-export function sampleFlow(flow: Flow, progress: number): Frame {
+export function sampleFlow(flow: Flow, progress: number, tide = progress): Frame {
   const clamped = clamp01(progress)
+  const settled = clamp01(tide)
   const index = clamped * (flow.steps - 1)
   const time = clamped * flow.duration
-  const modes = modesAt(time)
+  const modes = modesAt(settled * flow.duration)
   const field = prepare(modes)
   const scouts = flow.scouts.map((track) => poseAt(track, index))
   const total = scouts.reduce((sum, scout) => sum + loss(field, scout.x, scout.y), 0)
   return {
     progress: clamped,
+    tide: settled,
     time,
     index,
     modes,

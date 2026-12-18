@@ -1,4 +1,6 @@
-import { legs, type Gait } from '../lib/spider.ts'
+import { ABDOMEN, HEAD, legs, type Gait } from '../lib/spider.ts'
+import { FULL_TURN } from './look.ts'
+import { withAlpha, type Palette } from './palette.ts'
 
 export interface SpriteStyle {
   limbs: string
@@ -7,9 +9,14 @@ export interface SpriteStyle {
   width: number
 }
 
-const FULL_TURN = Math.PI * 2
-const ABDOMEN = { centre: -0.35, length: 0.31, breadth: 0.26 }
-const HEAD = { centre: 0.3, radius: 0.19 }
+export function spriteStyle(palette: Palette, agent: boolean): SpriteStyle {
+  return {
+    limbs: withAlpha(palette.text, agent ? 0.95 : 0.85),
+    body: withAlpha(palette.text, 0.95),
+    head: palette.accent,
+    width: agent ? 1.5 : 1.05,
+  }
+}
 
 export function drawSpiderSprite(
   ctx: CanvasRenderingContext2D,

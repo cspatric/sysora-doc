@@ -6,9 +6,10 @@ export interface Palette {
   dim: string
   mono: string
   ramp: string[]
+  rgb: Record<'background' | 'line' | 'hot' | 'text' | 'dim', Channels>
 }
 
-type Channels = readonly [number, number, number]
+export type Channels = readonly [number, number, number]
 
 export const RAMP_STEPS = 16
 
@@ -29,6 +30,10 @@ function mix(from: Channels, to: Channels, amount: number): Channels {
     from[1] + (to[1] - from[1]) * amount,
     from[2] + (to[2] - from[2]) * amount,
   ]
+}
+
+function unit(color: Channels): Channels {
+  return [color[0] / 255, color[1] / 255, color[2] / 255]
 }
 
 function rgba(color: Channels, alpha: number): string {
@@ -57,6 +62,7 @@ export function readPalette(element: Element): Palette {
     dim: rgba(dim, 0.9),
     mono: style.getPropertyValue('--font-mono').trim() || 'monospace',
     ramp,
+    rgb: { background: unit(background), line: unit(line), hot: unit(hot), text: unit(text), dim: unit(dim) },
   }
 }
 

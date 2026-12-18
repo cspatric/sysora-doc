@@ -2,9 +2,9 @@ import type { Frame } from '../lib/flow.ts'
 import { loss, lossSlope, type Point } from '../lib/landscape.ts'
 import { toScreen, toWorld, turnVector } from '../lib/view.ts'
 import { haloText, setLetterSpacing, type Stage } from './actors.ts'
+import { FULL_TURN } from './look.ts'
 import { withAlpha, type Palette } from './palette.ts'
 
-const FULL_TURN = Math.PI * 2
 const GHOST_STEP = 0.03
 const GHOST_STEPS = 150
 const GHOST_STOP = 0.35

@@ -48,7 +48,6 @@ export interface Messages {
   videoPlay: string
   videoFrameTitle: string
   videoUnsupported: string
-  vizTag: string
   vizAria: string
   vizAgent: string
   vizDomains: string[]
@@ -122,8 +121,7 @@ const en: Messages = {
   videoPlay: 'Play the presentation video',
   videoFrameTitle: 'Sysora presentation video',
   videoUnsupported: 'Your browser cannot play this video.',
-  vizTag: 'Micro-agents · gradient descent',
-  vizAria: 'Contour map of a loss landscape with three basins. Small spiders, the micro-agents, walk down the gradient as the page scrolls and gather around three labeled agents, each one watching one signal. Moving the pointer over the map shows the gradient and the path downhill from that point.',
+  vizAria: 'Animated three-dimensional map of a loss landscape with three basins, seen from a slowly swaying camera. Small spiders, the micro-agents, walk down the gradient and gather around three labeled agents, each one watching one signal, and then the run starts again. Moving the pointer over the map shows the gradient and the path downhill from that point.',
   vizAgent: 'agent',
   vizDomains: ['memory', 'disk', 'network'],
   vizStep: 'step',
@@ -196,8 +194,7 @@ const pt: Messages = {
   videoPlay: 'Reproduzir o vídeo de apresentação',
   videoFrameTitle: 'Vídeo de apresentação do Sysora',
   videoUnsupported: 'Seu navegador não consegue reproduzir este vídeo.',
-  vizTag: 'Microagentes · gradiente descendente',
-  vizAria: 'Mapa de contornos de uma paisagem de perda com três bacias. Pequenas aranhas, os microagentes, descem o gradiente conforme a página rola e se reúnem em torno de três agentes rotulados, cada um observando um sinal. Mover o ponteiro sobre o mapa mostra o gradiente e o caminho morro abaixo a partir daquele ponto.',
+  vizAria: 'Mapa tridimensional animado de uma paisagem de perda com três bacias, visto por uma câmera que balança devagar. Pequenas aranhas, os microagentes, descem o gradiente e se reúnem em torno de três agentes rotulados, cada um observando um sinal, e depois a execução recomeça. Mover o ponteiro sobre o mapa mostra o gradiente e o caminho morro abaixo a partir daquele ponto.',
   vizAgent: 'agente',
   vizDomains: ['memória', 'disco', 'rede'],
   vizStep: 'passo',
@@ -339,8 +336,7 @@ const es: Messages = {
   videoPlay: 'Reproducir el vídeo de presentación',
   videoFrameTitle: 'Vídeo de presentación de Sysora',
   videoUnsupported: 'Tu navegador no puede reproducir este vídeo.',
-  vizTag: 'Microagentes · descenso del gradiente',
-  vizAria: 'Mapa de contornos de un paisaje de pérdida con tres cuencas. Pequeñas arañas, los microagentes, bajan por el gradiente a medida que la página se desplaza y se reúnen alrededor de tres agentes etiquetados, cada uno observando una señal. Mover el puntero sobre el mapa muestra el gradiente y el camino cuesta abajo desde ese punto.',
+  vizAria: 'Mapa tridimensional animado de un paisaje de pérdida con tres cuencas, visto desde una cámara que se balancea despacio. Pequeñas arañas, los microagentes, bajan por el gradiente y se reúnen alrededor de tres agentes etiquetados, cada uno observando una señal, y después la ejecución empieza de nuevo. Mover el puntero sobre el mapa muestra el gradiente y el camino cuesta abajo desde ese punto.',
   vizAgent: 'agente',
   vizDomains: ['memoria', 'disco', 'red'],
   vizStep: 'paso',

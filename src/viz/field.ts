@@ -1,5 +1,6 @@
 import { createTracer, type Isoline } from '../lib/contours.ts'
 import { BOUNDS, loss, lossSlope, type Kernel, type Mode } from '../lib/landscape.ts'
+import { INDEX_EVERY, LEVELS, LEVEL_COUNT, LEVEL_START, LEVEL_STEP } from '../lib/levels.ts'
 import { toScreen, toWorld, turnVector, type View } from '../lib/view.ts'
 import { rampAt, withAlpha, type Palette } from './palette.ts'
 
@@ -13,15 +14,6 @@ export interface FieldPainter {
   paint: (ctx: CanvasRenderingContext2D, modes: readonly Mode[], field: readonly Kernel[], palette: Palette) => void
 }
 
-export const LEVEL_START = 0.35
-export const LEVEL_STEP = 0.5
-export const LEVEL_COUNT = 14
-export const LEVELS: readonly number[] = Array.from(
-  { length: LEVEL_COUNT },
-  (_, index) => LEVEL_START + index * LEVEL_STEP,
-)
-
-const INDEX_EVERY = 4
 const MIN_LOOP = 20
 const GLOW_REACH = 3
 const GLOW_STOPS: readonly (readonly [number, number])[] = [

@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { ANCHOR_COUNT, ITERATIONS, SCOUT_COUNT, START_LOSS, buildFlow, sampleFlow, trailOf } from './flow.ts'
+import { ANCHOR_COUNT, ITERATIONS, SCOUT_COUNT, SEED, START_LOSS, buildFlow, sampleFlow, trailOf } from './flow.ts'
 import { BOUNDS, loss, lossSlope } from './landscape.ts'
 
-const flow = buildFlow(7)
+const flow = buildFlow()
 
 describe('buildFlow', () => {
   it('repeats for a seed and differs for another one', () => {
-    const again = buildFlow(7)
+    const again = buildFlow(SEED)
     expect(again.scouts.map((track) => Array.from(track.slice(0, 600)))).toEqual(
       flow.scouts.map((track) => Array.from(track.slice(0, 600))),
     )
-    const other = buildFlow(8)
+    const other = buildFlow(SEED + 1)
     expect(Array.from(other.scouts[0]?.slice(0, 6) ?? [])).not.toEqual(Array.from(flow.scouts[0]?.slice(0, 6) ?? []))
   })
 
@@ -49,7 +49,7 @@ describe('sampleFlow', () => {
     expect(after).toBeLessThan(0.4 * before)
   })
 
-  it('keeps the descent going through the whole scroll instead of finishing early', () => {
+  it('keeps the descent going through the whole run instead of finishing early', () => {
     const meanAt = (progress: number) => sampleFlow(flow, progress).loss
     expect(meanAt(0.15)).toBeLessThan(meanAt(0) - 0.3)
     expect(meanAt(0.6) - meanAt(0.9)).toBeGreaterThan(0.15)
@@ -62,7 +62,7 @@ describe('sampleFlow', () => {
       const home = start.scouts[index]
       return home !== undefined && Math.hypot(scout.x - home.x, scout.y - home.y) > 0.04
     })
-    expect(moved.length).toBeGreaterThanOrEqual(3)
+    expect(moved.length).toBeGreaterThanOrEqual(2)
     expect(moved.length).toBeLessThan(SCOUT_COUNT)
   })
 
@@ -101,6 +101,21 @@ describe('sampleFlow', () => {
     expect(sampleFlow(flow, -2).progress).toBe(0)
     expect(sampleFlow(flow, 9).progress).toBe(1)
     expect(sampleFlow(flow, 9).time).toBe(flow.duration)
+  })
+
+  it('lets the landscape follow its own tide while the spiders keep their place', () => {
+    const together = sampleFlow(flow, 0.4)
+    expect(together.tide).toBe(0.4)
+    expect(sampleFlow(flow, 0.4, 0.4).field).toEqual(together.field)
+
+    const rewound = sampleFlow(flow, 0.4, 0)
+    expect(rewound.progress).toBe(0.4)
+    expect(rewound.tide).toBe(0)
+    expect(rewound.scouts).toEqual(together.scouts)
+    expect(rewound.anchors).toEqual(together.anchors)
+    expect(rewound.field).toEqual(sampleFlow(flow, 0).field)
+    expect(rewound.field).not.toEqual(together.field)
+    expect(sampleFlow(flow, 0, 9).tide).toBe(1)
   })
 
   it('turns the scouts toward where they are going while they walk', () => {

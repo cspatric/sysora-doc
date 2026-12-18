@@ -2,8 +2,9 @@ import { trailOf, type Flow, type Frame } from '../lib/flow.ts'
 import { loss, type Point } from '../lib/landscape.ts'
 import { gait, type Walker } from '../lib/spider.ts'
 import { onScreenHeading, toScreen, type View } from '../lib/view.ts'
+import { AGENT_BODY, FULL_TURN, SCOUT_BODY, TRAIL, drift } from './look.ts'
 import { withAlpha, type Palette } from './palette.ts'
-import { drawSpiderSprite, type SpriteStyle } from './spiderSprite.ts'
+import { drawSpiderSprite, spriteStyle } from './spiderSprite.ts'
 
 export interface Labels {
   agent: string
@@ -11,19 +12,17 @@ export interface Labels {
   step: string
 }
 
+export interface Extent {
+  width: number
+  height: number
+  compact: boolean
+}
+
 export interface Stage {
   view: View
   compact: boolean
 }
 
-const FULL_TURN = Math.PI * 2
-const SCOUT_BODY = 9
-const COMPACT_SCOUT_BODY = 6.5
-const AGENT_BODY = 17
-const COMPACT_AGENT_BODY = 12
-const TRAIL_POINTS = 28
-const TRAIL_SPACING = 6
-const TRAIL_ALPHAS: readonly number[] = [0.55, 0.36, 0.22, 0.1]
 const EDGE = 10
 const HALO_WIDTH = 4
 
@@ -31,16 +30,7 @@ export function setLetterSpacing(ctx: CanvasRenderingContext2D, spacing: string)
   if ('letterSpacing' in ctx) ctx.letterSpacing = spacing
 }
 
-function spriteStyle(palette: Palette, agent: boolean): SpriteStyle {
-  return {
-    limbs: withAlpha(palette.text, agent ? 0.95 : 0.85),
-    body: withAlpha(palette.text, 0.95),
-    head: palette.accent,
-    width: agent ? 1.5 : 1.05,
-  }
-}
-
-function knockout(ctx: CanvasRenderingContext2D, at: Point, radius: number, palette: Palette): void {
+export function knockout(ctx: CanvasRenderingContext2D, at: Point, radius: number, palette: Palette): void {
   const fade = ctx.createRadialGradient(at.x, at.y, 0, at.x, at.y, radius)
   fade.addColorStop(0, withAlpha(palette.background, 0.82))
   fade.addColorStop(0.6, withAlpha(palette.background, 0.5))
@@ -82,15 +72,15 @@ export function drawTrails(
   palette: Palette,
 ): void {
   const trails = frame.scouts.map((_, index) =>
-    trailOf(flow, index, frame.index, TRAIL_POINTS, TRAIL_SPACING).map((point) =>
+    trailOf(flow, index, frame.index, TRAIL.points, TRAIL.spacing).map((point) =>
       toScreen(stage.view, point.x, point.y),
     ),
   )
-  const share = Math.ceil(TRAIL_POINTS / TRAIL_ALPHAS.length)
+  const share = Math.ceil(TRAIL.points / TRAIL.alphas.length)
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
   ctx.lineWidth = 1
-  TRAIL_ALPHAS.forEach((alpha, bucket) => {
+  TRAIL.alphas.forEach((alpha, bucket) => {
     ctx.strokeStyle = withAlpha(palette.hot, alpha)
     ctx.beginPath()
     for (const trail of trails) {
@@ -112,20 +102,21 @@ export function drawScouts(
   palette: Palette,
   ambient: number,
 ): void {
-  const size = stage.compact ? COMPACT_SCOUT_BODY : SCOUT_BODY
+  const size = stage.compact ? SCOUT_BODY.compact : SCOUT_BODY.full
   for (const scout of frame.scouts) drawSpider(ctx, scout, stage, size, palette, false, ambient)
 }
 
-function drawCallout(
+export function drawCallout(
   ctx: CanvasRenderingContext2D,
   index: number,
   at: Point,
   height: number,
-  stage: Stage,
+  extent: Extent,
   palette: Palette,
   labels: Labels,
+  float: Point,
 ): void {
-  const { view, compact } = stage
+  const { compact } = extent
   const titleSize = compact ? 9 : 11
   const subtitleSize = compact ? 8 : 10
   const title = `${labels.agent} ${String(index + 1).padStart(2, '0')}`.toUpperCase()
@@ -139,17 +130,17 @@ function drawCallout(
   const subtitleWidth = compact ? 0 : ctx.measureText(subtitle).width
   const block = Math.max(titleWidth, subtitleWidth) + 4
 
-  const middle = view.width / 2
-  const side = at.x < middle - view.width * 0.08 ? -1 : at.x > middle + view.width * 0.08 ? 1 : index % 2 === 0 ? -1 : 1
-  const lift = at.y < view.height / 2 ? -1 : 1
-  let elbowX = at.x + side * (compact ? 18 : 26)
+  const middle = extent.width / 2
+  const side = at.x < middle - extent.width * 0.08 ? -1 : at.x > middle + extent.width * 0.08 ? 1 : index % 2 === 0 ? -1 : 1
+  const lift = at.y < extent.height / 2 ? -1 : 1
+  let elbowX = at.x + side * (compact ? 18 : 26) + float.x
   const elbowY = Math.min(
-    view.height - EDGE,
-    Math.max(titleSize + subtitleSize + 14, at.y + lift * (compact ? 34 : 50)),
+    extent.height - EDGE,
+    Math.max(titleSize + subtitleSize + 14, at.y + lift * (compact ? 34 : 50) + float.y),
   )
   const end = elbowX + side * block
   if (end < EDGE) elbowX += EDGE - end
-  if (end > view.width - EDGE) elbowX -= end - (view.width - EDGE)
+  if (end > extent.width - EDGE) elbowX -= end - (extent.width - EDGE)
 
   const halo = withAlpha(palette.background, 0.9)
   const leader = () => {
@@ -199,7 +190,7 @@ export function drawAgents(
   labels: Labels,
   ambient: number,
 ): void {
-  const size = stage.compact ? COMPACT_AGENT_BODY : AGENT_BODY
+  const size = stage.compact ? AGENT_BODY.compact : AGENT_BODY.full
   const places = frame.anchors.map((anchor, index) => {
     const pulse = (ambient * 0.9 + index * 0.33) % 1
     const at = toScreen(stage.view, anchor.x, anchor.y)
@@ -213,6 +204,8 @@ export function drawAgents(
   })
   places.forEach((at, index) => {
     const anchor = frame.anchors[index]
-    if (anchor) drawCallout(ctx, index, at, loss(frame.field, anchor.x, anchor.y), stage, palette, labels)
+    if (!anchor) return
+    const extent = { width: stage.view.width, height: stage.view.height, compact: stage.compact }
+    drawCallout(ctx, index, at, loss(frame.field, anchor.x, anchor.y), extent, palette, labels, drift(index, ambient))
   })
 }

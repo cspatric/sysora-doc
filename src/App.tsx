@@ -46,7 +46,7 @@ export function App() {
   return (
     <div className="app">
       <Lights />
-      <SpiderCrawler onHero={isHome} />
+      <SpiderCrawler />
       <a className="skip-link" href="#content">
         {messages.skipToContent}
       </a>

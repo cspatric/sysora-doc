@@ -6,33 +6,64 @@ export interface Bounds {
   height: number
 }
 
+export type Phase = 'away' | 'walking' | 'falling'
+
+export interface Tumble {
+  vx: number
+  vy: number
+  spin: number
+  age: number
+}
+
 export interface Crawler {
+  phase: Phase
   walker: Walker
   clock: number
-  quiet: number
-  presence: number
   speed: number
+  target: Point
+  rest: number
+  patience: number
+  entered: boolean
+  wait: number
+  tumble: Tumble
 }
 
-export interface Stimulus {
+export interface Pace {
   scrollSpeed: number
-  pointer: Point | null
-  suppressed: boolean
 }
 
-export const ACTIVE_SCROLL = 0.35
-export const LINGER = 2.2
-export const CREEP = 0.7
+interface Range {
+  min: number
+  max: number
+}
+
+export const FIRST_WAIT = 2.5
+export const AWAY: Range = { min: 7, max: 15 }
+export const REST: Range = { min: 0.6, max: 2.4 }
+export const PATIENCE: Range = { min: 6, max: 11 }
+export const SPIN: Range = { min: 5, max: 9 }
+export const CREEP = 1.3
 export const SCURRY = 3.4
 export const MARGIN = 0.7
-export const FLEE_RADIUS = 2.4
-export const GONE = 0.01
+export const ENTRY = 1.4
+export const ARRIVE = 0.8
+export const MIN_HOP = 4
+export const HOP = 5
+export const GRAVITY = 30
+export const FALL_LIMIT = 6
+export const EXIT = 1.5
+export const SHRINK = 0.45
+export const SHRINK_TIME = 1.1
 
 const GAIN = 0.12
-const HALT_AFTER = 0.4
 const SPEED_MEMORY = 0.18
-const FADE_IN = 0.25
-const FADE_OUT = 0.6
+const DRIFT = 2.4
+const FLAIL = 1.6
+const PICKS = 6
+
+function between(range: Range, random: () => number): number {
+  return range.min + (range.max - range.min) * random()
+}
 
 function approach(value: number, target: number, dt: number, memory: number): number {
   return value + (target - value) * (1 - Math.exp(-dt / memory))
@@ -42,64 +73,186 @@ function clamp(value: number, low: number, high: number): number {
   return Math.max(low, Math.min(high, value))
 }
 
-function inside(point: Point, bounds: Bounds): Point {
+function room(extent: number): number {
+  return Math.max(0, extent - 2 * MARGIN)
+}
+
+function inset(point: Point, bounds: Bounds): Point {
   return {
-    x: clamp(point.x, MARGIN, Math.max(MARGIN, bounds.width - MARGIN)),
-    y: clamp(point.y, MARGIN, Math.max(MARGIN, bounds.height - MARGIN)),
+    x: clamp(point.x, MARGIN, MARGIN + room(bounds.width)),
+    y: clamp(point.y, MARGIN, MARGIN + room(bounds.height)),
   }
 }
 
-export function wanderTarget(clock: number, bounds: Bounds): Point {
-  return {
-    x: bounds.width * (0.5 + 0.4 * Math.sin(clock * 0.2 + 1.3)),
-    y: bounds.height * (0.5 + 0.36 * Math.sin(clock * 0.14)),
+function within(point: Point, bounds: Bounds): boolean {
+  const kept = inset(point, bounds)
+  return kept.x === point.x && kept.y === point.y
+}
+
+function sample(bounds: Bounds, random: () => number): Point {
+  return { x: MARGIN + room(bounds.width) * random(), y: MARGIN + room(bounds.height) * random() }
+}
+
+function pick(from: Point, bounds: Bounds, random: () => number): Point {
+  let best = sample(bounds, random)
+  for (let attempt = 1; attempt < PICKS && Math.hypot(best.x - from.x, best.y - from.y) < MIN_HOP; attempt += 1) {
+    best = sample(bounds, random)
+  }
+  return best
+}
+
+function entryPoint(edge: number, along: number, bounds: Bounds): Point {
+  switch (edge) {
+    case 0:
+      return { x: -ENTRY, y: bounds.height * along }
+    case 1:
+      return { x: bounds.width + ENTRY, y: bounds.height * along }
+    case 2:
+      return { x: bounds.width * along, y: -ENTRY }
+    default:
+      return { x: bounds.width * along, y: bounds.height + ENTRY }
   }
 }
 
-function goalOf(walker: Walker, wander: Point, pointer: Point | null): { goal: Point; fleeing: boolean } {
-  if (!pointer) return { goal: wander, fleeing: false }
-  const dx = walker.x - pointer.x
-  const dy = walker.y - pointer.y
-  const distance = Math.hypot(dx, dy)
-  if (distance === 0 || distance >= FLEE_RADIUS) return { goal: wander, fleeing: false }
+function idle(): Tumble {
+  return { vx: 0, vy: 0, spin: 0, age: 0 }
+}
+
+export function createCrawler(random: () => number): Crawler {
   return {
-    goal: { x: walker.x + (dx / distance) * FLEE_RADIUS, y: walker.y + (dy / distance) * FLEE_RADIUS },
-    fleeing: true,
+    phase: 'away',
+    walker: createWalker({ x: 0, y: 0 }, 0),
+    clock: random() * 60,
+    speed: 0,
+    target: { x: 0, y: 0 },
+    rest: 0,
+    patience: 0,
+    entered: false,
+    wait: FIRST_WAIT,
+    tumble: idle(),
   }
 }
 
-function pace(scrollSpeed: number, quiet: number, fleeing: boolean): number {
-  if (fleeing) return SCURRY
-  if (quiet > HALT_AFTER) return 0
-  return Math.min(SCURRY, CREEP + GAIN * scrollSpeed)
+export function sizeOf(state: Crawler): number {
+  if (state.phase !== 'falling') return 1
+  const progress = clamp(state.tumble.age / SHRINK_TIME, 0, 1)
+  return 1 - SHRINK * progress * progress * (3 - 2 * progress)
 }
 
-export function spawnCrawler(bounds: Bounds, random: () => number): Crawler {
-  const fromLeft = random() < 0.5
-  const point = inside({ x: fromLeft ? 0 : bounds.width, y: bounds.height * (0.2 + 0.6 * random()) }, bounds)
-  const heading = (fromLeft ? 0 : Math.PI) + (random() - 0.5) * 0.8
-  return { walker: createWalker(point, heading), clock: random() * 60, quiet: LINGER, presence: 0, speed: 0 }
+export function strike(state: Crawler, random: () => number): Crawler {
+  if (state.phase !== 'walking') return state
+  const side = random() < 0.5 ? -1 : 1
+  return {
+    ...state,
+    phase: 'falling',
+    rest: 0,
+    tumble: {
+      vx: (random() - 0.5) * DRIFT,
+      vy: -HOP,
+      spin: side * between(SPIN, random),
+      age: 0,
+    },
+  }
 }
 
-export function advanceCrawler(state: Crawler, stimulus: Stimulus, bounds: Bounds, dt: number): Crawler {
-  const moving = !stimulus.suppressed && stimulus.scrollSpeed > ACTIVE_SCROLL
-  const quiet = moving ? 0 : state.quiet + dt
-  const wanted = !stimulus.suppressed && quiet < LINGER ? 1 : 0
-  const presence = approach(state.presence, wanted, dt, wanted === 1 ? FADE_IN : FADE_OUT)
-  const clock = state.clock + dt
+function enter(state: Crawler, bounds: Bounds, random: () => number): Crawler {
+  const target = sample(bounds, random)
+  const start = entryPoint(Math.floor(random() * 4), 0.15 + 0.7 * random(), bounds)
+  return {
+    ...state,
+    phase: 'walking',
+    walker: createWalker(start, Math.atan2(target.y - start.y, target.x - start.x)),
+    speed: CREEP,
+    target,
+    rest: 0,
+    patience: between(PATIENCE, random),
+    entered: false,
+    wait: 0,
+    tumble: idle(),
+  }
+}
 
+function waiting(state: Crawler, bounds: Bounds, dt: number, random: () => number): Crawler {
+  const wait = state.wait - dt
+  return wait > 0 ? { ...state, wait } : enter(state, bounds, random)
+}
+
+function walking(state: Crawler, pace: Pace, bounds: Bounds, dt: number, random: () => number): Crawler {
   const { walker } = state
-  const { goal, fleeing } = goalOf(walker, wanderTarget(clock, bounds), stimulus.pointer)
-  const heading = turnToward(walker.heading, Math.atan2(goal.y - walker.y, goal.x - walker.x), MAX_TURN * dt)
-  const speed = approach(state.speed, pace(stimulus.scrollSpeed, quiet, fleeing), dt, SPEED_MEMORY)
-  const next = inside(
-    { x: walker.x + Math.cos(heading) * speed * dt, y: walker.y + Math.sin(heading) * speed * dt },
-    bounds,
-  )
+  const entered = state.entered || within(walker, bounds)
+  const aim = inset(state.target, bounds)
+  const distance = Math.hypot(aim.x - walker.x, aim.y - walker.y)
 
-  return { walker: { ...stepWalker(walker, next, dt), heading }, clock, quiet, presence, speed }
+  let { target, rest, patience } = state
+  if (rest > 0) {
+    rest -= dt
+    if (rest <= 0) {
+      rest = 0
+      target = pick(walker, bounds, random)
+      patience = between(PATIENCE, random)
+    }
+  } else if (entered) {
+    patience -= dt
+    if (distance < ARRIVE) {
+      rest = between(REST, random)
+    } else if (patience <= 0) {
+      target = pick(walker, bounds, random)
+      patience = between(PATIENCE, random)
+    }
+  }
+
+  const resting = rest > 0
+  const heading = resting
+    ? walker.heading
+    : turnToward(walker.heading, Math.atan2(aim.y - walker.y, aim.x - walker.x), MAX_TURN * dt)
+  const wanted = resting ? 0 : Math.min(SCURRY, CREEP + GAIN * pace.scrollSpeed)
+  const speed = approach(state.speed, wanted, dt, SPEED_MEMORY)
+  const moved = { x: walker.x + Math.cos(heading) * speed * dt, y: walker.y + Math.sin(heading) * speed * dt }
+
+  return {
+    ...state,
+    walker: { ...stepWalker(walker, entered ? inset(moved, bounds) : moved, dt), heading },
+    speed,
+    target,
+    rest,
+    patience,
+    entered,
+  }
 }
 
-export function isGone(state: Crawler): boolean {
-  return state.presence < GONE && state.quiet >= LINGER
+function tumbling(state: Crawler, bounds: Bounds, dt: number, random: () => number): Crawler {
+  const age = state.tumble.age + dt
+  const vx = state.tumble.vx
+  const vy = state.tumble.vy + GRAVITY * dt
+  const walker: Walker = {
+    x: state.walker.x + vx * dt,
+    y: state.walker.y + vy * dt,
+    heading: state.walker.heading + state.tumble.spin * dt,
+    stride: state.walker.stride + FLAIL * dt,
+    vx,
+    vy,
+  }
+  const tumble: Tumble = { ...state.tumble, vy, age }
+  if (walker.y > bounds.height + EXIT || age >= FALL_LIMIT) {
+    return { ...state, phase: 'away', walker, speed: 0, wait: between(AWAY, random), tumble }
+  }
+  return { ...state, walker, tumble }
+}
+
+export function advanceCrawler(
+  state: Crawler,
+  pace: Pace,
+  bounds: Bounds,
+  dt: number,
+  random: () => number,
+): Crawler {
+  const next = { ...state, clock: state.clock + dt }
+  switch (state.phase) {
+    case 'away':
+      return waiting(next, bounds, dt, random)
+    case 'falling':
+      return tumbling(next, bounds, dt, random)
+    default:
+      return walking(next, pace, bounds, dt, random)
+  }
 }

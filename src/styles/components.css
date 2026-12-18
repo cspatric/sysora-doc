@@ -251,11 +251,18 @@
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 35;
+  z-index: 45;
   width: 56px;
   height: 56px;
-  pointer-events: none;
+  transform: translate3d(-200px, -200px, 0);
+  clip-path: circle(21px at 50% 50%);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   will-change: transform;
+}
+
+.crawler[data-phase='falling'] {
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

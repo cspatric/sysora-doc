@@ -8,8 +8,14 @@ export interface LoadedDocument {
 const ORIGINALS = '../../content/'
 const TRANSLATIONS = '../../translations/'
 
-const originals = import.meta.glob<string>('../../content/**/*.md', { query: '?raw', import: 'default' })
-const translations = import.meta.glob<string>('../../translations/**/*.md', { query: '?raw', import: 'default' })
+const originals = import.meta.glob<string>(['../../content/**/*.md', '!../../content/docs/adr/**'], {
+  query: '?raw',
+  import: 'default',
+})
+const translations = import.meta.glob<string>(['../../translations/**/*.md', '!../../translations/*/docs/adr/**'], {
+  query: '?raw',
+  import: 'default',
+})
 
 const cache = new Map<string, LoadedDocument>()
 

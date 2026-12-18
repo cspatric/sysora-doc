@@ -5,7 +5,7 @@ import { useLocale } from '../i18n/useLocale'
 import { Icon } from './Icon'
 import { LanguageSwitcher } from './LanguageSwitcher'
 
-const COLLAPSED_BY_DEFAULT = new Set(['Crates', 'Decisions'])
+const COLLAPSED_BY_DEFAULT = new Set(['Crates'])
 const REVEAL_MARGIN_PX = 8
 
 interface SidebarProps {

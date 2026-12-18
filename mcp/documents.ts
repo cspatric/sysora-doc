@@ -69,8 +69,7 @@ export class DocumentStore {
         page.title.toLowerCase() === lowered ||
         page.label.toLowerCase() === lowered ||
         page.source.toLowerCase() === lowered ||
-        page.path.toLowerCase().endsWith(`/${lowered.replace(/\.md$/, '')}`) ||
-        (/^\d{4}$/.test(lowered) && page.path.startsWith(`/adr/${lowered}-`)),
+        page.path.toLowerCase().endsWith(`/${lowered.replace(/\.md$/, '')}`),
     )
   }
 

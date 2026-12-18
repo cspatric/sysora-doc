@@ -1,16 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import manifest from '../../content/manifest.json'
-import { createNavigation, routeFor } from './navigation'
+import { createNavigation, isHidden, routeFor } from './navigation'
 
 describe('routeFor', () => {
   it.each([
     ['README.md', '/'],
     ['docs/README.md', '/documentation'],
-    ['docs/adr/README.md', '/adr'],
     ['SECURITY.md', '/security-policy'],
     ['CHANGELOG.md', '/changelog'],
     ['docs/cli.md', '/cli'],
-    ['docs/adr/0001-record-decisions.md', '/adr/0001-record-decisions'],
     ['crates/prompt/README.md', '/crates/prompt'],
     ['ml/README.md', '/crates/ml'],
     ['models/sysora-trained/README.md', '/models/sysora-trained'],
@@ -23,10 +21,17 @@ describe('routeFor', () => {
 
 describe('navigation over the synced manifest', () => {
   const navigation = createNavigation(manifest.pages)
-  const sources = manifest.pages.map((page) => page.source)
+  const sources = manifest.pages.map((page) => page.source).filter((source) => !isHidden(source))
 
-  it('lists every synced page exactly once', () => {
+  it('lists every visible synced page exactly once', () => {
     expect(navigation.pages.map((page) => page.source).sort()).toEqual([...sources].sort())
+  })
+
+  it('leaves the decision records out of the site', () => {
+    expect(manifest.pages.some((page) => page.source.startsWith('docs/adr/'))).toBe(true)
+    expect(navigation.pages.some((page) => page.source.startsWith('docs/adr/'))).toBe(false)
+    expect(navigation.sections.some((section) => section.title === 'Decisions')).toBe(false)
+    expect(navigation.findPage('/adr')).toBeUndefined()
   })
 
   it('places every page in a curated section', () => {
@@ -60,6 +65,29 @@ describe('navigation over the synced manifest', () => {
   it('links the trained model pack from the concepts section', () => {
     const concepts = navigation.sections.find((section) => section.title === 'Concepts')
     expect(concepts?.items.map((item) => item.source)).toContain('models/sysora-trained/README.md')
+  })
+})
+
+describe('hidden pages', () => {
+  it.each([
+    ['docs/adr/README.md', true],
+    ['docs/adr/0004-host-model-memory-budget.md', true],
+    ['docs/adr/template.md', true],
+    ['docs/architecture.md', false],
+    ['README.md', false],
+  ])('%s is hidden: %s', (source, hidden) => {
+    expect(isHidden(source)).toBe(hidden)
+  })
+
+  it('keeps them out of every section, including More', () => {
+    const navigation = createNavigation([
+      { source: 'README.md', title: 'Sysora' },
+      { source: 'docs/adr/README.md', title: 'Decision records' },
+      { source: 'docs/adr/0001-record-decisions.md', title: 'Record decisions' },
+    ])
+    expect(navigation.sections.map((section) => section.title)).toEqual(['Introduction'])
+    expect(navigation.pageBySource.has('docs/adr/0001-record-decisions.md')).toBe(false)
+    expect(navigation.routesBySource.has('docs/adr/README.md')).toBe(false)
   })
 })
 

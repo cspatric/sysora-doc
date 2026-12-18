@@ -32,7 +32,7 @@ interface SectionSpec {
   entries: Entry[]
 }
 
-const ADR_PATTERN = /^docs\/adr\/\d{4}-.+\.md$/
+const HIDDEN: readonly RegExp[] = [/^docs\/adr\//]
 
 const CRATE_ORDER = [
   'crates/telemetry/README.md',
@@ -51,7 +51,6 @@ const CRATE_ORDER = [
 export function routeFor(source: string): string {
   if (source === 'README.md') return '/'
   if (source === 'docs/README.md') return '/documentation'
-  if (source === 'docs/adr/README.md') return '/adr'
   if (source === 'SECURITY.md') return '/security-policy'
   if (source === 'ml/README.md') return '/crates/ml'
   if (source === 'packages/npm/README.md') return '/packages/npm'
@@ -67,84 +66,78 @@ export function routeFor(source: string): string {
   return `/${stripped.toLowerCase()}`
 }
 
-function specsFor(pages: PageEntry[]): SectionSpec[] {
-  const adrs = pages
-    .map((page) => page.source)
-    .filter((source) => ADR_PATTERN.test(source))
-    .sort()
+const SECTIONS: readonly SectionSpec[] = [
+  {
+    title: 'Introduction',
+    entries: [
+      ['README.md', 'Overview'],
+      ['docs/README.md', 'Documentation guide'],
+      ['docs/vision.md', 'Vision'],
+    ],
+  },
+  {
+    title: 'Concepts',
+    entries: [
+      'docs/architecture.md',
+      'docs/observability.md',
+      'docs/observers.md',
+      'docs/models.md',
+      ['models/sysora-trained/README.md', 'Trained model pack'],
+      ['docs/third-party-models.md', 'Third-party models'],
+    ],
+  },
+  {
+    title: 'Running the agent',
+    entries: [
+      'docs/configuration.md',
+      ['docs/cli.md', 'Command line'],
+      'docs/recording.md',
+      'docs/evaluation.md',
+      'docs/training.md',
+      'docs/deployment.md',
+    ],
+  },
+  {
+    title: 'Security and delivery',
+    entries: [
+      ['docs/security.md', 'Security and remediation'],
+      'docs/threat-model.md',
+      ['docs/distribution.md', 'Distribution'],
+      'docs/releasing.md',
+      'docs/roadmap.md',
+    ],
+  },
+  {
+    title: 'Proposals',
+    entries: [
+      'docs/gap-analysis.md',
+      ['docs/autonomy.md', 'Autonomy architecture'],
+      ['docs/budgets.md', 'Budgets'],
+      ['docs/agent-runtime.md', 'Agent runtime'],
+      ['docs/modules.md', 'Modules'],
+      'docs/research-plan.md',
+      'docs/related-work.md',
+      ['docs/naming.md', 'Naming'],
+      ['docs/model-training-plan.md', 'Model training plan'],
+    ],
+  },
+  { title: 'Crates', entries: CRATE_ORDER },
+  {
+    title: 'Packages',
+    entries: [['packages/npm/sysora/README.md', 'npm launcher'], 'packages/npm/README.md'],
+  },
+  {
+    title: 'Project',
+    entries: ['CHANGELOG.md', 'CONTRIBUTING.md', ['SECURITY.md', 'Security policy']],
+  },
+]
 
-  return [
-    {
-      title: 'Introduction',
-      entries: [
-        ['README.md', 'Overview'],
-        ['docs/README.md', 'Documentation guide'],
-        ['docs/vision.md', 'Vision'],
-      ],
-    },
-    {
-      title: 'Concepts',
-      entries: [
-        'docs/architecture.md',
-        'docs/observability.md',
-        'docs/observers.md',
-        'docs/models.md',
-        ['models/sysora-trained/README.md', 'Trained model pack'],
-        ['docs/third-party-models.md', 'Third-party models'],
-      ],
-    },
-    {
-      title: 'Running the agent',
-      entries: [
-        'docs/configuration.md',
-        ['docs/cli.md', 'Command line'],
-        'docs/recording.md',
-        'docs/evaluation.md',
-        'docs/training.md',
-        'docs/deployment.md',
-      ],
-    },
-    {
-      title: 'Security and delivery',
-      entries: [
-        ['docs/security.md', 'Security and remediation'],
-        'docs/threat-model.md',
-        ['docs/distribution.md', 'Distribution'],
-        'docs/releasing.md',
-        'docs/roadmap.md',
-      ],
-    },
-    {
-      title: 'Proposals',
-      entries: [
-        'docs/gap-analysis.md',
-        ['docs/autonomy.md', 'Autonomy architecture'],
-        ['docs/budgets.md', 'Budgets'],
-        ['docs/agent-runtime.md', 'Agent runtime'],
-        ['docs/modules.md', 'Modules'],
-        'docs/research-plan.md',
-        'docs/related-work.md',
-        ['docs/naming.md', 'Naming'],
-        ['docs/model-training-plan.md', 'Model training plan'],
-      ],
-    },
-    { title: 'Crates', entries: CRATE_ORDER },
-    {
-      title: 'Packages',
-      entries: [['packages/npm/sysora/README.md', 'npm launcher'], 'packages/npm/README.md'],
-    },
-    {
-      title: 'Decisions',
-      entries: [['docs/adr/README.md', 'Decision records'], ...adrs, ['docs/adr/template.md', 'Template']],
-    },
-    {
-      title: 'Project',
-      entries: ['CHANGELOG.md', 'CONTRIBUTING.md', ['SECURITY.md', 'Security policy']],
-    },
-  ]
+export function isHidden(source: string): boolean {
+  return HIDDEN.some((pattern) => pattern.test(source))
 }
 
-export function createNavigation(entries: PageEntry[]): Navigation {
+export function createNavigation(all: PageEntry[]): Navigation {
+  const entries = all.filter((page) => !isHidden(page.source))
   const titles = new Map(entries.map((page) => [page.source, page.title]))
 
   const toItem = (entry: Entry): NavItem | null => {
@@ -154,8 +147,7 @@ export function createNavigation(entries: PageEntry[]): Navigation {
     return { source, path: routeFor(source), label: label ?? title, title }
   }
 
-  const sections: NavSection[] = specsFor(entries)
-    .map((spec) => ({
+  const sections: NavSection[] = SECTIONS.map((spec) => ({
       title: spec.title,
       items: spec.entries.map(toItem).filter((item): item is NavItem => item !== null),
     }))

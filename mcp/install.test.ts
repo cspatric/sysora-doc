@@ -75,10 +75,16 @@ describe('DocumentStore.find', () => {
     ['/cli', 'docs/cli.md'],
     ['cli', 'docs/cli.md'],
     ['Command line', 'docs/cli.md'],
-    ['0004', 'docs/adr/0004-host-model-memory-budget.md'],
     ['crates/agent/README.md', 'crates/agent/README.md'],
   ])('finds %s', (reference, source) => {
     expect(store.find(reference)?.source).toBe(source)
+  })
+
+  it('does not serve the decision records', () => {
+    expect(store.find('0004')).toBeUndefined()
+    expect(store.find('docs/adr/0004-host-model-memory-budget.md')).toBeUndefined()
+    expect(() => store.read('docs/adr/0004-host-model-memory-budget.md')).toThrow()
+    expect(store.pages.some((page) => page.source.startsWith('docs/adr/'))).toBe(false)
   })
 
   it('refuses paths that are not documents', () => {
@@ -92,5 +98,11 @@ describe('DocumentStore.search', () => {
     const hits = store.search('status file probe')
     expect(hits.length).toBeGreaterThan(0)
     for (const hit of hits) expect(store.find(hit.source)).toBeDefined()
+  })
+
+  it('never returns a decision record', () => {
+    for (const query of ['memory budget', 'monorepo', 'observers']) {
+      for (const hit of store.search(query, 20)) expect(hit.source.startsWith('docs/adr/')).toBe(false)
+    }
   })
 })

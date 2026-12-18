@@ -10,8 +10,10 @@ import { useLocale, type LocaleState } from '../i18n/useLocale'
 import { copyableText } from '../lib/console'
 import { rehypeExplicitIds } from '../lib/explicitIds'
 import { resolveLink, type LinkContext } from '../lib/links.ts'
+import { rehypeIntroNotices } from '../lib/notices'
 import { toText } from '../lib/reactText'
 import { CodeBlock } from './CodeBlock'
+import { IntroNotice } from './IntroNotice'
 import { Mermaid } from './Mermaid'
 
 const linkContext: LinkContext = {
@@ -71,6 +73,7 @@ function createComponents(source: string, { localize, labelOf }: Pick<LocaleStat
     h6: headingComponent('h6'),
     pre: Pre,
     table: Table,
+    blockquote: IntroNotice,
     a({ href, children }) {
       if (!href) return <a>{children}</a>
       const resolved = resolveLink(href, source, linkContext)
@@ -90,7 +93,7 @@ function createComponents(source: string, { localize, labelOf }: Pick<LocaleStat
 }
 
 const remarkPlugins = [remarkGfm]
-const rehypePlugins = [rehypeExplicitIds, rehypeSlug, [rehypeHighlight, { ignoreMissing: true }]] as NonNullable<
+const rehypePlugins = [rehypeExplicitIds, rehypeIntroNotices, rehypeSlug, [rehypeHighlight, { ignoreMissing: true }]] as NonNullable<
   ComponentPropsWithoutRef<typeof ReactMarkdown>['rehypePlugins']
 >
 

@@ -137,6 +137,32 @@
   margin-bottom: 0.75rem;
 }
 
+.doc .intro-notice[data-open='false'] > :first-child {
+  margin-bottom: 0.4rem;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.intro-notice-toggle {
+  display: inline-block;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.intro-notice-toggle:hover {
+  text-decoration: underline;
+}
+
 .table-wrap {
   margin: 1.25rem 0;
   overflow-x: auto;

@@ -66,6 +66,8 @@ export interface Messages {
   connectNoteRemote: string
   connectNoteLocal: string
   connectMore: string
+  noticeMore: string
+  noticeLess: string
   sections: Record<string, string>
   pages: Record<string, string>
 }
@@ -136,6 +138,8 @@ const en: Messages = {
   connectNoteRemote: 'Read only, no login.',
   connectNoteLocal: 'Runs on your machine from a clone of this repository and needs Node 22.18 or newer.',
   connectMore: 'How the MCP server works',
+  noticeMore: 'Show more',
+  noticeLess: 'Show less',
   sections: {},
   pages: {},
 }
@@ -206,6 +210,8 @@ const pt: Messages = {
   connectNoteRemote: 'Somente leitura, sem login.',
   connectNoteLocal: 'Roda na sua máquina a partir de um clone deste repositório e precisa do Node 22.18 ou mais novo.',
   connectMore: 'Como funciona o servidor MCP',
+  noticeMore: 'Mostrar mais',
+  noticeLess: 'Mostrar menos',
   sections: {
     Introduction: 'Introdução',
     Concepts: 'Conceitos',
@@ -324,6 +330,8 @@ const es: Messages = {
   connectNoteRemote: 'Solo lectura, sin inicio de sesión.',
   connectNoteLocal: 'Se ejecuta en tu máquina desde un clon de este repositorio y necesita Node 22.18 o posterior.',
   connectMore: 'Cómo funciona el servidor MCP',
+  noticeMore: 'Mostrar más',
+  noticeLess: 'Mostrar menos',
   sections: {
     Introduction: 'Introducción',
     Concepts: 'Conceptos',

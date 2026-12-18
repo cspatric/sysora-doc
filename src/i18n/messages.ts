@@ -43,8 +43,7 @@ export interface Messages {
   quickStart: string
   commandReference: string
   source: string
-  videoPlaceholderTitle: string
-  videoPlaceholderText: string
+  videoTitle: string
   videoPlay: string
   videoFrameTitle: string
   videoUnsupported: string
@@ -116,8 +115,7 @@ const en: Messages = {
   quickStart: 'Quick start',
   commandReference: 'Command reference',
   source: 'Source',
-  videoPlaceholderTitle: 'Presentation video',
-  videoPlaceholderText: 'The presentation video will appear here.',
+  videoTitle: 'Presentation video',
   videoPlay: 'Play the presentation video',
   videoFrameTitle: 'Sysora presentation video',
   videoUnsupported: 'Your browser cannot play this video.',
@@ -189,8 +187,7 @@ const pt: Messages = {
   quickStart: 'Início rápido',
   commandReference: 'Referência de comandos',
   source: 'Código-fonte',
-  videoPlaceholderTitle: 'Vídeo de apresentação',
-  videoPlaceholderText: 'O vídeo de apresentação aparecerá aqui.',
+  videoTitle: 'Vídeo de apresentação',
   videoPlay: 'Reproduzir o vídeo de apresentação',
   videoFrameTitle: 'Vídeo de apresentação do Sysora',
   videoUnsupported: 'Seu navegador não consegue reproduzir este vídeo.',
@@ -331,8 +328,7 @@ const es: Messages = {
   quickStart: 'Inicio rápido',
   commandReference: 'Referencia de comandos',
   source: 'Código fuente',
-  videoPlaceholderTitle: 'Vídeo de presentación',
-  videoPlaceholderText: 'El vídeo de presentación aparecerá aquí.',
+  videoTitle: 'Vídeo de presentación',
   videoPlay: 'Reproducir el vídeo de presentación',
   videoFrameTitle: 'Vídeo de presentación de Sysora',
   videoUnsupported: 'Tu navegador no puede reproducir este vídeo.',

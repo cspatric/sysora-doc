@@ -4,25 +4,6 @@ import { useLocale } from '../i18n/useLocale'
 import { embedUrl, isPlayable, pickSource, type VideoSource } from '../lib/video'
 import { Icon } from './Icon'
 
-function Placeholder() {
-  const { messages } = useLocale()
-
-  return (
-    <div className="video-frame is-placeholder">
-      <span className="video-play" aria-hidden="true">
-        <Icon name="play" size={26} />
-      </span>
-      <p className="video-placeholder-title">{messages.videoPlaceholderTitle}</p>
-      <p className="video-placeholder-text">{messages.videoPlaceholderText}</p>
-      {import.meta.env.DEV && (
-        <p className="video-placeholder-hint">
-          Set <code>presentationVideo</code> in <code>src/config/video.ts</code>
-        </p>
-      )}
-    </div>
-  )
-}
-
 function Player({ source }: { source: VideoSource }) {
   const { messages } = useLocale()
   const [started, setStarted] = useState(false)
@@ -42,7 +23,7 @@ function Player({ source }: { source: VideoSource }) {
   }
 
   const url = embedUrl(source)
-  if (!url) return <Placeholder />
+  if (!url) return null
 
   return (
     <div className="video-frame">
@@ -59,7 +40,7 @@ function Player({ source }: { source: VideoSource }) {
           <span className="video-play">
             <Icon name="play" size={26} />
           </span>
-          <span className="video-placeholder-title">{messages.videoPlaceholderTitle}</span>
+          <span className="video-title">{messages.videoTitle}</span>
         </button>
       )}
     </div>
@@ -69,10 +50,11 @@ function Player({ source }: { source: VideoSource }) {
 export function VideoSection() {
   const { locale, messages } = useLocale()
   const source = pickSource(presentationVideo, locale)
+  if (!source || !isPlayable(source)) return null
 
   return (
     <section className="video-section" aria-label={messages.videoFrameTitle}>
-      {source && isPlayable(source) ? <Player key={JSON.stringify(source)} source={source} /> : <Placeholder />}
+      <Player key={JSON.stringify(source)} source={source} />
     </section>
   )
 }

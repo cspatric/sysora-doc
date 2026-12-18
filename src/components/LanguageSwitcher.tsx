@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { LOCALES, LOCALE_CODES, LOCALE_NAMES, localizePath, type Locale } from '../i18n/locales'
 import { rememberLocale } from '../i18n/preference'
 import { useLocale } from '../i18n/useLocale'
+import { scrollRestore } from '../lib/scroll.ts'
 
 export function LanguageSwitcher() {
   const { locale, messages } = useLocale()
@@ -10,7 +11,7 @@ export function LanguageSwitcher() {
 
   const choose = (target: Locale) => {
     rememberLocale(target)
-    if (target !== locale) navigate(localizePath(`${pathname}${search}${hash}`, target))
+    if (target !== locale) navigate(localizePath(`${pathname}${search}${hash}`, target), { state: scrollRestore(window.scrollY) })
   }
 
   return (

@@ -34,6 +34,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "sync": "node scripts/sync-docs.mjs",
+    "translations": "node scripts/translations.mjs",
     "brand": "node scripts/build-brand.mjs",
     "brand:png": "sh scripts/render-brand.sh",
     "mcp": "node mcp/server.ts",

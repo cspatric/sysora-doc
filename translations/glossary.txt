@@ -1,0 +1,156 @@
+Glossary for the translations. Format: English | Portuguese (pt, Brazil) | Spanish (es, Latin America).
+"keep" means the English word stays as it is. Where this file is silent, keep the English word when it names a tool, a command, a file format
+or a component, and translate it when it is an ordinary word. Be consistent with this file and with the pages that are already translated.
+
+Address the reader as "você" in Portuguese and as "tú" in Spanish ("Consulta", "instala"). In Portuguese the product takes an article
+("O Sysora é"); in Spanish it does not ("Sysora es").
+
+Names that always stay
+Sysora | keep | keep
+Hub, Reasoner, Coder, Console, Lab, SDK, governor, harness, launcher | keep | keep
+Conceptual, Target, Illustrative, Verify (the four labels of the documentation) | keep | keep
+host, hosts | keep | keep
+sink, probe, mount, mounts, workflow, pipeline, benchmark, baseline, dataset, runtime, crate, workspace, wrapper, trade-off, overhead, throughput, checklist, replay, trace, gauge, digest, egress, sandbox, daemon, unit (systemd), tarball | keep | keep
+DaemonSet, Kubernetes, Docker, systemd, cgroup, procfs, sysfs, eBPF, journald, stdout, stderr, TOML, JSON, SHA-256, npm, MCP, ADR | keep | keep
+local-first | keep | keep
+release (noun, a published version) | release | release
+pre-release | pré-lançamento | preversión
+
+The agent
+agent | agente | agente
+micro-agent | microagente | microagente
+observer | observador | observador
+detector | detector | detector
+threshold (detector, rule) | limiar | umbral
+forecast (detector) | previsão | previsión
+anomaly | anomalia | anomalía
+shift (detector, change of level) | mudança | cambio
+hysteresis | histerese | histéresis
+finding | achado | hallazgo
+incident | incidente | incidente
+rule, default rules | regra, regras padrão | regla, reglas por defecto
+alert | alerta | alerta
+false positive | falso positivo | falso positivo
+false alarm | alarme falso | falsa alarma
+lead time | antecedência | antelación
+collector | coletor | recolector
+metric | métrica | métrica
+series | série | serie
+counter | contador | contador
+sample | amostra | muestra
+label (on a metric or a training example) | rótulo | etiqueta
+window | janela | ventana
+round (one pass of the agent loop) | rodada | ronda
+interval | intervalo | intervalo
+record (a JSON line the agent writes) | registro | registro
+status file | arquivo de status | archivo de estado
+configuration file | arquivo de configuração | archivo de configuración
+default (a value) | padrão | por defecto
+key (of the configuration) | chave | clave
+section (of the configuration) | seção | sección
+ring buffer | buffer circular | buffer circular
+evidence | evidência | evidencia
+recorder | gravador | grabador
+recording | gravação | grabación
+recorded run | execução gravada | ejecución grabada
+run (noun, an execution of an experiment) | execução | ejecución
+fault | falha | fallo
+failure | falha | fallo
+fault injection | injeção de falhas | inyección de fallos
+memory leak | vazamento de memória | fuga de memoria
+out of memory | falta de memória | falta de memoria
+pressure (PSI) | pressão | presión
+load | carga | carga
+saturation | saturação | saturación
+resident memory | memória residente | memoria residente
+memory budget | orçamento de memória | presupuesto de memoria
+budget | orçamento | presupuesto
+latency | latência | latencia
+performance | desempenho | rendimiento
+file system | sistema de arquivos | sistema de archivos
+disk | disco | disco
+network | rede | red
+container | contêiner | contenedor
+node (Kubernetes) | nó | nodo
+cluster | cluster | clúster
+cloud | nuvem | nube
+provider | provedor | proveedor
+orchestrator | orquestrador | orquestador
+virtualization | virtualização | virtualización
+service | serviço | servicio
+process | processo | proceso
+user | usuário | usuario
+directory | diretório | directorio
+command | comando | comando
+command line | linha de comando | línea de comandos
+output | saída | salida
+exit code | código de saída | código de salida
+environment variable | variável de ambiente | variable de entorno
+
+Models
+model | modelo | modelo
+model pack | pacote de modelos | paquete de modelos
+model card | ficha do modelo | ficha del modelo
+card (of the pack) | ficha | ficha
+weights | pesos | pesos
+training | treinamento | entrenamiento
+trained | treinado | entrenado
+inference | inferência | inferencia
+perceptron | perceptron | perceptrón
+tier (of models) | nível | nivel
+training run | execução de treinamento | ejecución de entrenamiento
+test set, validation set | conjunto de teste, de validação | conjunto de prueba, de validación
+precision, recall, AUC | precisão, recall, AUC | precisión, recall, AUC
+statistical detector | detector estatístico | detector estadístico
+
+Design and security
+proposal | proposta | propuesta
+design intent | intenção de design | intención de diseño
+milestone | marco | hito
+roadmap (the document) | roadmap | hoja de ruta
+acceptance criterion | critério de aceitação | criterio de aceptación
+target (a number to reach) | meta | meta
+threat model | modelo de ameaças | modelo de amenazas
+threat | ameaça | amenaza
+attack surface | superfície de ataque | superficie de ataque
+least privilege | privilégio mínimo | mínimo privilegio
+audit | auditoria | auditoría
+autonomy | autonomia | autonomía
+remediation | remediação | remediación
+policy | política | política
+policy engine | mecanismo de políticas | motor de políticas
+executor | executor | ejecutor
+typed action | ação tipada | acción tipada
+operator (the person) | operador | operador
+approval | aprovação | aprobación
+capability | capacidade | capacidad
+data class | classe de dados | clase de datos
+model provider | provedor de modelos | proveedor de modelos
+perception | percepção | percepción
+sensing | sensoriamento | sensorización
+entity graph | grafo de entidades | grafo de entidades
+knowledge graph | grafo de conhecimento | grafo de conocimiento
+plane (host plane, intelligence plane) | plano | plano
+decision record | registro de decisão | registro de decisión
+hardened (a unit) | reforçada | reforzada
+manifest (Kubernetes) | manifesto | manifiesto
+
+Labels that open a page and the headings of an ADR
+Proposal. | Proposta. | Propuesta.
+Status. | Status. | Estado.
+Targets. | Metas. | Metas.
+Direction update. | Atualização de direção. | Actualización de dirección.
+Implemented, with departures. | Implementado, com desvios. | Implementado, con desviaciones.
+Note. | Nota. | Nota.
+Warning. | Aviso. | Aviso.
+Context | Contexto | Contexto
+Decision | Decisão | Decisión
+Consequences | Consequências | Consecuencias
+Alternatives considered | Alternativas consideradas | Alternativas consideradas
+Follow-ups | Desdobramentos | Seguimiento
+Date (field of an ADR) | Data | Fecha
+Deciders (field of an ADR) | Decisores | Responsables
+Accepted | Aceito | Aceptado
+Proposed | Proposto | Propuesto
+Superseded, Supersedes | Substituído, Substitui | Sustituido, Sustituye
+Deprecated | Obsoleto | Obsoleto

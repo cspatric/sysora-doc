@@ -1,8 +1,8 @@
 {
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "license": "Apache-2.0",
   "repository": "https://github.com/cspatric/sysora",
-  "commit": "af0ed9b",
+  "commit": "c7cb8f4",
   "branch": "main",
   "pages": [
     {

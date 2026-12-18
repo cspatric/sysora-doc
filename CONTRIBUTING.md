@@ -105,7 +105,7 @@ Scopes in use: `content`, `sync`, `lib`, `i18n`, `site`, `viz`, `video`, `brand`
 Examples:
 
 ```text
-docs(content): sync Sysora 0.1.0-alpha.2 at af0ed9b
+docs(content): sync Sysora 0.1.0-alpha.3 at c7cb8f4
 feat(site): add a language switcher
 fix(mcp): refuse paths outside the document set
 ```

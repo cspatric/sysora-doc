@@ -40,7 +40,7 @@ El proyecto también debe demostrar ingeniería de sistemas, ML aplicado, entren
 
 ## No objetivos {#non-goals}
 
-- Implementar todo el roadmap de una vez.
+- Implementar toda la hoja de ruta de una vez.
 - Afirmar que un modelo pequeño resuelve todos los incidentes. Abstenerse y escalar son resultados de primera clase.
 - Visibilidad total de la lógica de negocio sin instrumentación ni integración. No es posible; Sysora es explícito sobre los límites de lo que puede observar.
 - Inyectar fallos en producción. La inyección de fallos ocurre solo en el laboratorio aislado.
@@ -49,7 +49,7 @@ El proyecto también debe demostrar ingeniería de sistemas, ML aplicado, entren
 
 ## Pregunta central de investigación {#central-research-question}
 
-> ¿Pueden modelos locales compactos y especializados, combinados con observabilidad adaptativa y razonamiento central bajo demanda, predecir y diagnosticar incidentes con menor coste y menos impacto operativo que los agentes basados exclusivamente en LLMs — preservando la seguridad y la eficacia?
+> ¿Pueden modelos locales compactos y especializados, combinados con observabilidad adaptativa y razonamiento central bajo demanda, predecir y diagnosticar incidentes con menor costo y menos impacto operativo que los agentes basados exclusivamente en LLMs — preservando la seguridad y la eficacia?
 
 Esto debe **demostrarse, no presumirse.** Eso implica baselines (reglas, estadística), ablaciones, semillas fijas, particiones temporales y por host, intervalos de confianza y publicar los resultados negativos. Consulta [models.md](models.md) y la sección de benchmarking de [roadmap.md](roadmap.md).
 

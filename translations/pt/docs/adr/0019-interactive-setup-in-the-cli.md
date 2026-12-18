@@ -1,0 +1,58 @@
+# 0019. A configuração guiada é um comando do binário, não um script de instalação {#0019-guided-setup-is-a-command-of-the-binary-not-an-install-script}
+
+- **Status:** Proposto
+- **Data:** 2026-12-14
+- **Decisores:** Dono do projeto
+
+## Contexto {#context}
+
+Quem instala o Sysora pelo npm recebe o comando `sysora` e mais nada: nenhum arquivo de configuração e nenhuma configuração guiada. Os documentos previam um `sysora init` ([Distribuição](../distribution.md#first-run), [roadmap I0](../roadmap.md#i0-providers-credentials-and-sysora-init)), e até agora o único caminho para uma configuração era copiar um exemplo e editá-lo. Um `sysora` sem argumentos imprimia a mensagem de uso e saía com 2.
+
+Um pacote npm pode executar um script `postinstall`, e a configuração poderia começar ali. O projeto decidiu contra scripts de instalação: nenhum pacote do pré-lançamento executa um, e nenhum baixa coisa alguma ([Distribuição](../distribution.md#binaries-and-npm), [ADR 0006](0006-ship-small-models-with-the-install.md)). Verificado com o npm 10.9.7 e um pacote de teste: um script `postinstall` rodou em uma instalação padrão e não rodou com `--ignore-scripts`.
+
+Mais três fatos influenciam o design. A configuração é estrita, então uma configuração guiada não deve escrever o que o agente recusaria ([ADR 0009](0009-toml-configuration.md)). Nada no agente lê um provedor, uma credencial ou uma opção de autoridade, e o `sysora.toml` recusa essas chaves ([Configuração](../configuration.md#what-the-file-does-not-control), [ADR 0018](0018-operator-authority-in-a-policy-file.md)). E os comandos procuravam apenas em `/etc/sysora/sysora.toml`, então uma pessoa sem root não tinha onde guardar uma configuração que os comandos encontrassem sem uma flag.
+
+O [CONTRIBUTING.md](../../CONTRIBUTING.md) pede um ADR antes de uma mudança que escreva fora do arquivo de status, dos sinks e dos logs. O novo comando escreve um arquivo, a configuração, e um backup do arquivo que ele substitui. O [ADR 0008](0008-cloud-native-agent-contract.md), ponto 5, trata do agente, que o `sysora run` inicia, e o `sysora init` é executado por uma pessoa e nunca pelo agente.
+
+## Decisão {#decision}
+
+Vamos oferecer a configuração guiada como um comando do binário em Rust, o `sysora init`, e propô-la na primeira execução, e não como um script de instalação do pacote npm.
+
+1. **Um comando do binário, não um script do pacote.** O `npm install` não deve executar código nem baixar nada, e um script `postinstall` não roda com `--ignore-scripts`, opção que algumas configurações de CI e algumas pessoas adotam. Um comando funciona do mesmo jeito depois de uma instalação pelo npm, por um tarball de release ou a partir do código-fonte, e pode ser executado de novo a qualquer momento.
+2. **Uma primeira execução sem argumentos oferece um menu.** Quando o `sysora` é executado sem argumento, com a entrada e a saída padrão em um terminal, com `SYSORA_CONFIG` não definida e sem arquivo de configuração nos lugares do ponto 7, ele abre um menu: configurar, verificar este host (`sysora doctor`), mostrar os comandos, sair. O npm não executa nenhum script, então é aqui que chega quem digita apenas `sysora` depois de instalar o pacote. Qualquer outra invocação sem argumentos imprime a mensagem de uso e sai com 2, como antes, de modo que um pipe, um script, um host que já tem um arquivo e toda invocação com argumento continuam como estavam.
+3. **Um crate de prompts próprio.** Os prompts vivem em um novo crate, o `sysora-prompt`, e não em uma biblioteca de prompts de terceiros. São razões de design, e não fatos medidos. O crate não adiciona nenhum pacote ao `Cargo.lock` além de si mesmo, porque usa `rustix` e `thiserror`, que o workspace já usa, e só o `sysora-cli` depende dele. Um trait `Terminal` permite que cada prompt rode contra um terminal controlado por script e uma tela virtual, de modo que cada caminho é testado sem um terminal. O projeto controla como o terminal é restaurado, com Esc e Ctrl-C chegando como teclas, e o que um cancelamento devolve. A biblioteca não instala nenhum handler de sinal, porque isso é estado do processo inteiro. O binário registra flags para SIGINT, SIGTERM e SIGHUP e entrega uma ao terminal, de modo que um sinal encerra o prompt como um cancelamento.
+4. **Só são oferecidas opções que existem.** As perguntas cobrem o que o agente lê hoje: o intervalo, os coletores, os contêineres a acompanhar e, depois de um aviso de que o socket do Docker equivale a root, os nomes deles, para onde vão os registros, o arquivo de status, o gravador, o nível e o formato do log e a memória dos modelos. Ele não oferece nenhuma opção de provedor, credencial, endpoint de modelo, `sudo`, remediação ou autoridade. Uma pergunta é adicionada quando a opção que ela preenche passa a existir.
+5. **O arquivo é a diferença mínima em relação aos padrões, conferida por uma ida e volta.** O `sysora init` grava as opções que diferem dos padrões embutidos, sob um cabeçalho de três linhas, de modo que o arquivo continua curto e uma mudança posterior de um padrão ainda chega ao host. Antes de tocar o disco, o texto é relido com o loader do agente e comparado com a configuração pretendida, e qualquer diferença é um erro. O arquivo é escrito em um arquivo temporário no mesmo diretório, sincronizado e renomeado. Um arquivo existente só é substituído com consentimento, que é `--force` ou um sim na configuração interativa, e um backup chamado `<file>.bak-YYYYMMDD-HHMMSS` é mantido. O `init` não carrega a configuração atual, então funciona mesmo quando esse arquivo está quebrado.
+6. **A automação recebe o mesmo arquivo sem um terminal.** `--non-interactive` o monta a partir dos padrões e das opções, `--dry-run` o imprime e `--output` escolhe para onde ele vai. Sem terminal e sem `--non-interactive`, o comando se recusa e diz por quê. Ele nunca adivinha uma resposta.
+7. **Um caminho de configuração no nível do usuário.** A ordem de busca é `--config` ou `SYSORA_CONFIG`, depois `$XDG_CONFIG_HOME/sysora/sysora.toml` ou `~/.config/sysora/sysora.toml`, depois `/etc/sysora/sysora.toml`, depois os padrões embutidos. O root nunca lê o arquivo do usuário, porque um processo que roda como root não deve obedecer a um arquivo que um diretório home pode alterar. Um arquivo que existe e é inválido é um erro e nunca faz a busca seguir para o próximo candidato. Isto altera a seleção de arquivo do [ADR 0009](0009-toml-configuration.md).
+8. **Cancelar não é sucesso nem falha.** Esc, Ctrl-C, SIGINT, SIGTERM e SIGHUP encerram a configuração, não gravam nada, restauram o terminal e saem com 130, o status que um shell informa para um processo encerrado por SIGINT. Um script consegue distinguir uma configuração cancelada de uma que falhou, que sai com 1.
+
+## Alternativas consideradas {#alternatives-considered}
+
+- **Um script `postinstall` no pacote npm.** Não escolhido. Ele executa código na hora da instalação, é ignorado com `--ignore-scripts`, só alcança instalações pelo npm e quebra a regra de que nenhum pacote executa um script de instalação.
+- **Uma biblioteca de prompts de terceiros.** Não escolhida, pelas razões de design do ponto 3. É um julgamento e não um resultado: nenhuma biblioteca foi comparada em tamanho de binário, tempo de compilação ou comportamento, e alguma pode servir igualmente bem. As Consequências listam o que o crate próprio custa.
+- **Só documentação: copiar um exemplo e editá-lo.** Continua possível, e não basta. A primeira execução não tem nada de onde partir, e um erro só aparece quando o `sysora config check` ou o agente recusa o arquivo.
+- **Escrever a configuração inteira, como o `sysora config show` a imprime.** Não escolhido. Um arquivo completo congela no host os padrões de uma versão, e um padrão posterior não chegaria até ele.
+- **Perguntar agora por provedores, credenciais e permissões.** Não escolhido. Nada lê as respostas, e uma pergunta que não faz nada induz a erro. Elas esperam o marco I0 do [roadmap](../roadmap.md#i0-providers-credentials-and-sysora-init) e o ADR 0018.
+
+## Consequências {#consequences}
+
+- **Positivo:**
+  - A primeira execução tem um caminho a seguir, e uma pessoa sem root tem um lugar para uma configuração que todos os comandos encontram.
+  - O arquivo gravado é validado antes de chegar ao disco, e o `sysora config check` o aceita.
+  - Cada caminho dos prompts roda em um teste sem terminal, e uma configuração cancelada deixa o terminal como o encontrou e não grava nada.
+- **Negativo:**
+  - O projeto mantém código de terminal, ou seja, modo raw, decodificação de teclas, desenho e larguras de caracteres, em vez de uma dependência que outros mantêm. A tabela de larguras é curta e não é o banco de dados do Unicode, então um símbolo raro pode ter a largura calculada errada em uma coluna.
+  - Somente Linux. O crate usa `termios` e `poll` por meio do `rustix`.
+  - Um `sysora` sem argumentos em um terminal sem arquivo de configuração agora espera uma tecla em vez de imprimir a mensagem de uso.
+  - O binário `sysora` carrega código que só o `init` e o menu usam. O tamanho dele e o consumo de recursos do agente não foram medidos depois da mudança, e os números dos documentos são anteriores a ela. **Verify.**
+  - Para um usuário comum, o arquivo do usuário vence o arquivo do sistema. Depois de rodar `sysora init` como esse usuário, `sysora doctor`, `status` e `health` leem o arquivo do usuário e não o arquivo de um serviço que lê `/etc/sysora/sysora.toml`, a menos que `--config` diga outra coisa. A configuração guiada avisa isso quando os dois arquivos existem.
+- **Riscos:** um Escape isolado é tratado como cancelamento depois de 40 ms sem mais bytes, de modo que uma sequência de teclas que uma conexão lenta divida poderia ser lida como Escape. Isso decorre do código e não foi testado. **Verify.**
+- **Como foi verificado:**
+  - Testes com terminal controlado por script percorrem cada caminho dos prompts da configuração e do menu: os padrões, um intervalo personalizado e suas validações, os coletores, as perguntas sobre contêineres com e sem um socket do Docker, os destinos, o arquivo de status, o gravador, as opções avançadas, recomeçar, cancelar, um dry run, a substituição de um arquivo com backup, um caminho em que não se pode escrever e a localização do arquivo.
+  - Testes iniciam o binário real em um pseudoterminal e digitam nele. Executam um passo a passo completo cujo arquivo o `sysora config check` aceita, cancelam com Esc, Ctrl-C e SIGTERM e verificam o código de saída 130 e a ausência de arquivo, conferem que o terminal é restaurado depois de Esc e depois de SIGTERM, conferem a saída em truecolor e UTF-8 e conferem que o menu só abre para o comando sem argumentos em um terminal sem configuração e fica fechado quando existe um arquivo, quando `SYSORA_CONFIG` está definida ou quando há um argumento.
+  - Testes de integração cobrem o `init` sem terminal, a partir de opções, como dry run, com `--force` e seu backup, sobre um arquivo existente quebrado e um arquivo no diretório do usuário que os comandos encontram sem uma flag.
+  - **Não verificado, Verify:** terminais diferentes do compatível com xterm que os testes usam, tmux e screen, qualquer plataforma que não seja Linux, SIGINT e SIGHUP por um teste (só SIGTERM é enviado) e o menu pelo launcher do npm, que inicia o binário com o terminal herdado, segundo o seu código-fonte.
+- **Desdobramentos:**
+  - Provedores, credenciais, papéis, orçamentos e autoridade não são oferecidos. Esperam o marco I0, e a autoridade espera também o ADR 0018, que está Proposto. Tudo isso é Conceptual.
+  - O dono do projeto decide se este ADR é aceito. Até lá, o comando e o menu podem ser removidos sem mexer no agente.

@@ -1,20 +1,25 @@
 .landing {
+  --screen: 100vh;
   position: relative;
   isolation: isolate;
   overflow: clip;
 }
 
+@supports (height: 100svh) {
+  .landing {
+    --screen: 100svh;
+  }
+}
+
 .landing-hero {
+  --pin: var(--screen);
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(2rem, 4.5vw, 4rem);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  column-gap: clamp(2rem, 4.5vw, 4rem);
   width: min(100% - 3rem, 78rem);
-  min-height: 100vh;
-  min-height: 100svh;
   margin: 0 auto;
-  padding: 6.5rem 0;
 }
 
 .landing-brand {
@@ -46,7 +51,15 @@
 }
 
 .landing-copy {
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   min-width: 0;
+  min-height: var(--screen);
+  padding: 6.5rem 0;
 }
 
 .landing-title {
@@ -126,16 +139,32 @@
 }
 
 .landing-visual {
+  align-self: stretch;
   min-width: 0;
+  min-height: calc(var(--screen) + var(--pin));
+}
+
+.viz-pin {
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: var(--screen);
+  padding: calc(var(--header-clearance) + 0.5rem) 0 4.5rem;
 }
 
 .viz {
+  width: 100%;
   margin: 0;
 }
 
 .viz-stage {
+  --ratio: 1.2;
   position: relative;
-  aspect-ratio: 6 / 5;
+  width: min(100%, calc((var(--screen) - var(--header-clearance) - 5rem) * var(--ratio)));
+  margin: 0 auto;
+  aspect-ratio: var(--ratio);
   color: rgb(var(--viz-text));
   cursor: crosshair;
   touch-action: pan-y;
@@ -151,7 +180,8 @@
 
 .viz-tag,
 .viz-equation,
-.viz-update {
+.viz-update,
+.viz-readout {
   position: absolute;
   z-index: 1;
   margin: 0;
@@ -194,6 +224,16 @@
   font-size: 0.75rem;
 }
 
+.viz-readout {
+  right: 0;
+  bottom: 0;
+  color: rgb(var(--viz-dim));
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .viz-stage i {
   font-style: italic;
 }
@@ -211,9 +251,13 @@
 }
 
 .scroll-cue {
-  position: absolute;
+  position: sticky;
   bottom: 1.75rem;
-  left: 50%;
+  z-index: 2;
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  align-self: end;
+  justify-self: center;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -221,7 +265,6 @@
   border-radius: 999px;
   color: var(--text-secondary);
   font-size: 0.8125rem;
-  transform: translateX(-50%);
 }
 
 .scroll-cue:hover {
@@ -542,7 +585,7 @@
 }
 
 @media (min-width: 1001px) and (max-height: 860px) {
-  .landing-hero {
+  .landing-copy {
     padding: 5rem 0 4.5rem;
   }
 
@@ -563,9 +606,24 @@
 
 @media (max-width: 1000px) {
   .landing-hero {
+    --pin: calc(var(--screen) * 0.8);
     grid-template-columns: minmax(0, 1fr);
-    min-height: auto;
-    padding: 6.5rem 0 6rem;
+  }
+
+  .landing-copy {
+    position: static;
+    min-height: 0;
+    padding: 6.5rem 0 2rem;
+  }
+
+  .viz-pin {
+    align-items: flex-start;
+    height: auto;
+    padding: calc(var(--header-clearance) + 0.5rem) 0 1rem;
+  }
+
+  .viz-stage {
+    --ratio: 1.1;
   }
 
   .landing-showcase {
@@ -585,15 +643,35 @@
   }
 
   .viz-stage {
-    aspect-ratio: 4 / 3;
+    --ratio: 0.66;
   }
 
-  .viz-equation {
+  .viz-equation,
+  .viz-update {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .landing-hero {
+    --pin: 0px;
+    align-items: center;
+    min-height: var(--screen);
+    padding: 6.5rem 0;
+  }
+
+  .landing-copy,
+  .viz-pin {
+    position: static;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .landing-visual {
+    min-height: 0;
+  }
+
   .viz-dot,
   .scroll-cue svg {
     animation: none;

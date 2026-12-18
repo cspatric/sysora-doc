@@ -63,6 +63,9 @@ export class DocumentStore {
     const byRoute = this.navigation.findPage(route)
     if (byRoute) return byRoute
 
+    const legacy = this.navigation.legacyPath(route)
+    if (legacy) return this.navigation.findPage(legacy)
+
     const lowered = wanted.toLowerCase()
     return this.pages.find(
       (page) =>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { DocPage } from './components/DocPage'
 import { Header } from './components/Header'
 import { Landing } from './components/Landing'
@@ -8,8 +8,7 @@ import { NotFound } from './components/NotFound'
 import { SearchDialog } from './components/SearchDialog'
 import { SpiderCrawler } from './components/SpiderCrawler'
 import { Sidebar } from './components/Sidebar'
-import { HOME_SOURCE } from './content/home'
-import { findPage } from './content/nav'
+import { findPage, legacyPath } from './content/nav'
 import { HTML_LANG } from './i18n/locales'
 import { useLocale } from './i18n/useLocale'
 
@@ -19,10 +18,11 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 export function App() {
-  const { locale, path, messages } = useLocale()
+  const { locale, path, messages, localize } = useLocale()
   const location = useLocation()
-  const page = findPage(path)
-  const isHome = page?.source === HOME_SOURCE
+  const onLanding = path === '/'
+  const page = onLanding ? undefined : findPage(path)
+  const legacy = onLanding || page ? undefined : legacyPath(path)
   const [menuOpenedAt, setMenuOpenedAt] = useState<string | null>(null)
   const [searchOpen, setSearchOpen] = useState(false)
 
@@ -43,6 +43,8 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
+  if (legacy) return <Navigate to={`${localize(legacy)}${location.search}${location.hash}`} replace />
+
   return (
     <div className="app">
       <Lights />
@@ -51,15 +53,18 @@ export function App() {
         {messages.skipToContent}
       </a>
       <Header
-        autoHide={isHome}
+        autoHide={onLanding}
         onOpenMenu={() => setMenuOpenedAt(location.pathname)}
         onOpenSearch={() => setSearchOpen(true)}
       />
-      {isHome && <Landing />}
-      <div className={`layout${isHome ? ' is-home' : ''}`}>
-        <Sidebar open={menuOpenedAt === location.pathname} onClose={() => setMenuOpenedAt(null)} />
-        {page ? <DocPage key={`${locale}:${page.source}`} page={page} /> : <NotFound />}
-      </div>
+      {onLanding ? (
+        <Landing />
+      ) : (
+        <div className="layout">
+          <Sidebar open={menuOpenedAt === location.pathname} onClose={() => setMenuOpenedAt(null)} />
+          {page ? <DocPage key={`${locale}:${page.source}`} page={page} /> : <NotFound />}
+        </div>
+      )}
       {searchOpen && <SearchDialog key={locale} onClose={() => setSearchOpen(false)} />}
     </div>
   )

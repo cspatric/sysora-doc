@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import { HOME_SOURCE } from '../content/home'
 import type { NavItem } from '../content/nav'
+import { OVERVIEW_SOURCE } from '../content/overview'
 import { site } from '../content/site'
 import { useMarkdown } from '../hooks/useMarkdown'
 import { DEFAULT_LOCALE } from '../i18n/locales'
 import { useLocale } from '../i18n/useLocale'
-import { stripHomeLead } from '../lib/homeLead.ts'
 import { extractHeadings } from '../lib/markdown.ts'
+import { stripStatusCallout } from '../lib/statusCallout.ts'
 import { Icon } from './Icon'
 import { Markdown } from './Markdown'
 import { PageNav } from './PageNav'
@@ -17,17 +17,17 @@ export function DocPage({ page }: { page: NavItem }) {
   const { locale, messages, labelOf } = useLocale()
   const state = useMarkdown(page.source, locale)
   const { hash, key } = useLocation()
-  const isHome = page.source === HOME_SOURCE
+  const isOverview = page.source === OVERVIEW_SOURCE
   const raw = state.status === 'ready' ? state.text : null
   const translated = state.status === 'ready' && state.translated
 
-  const text = useMemo(() => (raw !== null && isHome ? stripHomeLead(raw) : raw), [raw, isHome])
+  const text = useMemo(() => (raw !== null && isOverview ? stripStatusCallout(raw) : raw), [raw, isOverview])
   const headings = useMemo(() => (text ? extractHeadings(text, 2, 3) : []), [text])
   const title = labelOf(page)
 
   useEffect(() => {
-    document.title = isHome ? 'Sysora' : `${title} - Sysora`
-  }, [isHome, title])
+    document.title = `${title} - Sysora`
+  }, [title])
 
   const ready = text !== null
   const arrived = useRef(false)

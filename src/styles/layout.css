@@ -229,10 +229,6 @@
   padding-bottom: 5rem;
 }
 
-.layout.is-home {
-  padding-top: 0;
-}
-
 .sidebar {
   position: sticky;
   top: var(--header-clearance);

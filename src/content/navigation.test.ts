@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import manifest from '../../content/manifest.json'
-import { createNavigation, isHidden, routeFor } from './navigation'
+import { DOCS_ROOT, createNavigation, isDocsPath, isHidden, routeFor } from './navigation'
 
 describe('routeFor', () => {
   it.each([
-    ['README.md', '/'],
-    ['docs/README.md', '/documentation'],
-    ['SECURITY.md', '/security-policy'],
-    ['CHANGELOG.md', '/changelog'],
-    ['docs/cli.md', '/cli'],
-    ['crates/prompt/README.md', '/crates/prompt'],
-    ['ml/README.md', '/crates/ml'],
-    ['models/sysora-trained/README.md', '/models/sysora-trained'],
-    ['packages/npm/README.md', '/packages/npm'],
-    ['packages/npm/sysora/README.md', '/packages/sysora'],
+    ['README.md', '/docs'],
+    ['docs/README.md', '/docs/documentation'],
+    ['SECURITY.md', '/docs/security-policy'],
+    ['CHANGELOG.md', '/docs/changelog'],
+    ['docs/cli.md', '/docs/cli'],
+    ['crates/prompt/README.md', '/docs/crates/prompt'],
+    ['ml/README.md', '/docs/crates/ml'],
+    ['models/sysora-trained/README.md', '/docs/models/sysora-trained'],
+    ['packages/npm/README.md', '/docs/packages/npm'],
+    ['packages/npm/sysora/README.md', '/docs/packages/sysora'],
   ])('maps %s to %s', (source, route) => {
     expect(routeFor(source)).toBe(route)
   })
@@ -31,12 +31,18 @@ describe('navigation over the synced manifest', () => {
     expect(manifest.pages.some((page) => page.source.startsWith('docs/adr/'))).toBe(true)
     expect(navigation.pages.some((page) => page.source.startsWith('docs/adr/'))).toBe(false)
     expect(navigation.sections.some((section) => section.title === 'Decisions')).toBe(false)
-    expect(navigation.findPage('/adr')).toBeUndefined()
+    expect(navigation.findPage('/docs/adr')).toBeUndefined()
   })
 
   it('places every page in a curated section', () => {
     const unplaced = navigation.sections.find((section) => section.title === 'More')
     expect(unplaced?.items.map((item) => item.source) ?? []).toEqual([])
+  })
+
+  it('keeps every page under the docs root and leaves the root path to the landing page', () => {
+    expect(navigation.pages.every((page) => isDocsPath(page.path))).toBe(true)
+    expect(navigation.findPage('/')).toBeUndefined()
+    expect(navigation.findPage(DOCS_ROOT)?.source).toBe('README.md')
   })
 
   it('gives every page its own route', () => {
@@ -48,7 +54,7 @@ describe('navigation over the synced manifest', () => {
     for (const page of navigation.pages) {
       expect(navigation.findPage(page.path)?.source).toBe(page.source)
       expect(navigation.findPage(page.path.toUpperCase())?.source).toBe(page.source)
-      if (page.path !== '/') expect(navigation.findPage(`${page.path}/`)?.source).toBe(page.source)
+      expect(navigation.findPage(`${page.path}/`)?.source).toBe(page.source)
     }
   })
 
@@ -66,6 +72,43 @@ describe('navigation over the synced manifest', () => {
     const concepts = navigation.sections.find((section) => section.title === 'Concepts')
     expect(concepts?.items.map((item) => item.source)).toContain('models/sysora-trained/README.md')
   })
+})
+
+describe('isDocsPath', () => {
+  it.each([
+    ['/docs', true],
+    ['/docs/', true],
+    ['/docs/cli', true],
+    ['/DOCS/CLI', true],
+    ['/', false],
+    ['/cli', false],
+    ['/docsearch', false],
+    ['/documentation', false],
+  ])('%s is a docs path: %s', (pathname, expected) => {
+    expect(isDocsPath(pathname)).toBe(expected)
+  })
+})
+
+describe('legacyPath', () => {
+  const navigation = createNavigation(manifest.pages)
+
+  it.each([
+    ['/cli', '/docs/cli'],
+    ['/CLI/', '/docs/cli'],
+    ['/documentation', '/docs/documentation'],
+    ['/crates/agent', '/docs/crates/agent'],
+    ['/packages/sysora', '/docs/packages/sysora'],
+    ['/security-policy', '/docs/security-policy'],
+  ])('sends the old route %s to %s', (old, expected) => {
+    expect(navigation.legacyPath(old)).toBe(expected)
+  })
+
+  it.each(['/', '/docs', '/docs/cli', '/unknown', '/adr', '/adr/0004-host-model-memory-budget'])(
+    'has no new place for %s',
+    (pathname) => {
+      expect(navigation.legacyPath(pathname)).toBeUndefined()
+    },
+  )
 })
 
 describe('hidden pages', () => {
@@ -98,7 +141,7 @@ describe('navigation with unknown pages', () => {
       { source: 'docs/new-topic.md', title: 'New topic' },
     ])
     const more = navigation.sections.find((section) => section.title === 'More')
-    expect(more?.items.map((item) => item.path)).toEqual(['/new-topic'])
+    expect(more?.items.map((item) => item.path)).toEqual(['/docs/new-topic'])
   })
 
   it('drops curated entries that the manifest does not contain', () => {

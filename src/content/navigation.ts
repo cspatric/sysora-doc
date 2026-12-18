@@ -22,6 +22,7 @@ export interface Navigation {
   pageBySource: ReadonlyMap<string, NavItem>
   routesBySource: ReadonlyMap<string, string>
   findPage: (pathname: string) => NavItem | undefined
+  legacyPath: (pathname: string) => string | undefined
   neighbours: (page: NavItem) => { previous: NavItem | null; next: NavItem | null }
 }
 
@@ -48,8 +49,15 @@ const CRATE_ORDER = [
   'ml/README.md',
 ]
 
-export function routeFor(source: string): string {
-  if (source === 'README.md') return '/'
+export const DOCS_ROOT = '/docs'
+
+export function isDocsPath(pathname: string): boolean {
+  const lowered = pathname.toLowerCase()
+  return lowered === DOCS_ROOT || lowered.startsWith(`${DOCS_ROOT}/`)
+}
+
+function relativeRoute(source: string): string {
+  if (source === 'README.md') return ''
   if (source === 'docs/README.md') return '/documentation'
   if (source === 'SECURITY.md') return '/security-policy'
   if (source === 'ml/README.md') return '/crates/ml'
@@ -64,6 +72,10 @@ export function routeFor(source: string): string {
 
   const stripped = source.replace(/^docs\//, '').replace(/\.md$/, '')
   return `/${stripped.toLowerCase()}`
+}
+
+export function routeFor(source: string): string {
+  return `${DOCS_ROOT}${relativeRoute(source)}`
 }
 
 const SECTIONS: readonly SectionSpec[] = [
@@ -165,16 +177,24 @@ export function createNavigation(all: PageEntry[]): Navigation {
   const pageBySource = new Map(pages.map((page) => [page.source, page]))
   const routesBySource = new Map(pages.map((page) => [page.source, page.path]))
 
+  const findPage = (pathname: string): NavItem | undefined => {
+    const trimmed = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+    return pageByPath.get(trimmed.toLowerCase())
+  }
+
+  const legacyPath = (pathname: string): string | undefined => {
+    if (pathname === '/' || isDocsPath(pathname)) return undefined
+    return findPage(`${DOCS_ROOT}${pathname}`)?.path
+  }
+
   return {
     sections,
     pages,
     pageByPath,
     pageBySource,
     routesBySource,
-    findPage: (pathname) => {
-      const trimmed = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
-      return pageByPath.get(trimmed.toLowerCase())
-    },
+    findPage,
+    legacyPath,
     neighbours: (page) => {
       const at = pages.findIndex((candidate) => candidate.source === page.source)
       return { previous: pages[at - 1] ?? null, next: pages[at + 1] ?? null }

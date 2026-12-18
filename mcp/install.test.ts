@@ -72,7 +72,9 @@ describe('installGuide', () => {
 describe('DocumentStore.find', () => {
   it.each([
     ['docs/cli.md', 'docs/cli.md'],
+    ['/docs/cli', 'docs/cli.md'],
     ['/cli', 'docs/cli.md'],
+    ['docs/cli', 'docs/cli.md'],
     ['cli', 'docs/cli.md'],
     ['Command line', 'docs/cli.md'],
     ['crates/agent/README.md', 'crates/agent/README.md'],

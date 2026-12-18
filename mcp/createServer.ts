@@ -92,7 +92,7 @@ export function createServer(store: DocumentStore = new DocumentStore()): McpSer
         page: z
           .string()
           .min(1)
-          .describe('A source such as "docs/configuration.md", a route such as "/cli", a title, or a short name such as "deployment" or "0004".'),
+          .describe('A source such as "docs/configuration.md", a route such as "/docs/cli", a title, or a short name such as "deployment".'),
         section: z.string().optional().describe('A heading or anchor inside the page, for example "quick-start".'),
       },
       annotations: READ_ONLY,

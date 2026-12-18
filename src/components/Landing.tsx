@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { DOCS_ROOT } from '../content/navigation'
 import { site } from '../content/site'
 import { useLocale } from '../i18n/useLocale'
 import { Connect } from './Connect'
@@ -12,7 +13,7 @@ export function Landing() {
   const { messages, localize } = useLocale()
 
   return (
-    <>
+    <main id="content">
       <section className="landing" aria-labelledby="landing-title">
         <div className="landing-hero">
           <div className="landing-brand">
@@ -32,10 +33,10 @@ export function Landing() {
             </h1>
             <p className="landing-lead">{messages.heroLead}</p>
             <div className="landing-actions">
-              <Link className="button is-primary" to={{ hash: 'quick-start' }}>
+              <Link className="button is-primary" to={{ pathname: localize(DOCS_ROOT), hash: 'quick-start' }}>
                 {messages.quickStart}
               </Link>
-              <Link className="button" to={localize('/cli')}>
+              <Link className="button" to={localize(`${DOCS_ROOT}/cli`)}>
                 {messages.commandReference}
               </Link>
               <a className="button" href={site.repository} target="_blank" rel="noreferrer noopener">
@@ -49,11 +50,6 @@ export function Landing() {
           </div>
 
           <MicroAgents />
-
-          <Link className="scroll-cue chip" to={{ hash: 'documentation' }}>
-            {messages.docsCue}
-            <Icon name="chevron" size={18} />
-          </Link>
         </div>
       </section>
 
@@ -61,10 +57,6 @@ export function Landing() {
         <VideoSection />
         <Connect />
       </div>
-
-      <div className="docs-start" id="documentation">
-        <span className="docs-start-label chip">{messages.docsCue}</span>
-      </div>
-    </>
+    </main>
   )
 }

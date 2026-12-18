@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { DOCS_ROOT } from '../content/navigation'
 import { useLocale } from '../i18n/useLocale'
 
 export function NotFound() {
@@ -19,7 +20,7 @@ export function NotFound() {
             {messages.notFoundText} <code>{path}</code>
           </p>
           <p>
-            <Link to={localize('/')}>{messages.notFoundHome}</Link> {messages.notFoundSearch}
+            <Link to={localize(DOCS_ROOT)}>{messages.notFoundHome}</Link> {messages.notFoundSearch}
           </p>
         </article>
       </main>

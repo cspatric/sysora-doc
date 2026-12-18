@@ -36,6 +36,8 @@ export interface Messages {
   untranslated: string
   diagramDrawing: string
   diagramFailed: string
+  diagramPlanes: [string, string, string]
+  diagramRound: [string, string, string]
   heroTitle: string
   heroAccent: string
   heroLead: string
@@ -108,6 +110,8 @@ const en: Messages = {
   untranslated: 'This page has not been translated yet. The original English version is shown below.',
   diagramDrawing: 'Drawing diagram…',
   diagramFailed: 'The diagram could not be drawn:',
+  diagramPlanes: ['Host plane', 'Intelligence plane', 'Execution plane'],
+  diagramRound: ['Collect', 'Track and publish', 'Close the round'],
   heroTitle: 'Autonomous infrastructure intelligence',
   heroAccent: 'for Linux servers.',
   heroLead: 'A local-first observer agent that reads the host, detects problems early and says why. Written in Rust, with small models that act as observers.',
@@ -180,6 +184,8 @@ const pt: Messages = {
   untranslated: 'Esta página ainda não foi traduzida. A versão original em inglês é exibida abaixo.',
   diagramDrawing: 'Desenhando o diagrama…',
   diagramFailed: 'Não foi possível desenhar o diagrama:',
+  diagramPlanes: ['Plano do host', 'Plano de inteligência', 'Plano de execução'],
+  diagramRound: ['Coletar', 'Acompanhar e publicar', 'Encerrar a rodada'],
   heroTitle: 'Inteligência autônoma de infraestrutura',
   heroAccent: 'para servidores Linux.',
   heroLead: 'Um agente observador local-first que lê o host, detecta problemas cedo e explica o porquê. Escrito em Rust, com modelos pequenos que atuam como observadores.',
@@ -321,6 +327,8 @@ const es: Messages = {
   untranslated: 'Esta página todavía no está traducida. Se muestra la versión original en inglés.',
   diagramDrawing: 'Dibujando el diagrama…',
   diagramFailed: 'No se pudo dibujar el diagrama:',
+  diagramPlanes: ['Plano del host', 'Plano de inteligencia', 'Plano de ejecución'],
+  diagramRound: ['Recolectar', 'Seguir y publicar', 'Cerrar la ronda'],
   heroTitle: 'Inteligencia autónoma de infraestructura',
   heroAccent: 'para servidores Linux.',
   heroLead: 'Un agente observador local-first que lee el host, detecta problemas a tiempo y explica el porqué. Escrito en Rust, con modelos pequeños que actúan como observadores.',

@@ -1,6 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useTheme, type Theme } from '../hooks/useTheme'
 import { useLocale } from '../i18n/useLocale'
+import { redesignDiagram } from '../lib/diagrams.ts'
+import { INKS, FONT, PALETTES } from '../lib/diagramTheme.ts'
 import { flattenDiagram } from '../lib/diagramStyle.ts'
 
 interface Rendered {
@@ -9,38 +11,13 @@ interface Rendered {
   error?: string
 }
 
-const FONT = '"Instrument Sans", ui-sans-serif, system-ui, sans-serif'
+const WIDE = '(min-width: 641px)'
 
-const TEXT: Record<Theme, string> = { light: '#171717', dark: '#fafafa' }
-
-const PALETTES: Record<Theme, Record<string, string>> = {
-  light: {
-    primaryColor: '#e6e6e6',
-    primaryBorderColor: '#e6e6e6',
-    primaryTextColor: TEXT.light,
-    secondaryColor: '#dcdcdc',
-    tertiaryColor: '#ffffff',
-    lineColor: '#737373',
-    textColor: TEXT.light,
-    clusterBkg: '#efefef',
-    clusterBorder: '#efefef',
-    edgeLabelBackground: '#f5f5f5',
-  },
-  dark: {
-    primaryColor: '#303030',
-    primaryBorderColor: '#303030',
-    primaryTextColor: TEXT.dark,
-    secondaryColor: '#3a3a3a',
-    tertiaryColor: '#0a0a0a',
-    lineColor: '#a3a3a3',
-    textColor: TEXT.dark,
-    clusterBkg: '#232323',
-    clusterBorder: '#232323',
-    edgeLabelBackground: '#191919',
-  },
+function watchWidth(onChange: () => void): () => void {
+  const query = window.matchMedia(WIDE)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
 }
-
-const INKS = { dark: TEXT.light, light: TEXT.dark }
 
 let counter = 0
 let queue: Promise<unknown> = Promise.resolve()
@@ -72,33 +49,43 @@ async function render(chart: string, theme: Theme): Promise<string> {
 export function Mermaid({ chart }: { chart: string }) {
   const { theme } = useTheme()
   const { messages } = useLocale()
+  const wide = useSyncExternalStore(
+    watchWidth,
+    () => window.matchMedia(WIDE).matches,
+    () => true,
+  )
   const [rendered, setRendered] = useState<Rendered | null>(null)
   const canvas = useRef<HTMLDivElement>(null)
 
+  const drawn = useMemo(() => {
+    if (!wide) return chart
+    return redesignDiagram(chart, { planes: messages.diagramPlanes, round: messages.diagramRound }, theme) ?? chart
+  }, [chart, wide, theme, messages.diagramPlanes, messages.diagramRound])
+
   useEffect(() => {
     let cancelled = false
-    enqueue(() => render(chart, theme))
+    enqueue(() => render(drawn, theme))
       .then((svg) => {
-        if (!cancelled) setRendered({ chart, svg })
+        if (!cancelled) setRendered({ chart: drawn, svg })
       })
       .catch((error: unknown) => {
-        if (!cancelled) setRendered({ chart, error: error instanceof Error ? error.message : String(error) })
+        if (!cancelled) setRendered({ chart: drawn, error: error instanceof Error ? error.message : String(error) })
       })
     return () => {
       cancelled = true
     }
-  }, [chart, theme])
+  }, [drawn, theme])
 
-  const current = rendered && rendered.chart === chart ? rendered : null
-  const drawn = current?.svg
+  const current = rendered && rendered.chart === drawn ? rendered : null
+  const svg = current?.svg
 
   useLayoutEffect(() => {
     if (canvas.current) flattenDiagram(canvas.current, INKS)
-  }, [drawn])
+  }, [svg])
 
   return (
     <figure className="diagram">
-      {current?.svg && <div className="diagram-canvas" ref={canvas} dangerouslySetInnerHTML={{ __html: current.svg }} />}
+      {svg && <div className="diagram-canvas" ref={canvas} dangerouslySetInnerHTML={{ __html: svg }} />}
       {current?.error && (
         <div className="diagram-error">
           <p>

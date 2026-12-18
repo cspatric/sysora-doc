@@ -41,6 +41,13 @@ button {
   color: inherit;
 }
 
+code,
+kbd,
+pre,
+samp {
+  font-variant-ligatures: none;
+}
+
 kbd {
   display: inline-block;
   padding: 0 0.4em;

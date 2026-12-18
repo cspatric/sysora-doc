@@ -96,13 +96,10 @@
   padding: 0 var(--header-gap);
   color: var(--heading);
   pointer-events: none;
-  transition:
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.3s ease;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .header.is-hidden:not(:focus-within) {
-  opacity: 0;
   transform: translateY(calc(-100% - var(--header-gap) - 0.5rem));
 }
 

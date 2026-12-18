@@ -246,3 +246,26 @@
     font-size: 1.9rem;
   }
 }
+
+.crawler {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 35;
+  width: 56px;
+  height: 56px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crawler {
+    display: none;
+  }
+}
+
+@media print {
+  .crawler {
+    display: none;
+  }
+}

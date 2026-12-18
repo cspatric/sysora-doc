@@ -6,6 +6,7 @@ import { Landing } from './components/Landing'
 import { Lights } from './components/Lights'
 import { NotFound } from './components/NotFound'
 import { SearchDialog } from './components/SearchDialog'
+import { SpiderCrawler } from './components/SpiderCrawler'
 import { Sidebar } from './components/Sidebar'
 import { HOME_SOURCE } from './content/home'
 import { findPage } from './content/nav'
@@ -45,6 +46,7 @@ export function App() {
   return (
     <div className="app">
       <Lights />
+      <SpiderCrawler onHero={isHome} />
       <a className="skip-link" href="#content">
         {messages.skipToContent}
       </a>

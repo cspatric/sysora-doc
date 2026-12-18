@@ -36,7 +36,7 @@ export function Header({ autoHide, onOpenMenu, onOpenSearch }: HeaderProps) {
           </span>
         </Link>
         <div className="header-spacer" />
-        <nav className="top-links" aria-label="Primary">
+        <nav className="top-links" aria-label={messages.navPrimary}>
           {TOP_LINKS.map((source) => {
             const item = pageBySource.get(source)
             if (!item) return null

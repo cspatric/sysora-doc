@@ -6,6 +6,7 @@ import {
   CLIENT_NAMES,
   CLONE_COMMAND,
   DOCS_REPOSITORY,
+  SERVER_SETTINGS,
   snippetFor,
   transportsFor,
   type ClientId,
@@ -89,7 +90,11 @@ export function Connect() {
             <CodePanel destination="Terminal" language="bash" code={CLONE_COMMAND} />
           </div>
         )}
-        <CodePanel destination={snippet.destination} language={snippet.language} code={snippet.code} />
+        <CodePanel
+          destination={snippet.destination === SERVER_SETTINGS ? messages.connectSettings : snippet.destination}
+          language={snippet.language}
+          code={snippet.code}
+        />
       </div>
 
       <p className="connect-note">

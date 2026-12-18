@@ -1,6 +1,7 @@
 export const SERVER_NAME = 'sysora-docs'
 export const MCP_PATH = '/mcp'
 export const DOCS_REPOSITORY = 'https://github.com/cspatric/sysora-doc'
+export const SERVER_SETTINGS = 'Server settings'
 export const CLONE_COMMAND = `git clone ${DOCS_REPOSITORY} && cd sysora-doc && npm ci`
 export const LOCAL_HTTP_COMMAND = 'npm run mcp:http'
 export const LOCAL_HTTP_ENDPOINT = 'http://127.0.0.1:8787/mcp'
@@ -92,7 +93,7 @@ function other(target: Target): Snippet {
           `http, after ${LOCAL_HTTP_COMMAND}`,
           `  url      ${LOCAL_HTTP_ENDPOINT}`,
         ].join('\n')
-  return { destination: 'Server settings', language: 'text', code }
+  return { destination: SERVER_SETTINGS, language: 'text', code }
 }
 
 export function snippetFor(client: ClientId, target: Target): Snippet {

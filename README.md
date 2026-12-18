@@ -11,7 +11,7 @@
 
 The documentation site of [Sysora](https://github.com/cspatric/sysora), and an MCP server that lets AI agents in other projects read the same documentation and install Sysora correctly.
 
-- **Site.** React, Vite and TypeScript. A landing page that scrolls into the documentation, a glass header that appears on scroll, a sidebar, a table of contents that follows the scroll, full text search, a black and white theme in the style of meetpatric.dev, a three-dimensional figure of micro-agents, a spider that walks the page, an optional presentation video, a panel that shows how to connect an AI agent, three interface languages, Mermaid diagrams, highlighted code with copy buttons and previous and next links.
+- **Site.** React, Vite and TypeScript. A landing page at `/` and the documentation under `/docs`, a header with the GitHub star count, a sidebar, a table of contents that follows the scroll, full text search, a pure black theme set in Sora and JetBrains Mono, a three-dimensional figure of micro-agents, a prompt that lets an AI agent set Sysora up, a spider that walks the page, an optional presentation video, a panel that shows how to connect an AI agent to the documentation, three interface languages, Mermaid diagrams, highlighted code with copy buttons and previous and next links.
 - **MCP server.** Four read-only tools, one resource per page and one prompt, served over stdio or over streamable HTTP from the same synced content.
 
 Both are generated from the markdown that is committed in the Sysora repository. Nothing in `content/` is written by hand. Translations live apart, in `translations/`. The Sysora commit that the content comes from is in `content/manifest.json`.
@@ -59,15 +59,15 @@ After a sync, run `npm test`. A page that has no place in `src/content/navigatio
 
 ## Theme
 
-Light is white, dark is pure black, with a single green accent (`#00ac38`), the Instrument Sans typeface and the neutral grays that meetpatric.dev uses. The first visit follows the system preference and the header button stores the choice. All colors are tokens in `src/styles/tokens.css`.
+Dark is the default and it is pure black, `oklch(0 0 0)`, with no wash of color behind the page. Light is white. Both share one green accent (`#00ac38`). The first visit opens the dark theme whatever the system prefers, and the header button stores the choice. All colors are tokens in `src/styles/tokens.css`.
 
-Behind every page three soft lights drift slowly, one green high on the left, one pale on the right and one green low in the middle. They are `src/components/Lights.tsx` and the `.light` rules in `src/styles/layout.css`, move with transforms only so the browser composites them without repainting, and stand still for a visitor who sets `prefers-reduced-motion`.
+Three typefaces carry the identity, and all of them are bundled, so no font comes from a third party: Sora (`--font-display`) for the name, the headline and the headings of a page, Instrument Sans for the text, and JetBrains Mono (`--font-mono`) for code, with ligatures off so that code reads as it is typed. The two variable fonts come from `@fontsource-variable`, whose packages split every script into its own file, so a browser fetches only the files that a page uses.
 
 Surfaces use a glass style: a translucent fill and a backdrop blur, with no borders and no shadows, so depth comes from the fill alone. The `--glass-*` tokens define the fills, and `src/styles/glass.css` applies the blur to the header, the search dialog and the mobile drawer. Buttons, chips, code, callouts, diagrams and the stripes of a table use the same fills, and the keyboard focus ring is the only outline left. The animated figure and the code blocks do not blur what is behind them, which keeps painting cheap and code legible. A browser without `backdrop-filter`, and a visitor who sets `prefers-reduced-transparency`, get the opaque `--glass-solid` fill instead.
 
 Diagrams are drawn without gradients, shadows or outlines. A node that carries its own fill, as the `classDef` colors of the gap analysis do, gets the label color with the better contrast on it, so a pastel node reads in both themes.
 
-The header slides out of view instead of fading, because a fading parent stops the blur of the glass behind it from being sampled, and the text under the header would flash when it came back.
+The header stays in view on every page. It is transparent at the top of a page and turns to glass after the first pixels of scroll. The fill and the blur sit on a pseudo element that fades by itself, because a parent that faded would stop the blur from sampling the page behind it, and the text under the header would flash.
 
 ## Brand
 
@@ -86,19 +86,42 @@ The mark is a spider, the small agent that Sysora runs on every host: eight legs
 
 Keep a clear space around the logo equal to the diameter of the green point, and do not draw the mark smaller than 16 pixels. The green is `#00ac38` on white and `#00c444` on black. Do not recolor the point, stretch the mark or put the wordmark in another typeface.
 
-## Home page
+## Routes
 
-The home page is a landing page that scrolls into the documentation:
+The landing page and the documentation are two pages with their own layout.
 
-1. **Hero.** One screen with the logo, the headline, the calls to action, the version and the figure. The header is hidden here.
-2. **Showcase.** The presentation video, when there is one, and how to connect an AI agent: one tab per client and one command to copy. Both are centered, the video above the connect panel, and neither sits in a card.
-3. **Documentation.** A divider, then the sidebar, the text of the Sysora readme and the table of contents, like any other page. The text starts after the title, the lead line and the status callout of the readme, which the hero replaces (`src/lib/homeLead.ts`). The model context server still serves the whole readme.
+| Route | Page |
+|---|---|
+| `/` | The landing page |
+| `/docs` | The overview: the Sysora readme without its status callout (`src/lib/statusCallout.ts`), while the MCP server still serves the whole readme |
+| `/docs/<page>` | Every other page, such as `/docs/cli`, `/docs/architecture` and `/docs/crates/agent` |
 
-The glass header appears after the page scrolls 64 pixels, and while it holds keyboard focus, so a keyboard user can always reach it. It hides only on the home page, and every documentation page keeps it in view. The scroll cue and the pill under the logo link to `#documentation` and `#connect`. The code is in `src/components/Landing.tsx` and `src/components/Header.tsx`, and the styles are in `src/styles/landing.css`.
+A language puts its prefix in front: `/pt`, `/pt/docs/cli`, `/es/docs/cli`. The route of a page comes from its synced file, so `docs/README.md` is `/docs/documentation`, `SECURITY.md` is `/docs/security-policy` and `packages/npm/README.md` is `/docs/packages/npm` (`routeFor` in `src/content/navigation.ts`). An address from before the split, such as `/cli`, redirects to its place under `/docs` and keeps the query and the hash (`legacyPath` in the same file), and the MCP server resolves the same old addresses.
 
-## Home figure
+## Landing page
 
-In the hero, the home page draws a three-dimensional loss surface and walks spiders up it. The loss is `L(x) = −ln s(x)`, where `s(x) = Σ wᵢ exp(−½ (x − μᵢ)ᵀ Σᵢ⁻¹ (x − μᵢ))` is a mixture of anisotropic Gaussians whose means drift and whose weights breathe over time. It illustrates the micro-agent idea and is not measured data.
+`src/components/Landing.tsx` is a hero followed by a showcase, with no sidebar and no footer:
+
+1. **Hero.** The headline, the setup prompt bar, two buttons, *Get started* and *Read the docs*, the version and the figure. *Get started* opens the quick start at `/docs#quick-start` and *Read the docs* opens `/docs`.
+2. **Showcase.** The presentation video, when there is one, and how to connect an AI agent: one tab per client and one command to copy. Both are centered, the video above the connect panel, and neither sits in a card. The *MCP* link of the header jumps to it, at `/#connect`.
+
+The header (`src/components/Header.tsx` and `src/styles/header.css`) is one bar for both kinds of page: the mark and the name, then Docs, Command line, Roadmap and MCP, the language, the theme and the GitHub button. The documentation pages add the search and the menu button of the sidebar, and they drop the language switcher on narrow screens, because the drawer carries one.
+
+## GitHub stars
+
+The GitHub button shows the star count of `repository` in `content/manifest.json`. The number is not part of the build. The visitor's browser asks `https://api.github.com/repos/<owner>/<name>`, keeps the answer in `localStorage` for an hour and asks again after that (`src/lib/stars.ts`, with its tests). When a request fails, the button keeps the last known number and tries again after ten minutes, and when there is no number at all it shows its label alone.
+
+This is the one request that the site makes to a third party without a click from the visitor, so [SECURITY.md](SECURITY.md) lists it, and a host that sets a Content Security Policy must allow `https://api.github.com` in `connect-src`.
+
+## Setup prompt
+
+The bar in the hero copies a prompt that an AI agent can follow to install Sysora on the visitor's Linux machine, and a toggle shows the text before it is copied. `buildSetupPrompt` in `src/lib/setupPrompt.ts` writes it from `content/manifest.json`, so the version and the repository are never typed twice: download the release tarball and its checksum for `$(uname -m)`, check the checksum, unpack it, run `sysora doctor` and `sysora init --non-interactive`, start the agent and show its status. The prompt tells the agent to work in a new folder, to stop when a step fails, and to ask before it uses `sudo`, installs a service or changes anything outside that folder, `~/.config/sysora` and `~/.local/state/sysora`.
+
+It points at the release and not at npm, because the `next` dist-tag can be older than the documented version. `mcp/install.test.ts` checks that the prompt and the `release-binary` guide of the MCP server give the same address and the same checksum step. The sentences are translated and the commands are the same in every language.
+
+## Hero figure
+
+In the hero, the landing page draws a three-dimensional loss surface and walks spiders up it. The loss is `L(x) = −ln s(x)`, where `s(x) = Σ wᵢ exp(−½ (x − μᵢ)ᵀ Σᵢ⁻¹ (x − μᵢ))` is a mixture of anisotropic Gaussians whose means drift and whose weights breathe over time. It illustrates the micro-agent idea and is not measured data.
 
 - **Time, not scroll.** The figure moves by itself and ignores the scroll. A cycle of 16.4 s (`src/lib/cycle.ts`) runs the descent for 12 s, holds the result for 2.6 s and rewinds the field for 1.8 s, while the camera sways slowly (`src/lib/flight.ts`). The clock only advances while the figure is on screen and the tab is visible, and `prefers-reduced-motion` shows one settled frame.
 - **Run.** `buildFlow` in `src/lib/flow.ts` precomputes 12 s at 60 Hz from a fixed seed: plain gradient descent, `x ← x − η∇L(x) + √(2T) ξ`, for nine small spiders, and a fast descent that keeps three labeled agents on the bottom of their basins while the field drifts. Scouts start one after another and keep a little distance from each other and from the agents. `∇L` is linear in the distance far from a mode, so a scout never stalls on a flat tail.
@@ -116,7 +139,7 @@ A click on the spider makes it hop, spin and fall off the bottom of the screen. 
 
 ## Presentation video
 
-The showcase of the home page shows the presentation video above the connect panel once a video is set in `src/config/video.ts`. Until then the page shows nothing in its place:
+The showcase of the landing page shows the presentation video above the connect panel once a video is set in `src/config/video.ts`. Until then the page shows nothing in its place:
 
 ```ts
 export const presentationVideo: PresentationVideo | null = {
@@ -153,7 +176,7 @@ The decision records (`docs/adr/`) are synced and translated like every other pa
 
 ## Languages
 
-The interface and the home page come in English, Portuguese and Spanish. English has no prefix, the others live under `/pt` and `/es`. The switcher in the header switches language on the same page. The home page also has one at the top right of the hero, where the header is hidden, and the mobile drawer has one at its top. The choice is remembered, and the first visit follows the browser language.
+The interface, the landing page and every documentation page come in English, Portuguese and Spanish. English has no prefix, the others live under `/pt` and `/es`. The switcher in the header switches language on the same page and keeps the scroll position, and on a narrow documentation page the drawer of the sidebar carries it instead. The choice is remembered, and the first visit follows the browser language.
 
 - **Interface.** Every label, the sidebar sections and the page titles are in `src/i18n/messages.ts`.
 - **Pages.** `translations/<lang>/<source path>` replaces a synced page, for example `translations/pt/docs/vision.md` replaces `content/docs/vision.md`. All 68 pages are translated into Brazilian Portuguese and Latin American Spanish. A page that has no translation yet, such as a new one after a sync, shows the English text with a notice.
@@ -172,7 +195,7 @@ Sysora is a pre-release: static binaries on GitHub, an image on `ghcr.io` and th
 |---|---|
 | `get_install_guide` | Install steps from the docs. `method` is `overview`, `npm`, `release-binary`, `binary`, `rust-library`, `docker`, `kubernetes` or `systemd`. Every guide names the documented commit and quotes the project status |
 | `search_docs` | Full text search by section, with the `read_doc` call to follow up |
-| `read_doc` | One page or one section of it, by source, route, title or short name such as `cli` or `0004` |
+| `read_doc` | One page or one section of it, by source, route, title or short name, such as `docs/cli.md`, `/docs/cli` or `cli` |
 | `list_docs` | Every page, grouped like the sidebar |
 
 Every page is also a resource, `sysora://docs/<source>`, and the `install-sysora` prompt starts an agent on the right path. The server runs TypeScript directly with Node, so run `npm ci` in this checkout first.
@@ -202,7 +225,7 @@ The server does not authenticate, because it serves public documentation and its
 
 ### Connect a client
 
-The connect panel on the home page shows the snippet of each client, for the URL of the server or for a local checkout, and copies it. The page that a browser gets from `/mcp` shows the same snippets, and both read them from `src/lib/mcpClients.ts`.
+The connect panel on the landing page shows the snippet of each client, for the URL of the server or for a local checkout, and copies it. The page that a browser gets from `/mcp` shows the same snippets, and both read them from `src/lib/mcpClients.ts`.
 
 Claude Code, for every project of the current user, over HTTP:
 
@@ -272,14 +295,14 @@ mcp/            the MCP server: document store, install guides, tools, HTTP tran
 public/         favicon, brand files and static assets
 scripts/        sync-docs.mjs, translations.mjs, build-brand.mjs, render-brand.sh and spa-fallback.mjs
 src/brand       the mark geometry, the wordmark outline and the asset generator
-src/components  header, landing, connect panel, sidebar, table of contents, search, markdown, diagrams, video
+src/components  header, GitHub button, landing, setup prompt, connect panel, sidebar, table of contents, search, markdown, diagrams, video
 src/config      the presentation video and the MCP endpoint
-src/hooks       theme, scroll position, copy and active heading
-src/viz         the home figure: the WebGL surface, the overlay, the flat fallback, the probe and the walking spider
+src/hooks       theme, scroll position, copy, active heading and GitHub stars
+src/viz         the hero figure: the WebGL surface, the overlay, the flat fallback, the probe and the walking spider
 src/i18n        locales, messages and the stored language preference
-src/content     navigation, manifest access and lazy markdown loading
-src/lib         link resolution, markdown scanning and search, the client snippets shared with the MCP server, the diagram layouts, the spider on the page and the math of the home figure
-src/styles      design tokens, the glass surfaces, the landing and the other stylesheets
+src/content     routes and navigation, manifest access and lazy markdown loading
+src/lib         link resolution, markdown scanning and search, the client snippets shared with the MCP server, the setup prompt, the star counter, the diagram layouts, the spider on the page and the math of the hero figure
+src/styles      design tokens, the glass surfaces, the header, the landing, the setup prompt and the other stylesheets
 ```
 
 ## Contributing

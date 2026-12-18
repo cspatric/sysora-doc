@@ -54,7 +54,7 @@ No tool checks these, so a reviewer will.
 - **Library-grade structure.** Logic that does not draw anything lives in `src/lib` as small typed functions with tests, and components stay thin. A function that the MCP server needs too lives where both can import it, which is why `mcp/` imports from `src/lib` and `src/content`.
 - **Strict content rules.** An external id, such as a video id, is validated before it reaches an address or an iframe.
 - **Few dependencies.** Add one only when it earns its place, and record why in the commit message. A tool that only a script uses is a dev dependency.
-- **No network.** The site requests nothing outside its own files except the video player that a visitor starts, and the MCP server makes no outgoing network call and listens only when it starts with `--http` or runs inside the dev server. A change that adds a request or opens a port needs a reason in the pull request.
+- **No network.** The site requests nothing outside its own files except the star count from `api.github.com` and the video player that a visitor starts, and the MCP server makes no outgoing network call and listens only when it starts with `--http` or runs inside the dev server. A change that adds a request or opens a port needs a reason in the pull request, and it updates [SECURITY.md](SECURITY.md).
 
 ## Updating the content
 

@@ -51,7 +51,7 @@ export interface Messages {
   vizAria: string
   vizAgent: string
   vizDomains: string[]
-  vizProbe: string
+  vizStep: string
   docsCue: string
   connectTitle: string
   connectLead: string
@@ -119,11 +119,11 @@ const en: Messages = {
   videoPlay: 'Play the presentation video',
   videoFrameTitle: 'Sysora presentation video',
   videoUnsupported: 'Your browser cannot play this video.',
-  vizTag: 'Micro-agents on the anomaly surface',
-  vizAria: 'Animated illustration of a three-dimensional wireframe surface with three peaks. Small spiders, the micro-agents, climb the gradient of the surface and settle on the peaks, and each peak is labeled as one agent that watches one signal.',
+  vizTag: 'Micro-agents · gradient descent',
+  vizAria: 'Contour map of a loss landscape with three basins. Small spiders, the micro-agents, walk down the gradient as the page scrolls and gather around three labeled agents, each one watching one signal. Moving the pointer over the map shows the gradient and the path downhill from that point.',
   vizAgent: 'agent',
   vizDomains: ['memory', 'disk', 'network'],
-  vizProbe: 'injected anomaly',
+  vizStep: 'step',
   docsCue: 'Documentation',
   connectTitle: 'Connect your AI agent',
   connectLead: 'Let Claude, Cursor or any MCP client read these docs, so it installs and uses Sysora from the real pages instead of guessing.',
@@ -191,11 +191,11 @@ const pt: Messages = {
   videoPlay: 'Reproduzir o vídeo de apresentação',
   videoFrameTitle: 'Vídeo de apresentação do Sysora',
   videoUnsupported: 'Seu navegador não consegue reproduzir este vídeo.',
-  vizTag: 'Microagentes sobre a superfície de anomalia',
-  vizAria: 'Ilustração animada de uma superfície tridimensional em malha com três picos. Pequenas aranhas, os microagentes, sobem o gradiente da superfície e se fixam nos picos, e cada pico é rotulado como um agente que observa um sinal.',
+  vizTag: 'Microagentes · gradiente descendente',
+  vizAria: 'Mapa de contornos de uma paisagem de perda com três bacias. Pequenas aranhas, os microagentes, descem o gradiente conforme a página rola e se reúnem em torno de três agentes rotulados, cada um observando um sinal. Mover o ponteiro sobre o mapa mostra o gradiente e o caminho morro abaixo a partir daquele ponto.',
   vizAgent: 'agente',
   vizDomains: ['memória', 'disco', 'rede'],
-  vizProbe: 'anomalia injetada',
+  vizStep: 'passo',
   docsCue: 'Documentação',
   connectTitle: 'Conecte seu agente de IA',
   connectLead: 'Deixe o Claude, o Cursor ou qualquer cliente MCP ler esta documentação, para instalar e usar o Sysora a partir das páginas reais, sem adivinhar.',
@@ -311,11 +311,11 @@ const es: Messages = {
   videoPlay: 'Reproducir el vídeo de presentación',
   videoFrameTitle: 'Vídeo de presentación de Sysora',
   videoUnsupported: 'Tu navegador no puede reproducir este vídeo.',
-  vizTag: 'Microagentes sobre la superficie de anomalía',
-  vizAria: 'Ilustración animada de una superficie tridimensional en malla con tres picos. Pequeñas arañas, los microagentes, suben el gradiente de la superficie y se detienen en los picos, y cada pico está etiquetado como un agente que observa una señal.',
+  vizTag: 'Microagentes · descenso del gradiente',
+  vizAria: 'Mapa de contornos de un paisaje de pérdida con tres cuencas. Pequeñas arañas, los microagentes, bajan por el gradiente a medida que la página se desplaza y se reúnen alrededor de tres agentes etiquetados, cada uno observando una señal. Mover el puntero sobre el mapa muestra el gradiente y el camino cuesta abajo desde ese punto.',
   vizAgent: 'agente',
   vizDomains: ['memoria', 'disco', 'red'],
-  vizProbe: 'anomalía inyectada',
+  vizStep: 'paso',
   docsCue: 'Documentación',
   connectTitle: 'Conecta tu agente de IA',
   connectLead: 'Deja que Claude, Cursor o cualquier cliente MCP lea esta documentación, para instalar y usar Sysora desde las páginas reales, sin adivinar.',

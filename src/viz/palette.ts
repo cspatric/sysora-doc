@@ -1,20 +1,16 @@
 export interface Palette {
   background: string
-  fills: string[]
-  strokes: string[]
-  slabFill: string
-  slabStroke: string
   accent: string
   hot: string
   text: string
   dim: string
-  grid: string
   mono: string
+  ramp: string[]
 }
 
 type Channels = readonly [number, number, number]
 
-export const STEPS = 28
+export const RAMP_STEPS = 16
 
 function channels(style: CSSStyleDeclaration, name: string, fallback: Channels): Channels {
   const parts = style
@@ -41,35 +37,34 @@ function rgba(color: Channels, alpha: number): string {
 
 export function readPalette(element: Element): Palette {
   const style = getComputedStyle(element)
-  const background = channels(style, '--viz-background', [10, 10, 10])
+  const background = channels(style, '--viz-background', [0, 0, 0])
   const line = channels(style, '--viz-line', [0, 196, 68])
   const hot = channels(style, '--viz-hot', [132, 255, 170])
   const text = channels(style, '--viz-text', [235, 240, 236])
   const dim = channels(style, '--viz-dim', [128, 146, 133])
 
-  const fills: string[] = []
-  const strokes: string[] = []
-  for (let step = 0; step < STEPS; step += 1) {
-    const level = step / (STEPS - 1)
-    fills.push(rgba(mix(background, line, 0.025 + 0.17 * level), 1))
-    strokes.push(rgba(mix(line, hot, level ** 1.6), 0.2 + 0.8 * level ** 0.85))
+  const ramp: string[] = []
+  for (let step = 0; step < RAMP_STEPS; step += 1) {
+    const level = step / (RAMP_STEPS - 1)
+    ramp.push(rgba(mix(line, hot, level ** 1.4), 0.14 + 0.78 * level ** 0.85))
   }
 
   return {
     background: rgba(background, 1),
-    fills,
-    strokes,
-    slabFill: rgba(mix(background, line, 0.05), 1),
-    slabStroke: rgba(line, 0.45),
     accent: rgba(line, 1),
     hot: rgba(hot, 1),
     text: rgba(text, 0.95),
     dim: rgba(dim, 0.9),
-    grid: rgba(line, 0.12),
     mono: style.getPropertyValue('--font-mono').trim() || 'monospace',
+    ramp,
   }
 }
 
 export function withAlpha(color: string, alpha: number): string {
   return color.replace(/rgba\(([^)]+),\s*[\d.]+\)$/, `rgba($1, ${alpha.toFixed(3)})`)
+}
+
+export function rampAt(palette: Palette, level: number): string {
+  const index = Math.round(Math.min(1, Math.max(0, level)) * (RAMP_STEPS - 1))
+  return palette.ramp[index] ?? palette.accent
 }

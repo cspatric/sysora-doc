@@ -48,15 +48,13 @@ export function Landing() {
             </p>
           </div>
 
-          <div className="landing-visual">
-            <MicroAgents />
-          </div>
-        </div>
+          <MicroAgents />
 
-        <Link className="scroll-cue chip" to={{ hash: 'documentation' }}>
-          {messages.docsCue}
-          <Icon name="chevron" size={18} />
-        </Link>
+          <Link className="scroll-cue chip" to={{ hash: 'documentation' }}>
+            {messages.docsCue}
+            <Icon name="chevron" size={18} />
+          </Link>
+        </div>
       </section>
 
       <div className="landing-showcase">

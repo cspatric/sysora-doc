@@ -1,4 +1,13 @@
+import type { PromptSentences } from '../lib/setupPrompt.ts'
 import type { Locale } from './locales'
+
+export interface SetupMessages {
+  label: string
+  copy: string
+  copied: string
+  preview: string
+  prompt: PromptSentences
+}
 
 export interface Messages {
   language: string
@@ -48,6 +57,9 @@ export interface Messages {
   quickStart: string
   commandReference: string
   source: string
+  getStarted: string
+  readDocs: string
+  setup: SetupMessages
   videoTitle: string
   videoPlay: string
   videoFrameTitle: string
@@ -122,6 +134,27 @@ const en: Messages = {
   heroAccent: 'for Linux servers.',
   heroLead: 'A local-first observer agent that reads the host, detects problems early and says why. Written in Rust, with small models that act as observers.',
   versionLabel: 'version',
+  getStarted: 'Get started',
+  readDocs: 'Read the docs',
+  setup: {
+    label: 'Set up in 2 minutes with your agent',
+    copy: 'Copy prompt',
+    copied: 'Copied',
+    preview: 'The prompt for your agent',
+    prompt: {
+      intro: 'Install the Sysora observer agent on this Linux machine and run it as my user, without root.',
+      caution: (version) =>
+        `Sysora ${version} is a pre-release. Work in a new folder, run each step, show me the output and stop if a step fails.`,
+      download: 'Download the release for this machine and check the file:',
+      unpack: 'Unpack it and go into the folder:',
+      configure: 'Check the host and write a configuration for my user:',
+      start: 'Start the agent in the background and read its status:',
+      report: (command) => `Tell me what the status shows. I can stop the agent later with ${command}.`,
+      rules:
+        'Ask me before you use sudo, install a service, or change anything outside this folder, ~/.config/sysora and ~/.local/state/sysora.',
+      docs: 'Documentation:',
+    },
+  },
   quickStart: 'Quick start',
   commandReference: 'Command reference',
   source: 'Source',
@@ -199,6 +232,27 @@ const pt: Messages = {
   heroAccent: 'para servidores Linux.',
   heroLead: 'Um agente observador local-first que lê o host, detecta problemas cedo e explica o porquê. Escrito em Rust, com modelos pequenos que atuam como observadores.',
   versionLabel: 'versão',
+  getStarted: 'Começar',
+  readDocs: 'Ler a documentação',
+  setup: {
+    label: 'Configure em 2 minutos com seu agente',
+    copy: 'Copiar prompt',
+    copied: 'Copiado',
+    preview: 'O prompt para o seu agente',
+    prompt: {
+      intro: 'Instale o agente observador do Sysora nesta máquina Linux e execute-o com o meu usuário, sem root.',
+      caution: (version) =>
+        `O Sysora ${version} é um pré-lançamento. Trabalhe em uma pasta nova, execute cada passo, mostre-me a saída e pare se um passo falhar.`,
+      download: 'Baixe a versão para esta máquina e confira o arquivo:',
+      unpack: 'Descompacte e entre na pasta:',
+      configure: 'Verifique o host e escreva uma configuração para o meu usuário:',
+      start: 'Inicie o agente em segundo plano e leia o status dele:',
+      report: (command) => `Diga-me o que o status mostra. Eu posso parar o agente depois com ${command}.`,
+      rules:
+        'Pergunte-me antes de usar sudo, instalar um serviço ou alterar qualquer coisa fora desta pasta, de ~/.config/sysora e de ~/.local/state/sysora.',
+      docs: 'Documentação:',
+    },
+  },
   quickStart: 'Início rápido',
   commandReference: 'Referência de comandos',
   source: 'Código-fonte',
@@ -321,6 +375,27 @@ const es: Messages = {
   heroAccent: 'para servidores Linux.',
   heroLead: 'Un agente observador local-first que lee el host, detecta problemas a tiempo y explica el porqué. Escrito en Rust, con modelos pequeños que actúan como observadores.',
   versionLabel: 'versión',
+  getStarted: 'Empezar',
+  readDocs: 'Leer la documentación',
+  setup: {
+    label: 'Configúralo en 2 minutos con tu agente',
+    copy: 'Copiar prompt',
+    copied: 'Copiado',
+    preview: 'El prompt para tu agente',
+    prompt: {
+      intro: 'Instala el agente observador de Sysora en esta máquina Linux y ejecútalo con mi usuario, sin root.',
+      caution: (version) =>
+        `Sysora ${version} es una preversión. Trabaja en una carpeta nueva, ejecuta cada paso, muéstrame la salida y detente si un paso falla.`,
+      download: 'Descarga la versión para esta máquina y comprueba el archivo:',
+      unpack: 'Descomprímelo y entra en la carpeta:',
+      configure: 'Revisa el host y escribe una configuración para mi usuario:',
+      start: 'Inicia el agente en segundo plano y lee su estado:',
+      report: (command) => `Dime qué muestra el estado. Puedo detener el agente más tarde con ${command}.`,
+      rules:
+        'Pregúntame antes de usar sudo, instalar un servicio o cambiar cualquier cosa fuera de esta carpeta, de ~/.config/sysora y de ~/.local/state/sysora.',
+      docs: 'Documentación:',
+    },
+  },
   quickStart: 'Inicio rápido',
   commandReference: 'Referencia de comandos',
   source: 'Código fuente',

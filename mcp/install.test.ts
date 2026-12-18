@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { MESSAGES } from '../src/i18n/messages.ts'
+import { buildSetupPrompt } from '../src/lib/setupPrompt.ts'
 import { DocumentStore } from './documents.ts'
 import { INSTALL_METHODS, installGuide } from './install.ts'
 
@@ -50,6 +52,20 @@ describe('installGuide', () => {
     const { repository, version } = store.manifest
     expect(guide).toContain(`${repository}/releases/download/v${version}/sysora-v${version}-$ARCH-unknown-linux-musl.tar.gz`)
     expect(guide).toContain('sha256sum --check')
+  })
+
+  it('downloads the same files as the setup prompt of the landing page', () => {
+    const { repository, version } = store.manifest
+    const guide = installGuide(store, 'release-binary')
+    const prompt = buildSetupPrompt(MESSAGES.en.setup.prompt, { repository, version })
+    const base = `${repository}/releases/download/v${version}`
+    const archive = `sysora-v${version}-$ARCH-unknown-linux-musl.tar.gz`
+    expect(guide).toContain(`${base}/${archive}`)
+    expect(prompt).toContain(`BASE=${base}`)
+    for (const text of [archive, `${archive}.sha256`, 'sha256sum --check']) {
+      expect(guide).toContain(text)
+      expect(prompt).toContain(text)
+    }
   })
 
   it('pins the library dependency to the documented commit', () => {

@@ -28,9 +28,14 @@ describe('installGuide', () => {
 
   it('treats the model pack as optional and points at the docs', () => {
     const overview = installGuide(store, 'overview')
-    expect(overview).toContain('models/sysora-trained')
-    expect(overview).toContain('sysora models install <dir>')
+    expect(overview).toContain('Models are optional')
+    expect(overview).toContain('models/sysora-trained/README.md')
+    expect(overview).toContain('sysora models install models/sysora-trained')
     expect(store.find('models/sysora-trained/README.md')).toBeDefined()
+  })
+
+  it('does not repeat that no trained model exists', () => {
+    expect(installGuide(store, 'overview')).not.toContain('predates the pack')
   })
 
   it('names the npm command and the service caveat', () => {
@@ -51,6 +56,7 @@ describe('installGuide', () => {
     const guide = installGuide(store, 'rust-library')
     const { repository, commit } = store.manifest
     expect(guide).toContain(`sysora-agent = { git = "${repository}", rev = "${commit}" }`)
+    expect(guide).toContain(`sysora-observers = { git = "${repository}", rev = "${commit}" }`)
     expect(guide).toContain('publish = false')
   })
 

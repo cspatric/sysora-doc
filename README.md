@@ -221,19 +221,20 @@ The tests exercise the protocol with the official SDK client over both transport
 
 ### Using Sysora from a Rust project
 
-`get_install_guide` with `rust-library` answers with a git dependency pinned to the documented commit, because the crates set `publish = false`:
+`get_install_guide` with `rust-library` answers with git dependencies pinned to the documented commit, because the crates set `publish = false`:
 
 ```toml
 [dependencies]
-sysora-agent = { git = "https://github.com/cspatric/sysora", rev = "af0ed9b" }
-sysora-telemetry = { git = "https://github.com/cspatric/sysora", rev = "af0ed9b" }
+sysora-agent = { git = "https://github.com/cspatric/sysora", rev = "c7cb8f4" }
+sysora-observers = { git = "https://github.com/cspatric/sysora", rev = "c7cb8f4" }
+sysora-telemetry = { git = "https://github.com/cspatric/sysora", rev = "c7cb8f4" }
 ```
 
-On 2026-12-16 that snippet was built into a scratch crate against the pushed commit `af0ed9b`, and the `custom_observer` example of the agent crate ran: its first round collected 74 samples, and a later round raised two findings and opened two incidents on the host that ran it.
+On 2026-12-18 these lines were built into a scratch crate against the pushed commit `c7cb8f4` (`0.1.0-alpha.3`), and the `custom_observer` example of the agent crate ran: its first round collected 74 samples, and a later round raised one finding and opened one incident on the host that ran it.
 
 ### Models
 
-`get_install_guide` with `overview` also says that models are optional and that the agent runs on its statistical detectors without a pack. The repository carries a pack of three nano models in `models/sysora-trained`, which its readme calls Lab evidence only. The status line quoted at the top of every guide predates it and still says that no trained model exists, so the guide says so too.
+`get_install_guide` with `overview` says that models are optional and that the agent runs on its statistical detectors without a pack. From `0.1.0-alpha.3` the npm packages, the release tarballs and the container image carry the pack `sysora-trained`: three small models that its readme calls Lab evidence only. A build from source has none, and the guide gives the `sysora models install` command for it.
 
 ## Hosting
 

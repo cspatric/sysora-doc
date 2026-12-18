@@ -11,7 +11,7 @@
 
 The documentation site of [Sysora](https://github.com/cspatric/sysora), and an MCP server that lets AI agents in other projects read the same documentation and install Sysora correctly.
 
-- **Site.** React, Vite and TypeScript. A landing page that scrolls into the documentation, a glass header that appears on scroll, a sidebar, a table of contents that follows the scroll, full text search, a black and white theme in the style of meetpatric.dev, a figure of micro-agents, a slot for a presentation video, a panel that shows how to connect an AI agent, three interface languages, Mermaid diagrams, highlighted code with copy buttons and previous and next links.
+- **Site.** React, Vite and TypeScript. A landing page that scrolls into the documentation, a glass header that appears on scroll, a sidebar, a table of contents that follows the scroll, full text search, a black and white theme in the style of meetpatric.dev, a three-dimensional figure of micro-agents, a spider that walks the page, an optional presentation video, a panel that shows how to connect an AI agent, three interface languages, Mermaid diagrams, highlighted code with copy buttons and previous and next links.
 - **MCP server.** Four read-only tools, one resource per page and one prompt, served over stdio or over streamable HTTP from the same synced content.
 
 Both are generated from the markdown that is committed in the Sysora repository. Nothing in `content/` is written by hand. Translations live apart, in `translations/`. The Sysora commit that the content comes from is in `content/manifest.json`.
@@ -67,6 +67,8 @@ Surfaces use a glass style: a translucent fill and a backdrop blur, with no bord
 
 Diagrams are drawn without gradients, shadows or outlines. A node that carries its own fill, as the `classDef` colors of the gap analysis do, gets the label color with the better contrast on it, so a pastel node reads in both themes.
 
+The header slides out of view instead of fading, because a fading parent stops the blur of the glass behind it from being sampled, and the text under the header would flash when it came back.
+
 ## Brand
 
 The mark is a spider, the small agent that Sysora runs on every host: eight legs, an oval body and a green head, the point where the agent is looking now. The legs are four two-segment strokes mirrored around the vertical axis, so the geometry is a short function in `src/brand/mark.ts`, and every file below is generated from it:
@@ -89,26 +91,32 @@ Keep a clear space around the logo equal to the diameter of the green point, and
 The home page is a landing page that scrolls into the documentation:
 
 1. **Hero.** One screen with the logo, the headline, the calls to action, the version and the figure. The header is hidden here.
-2. **Showcase.** The presentation video on the left, which stays in view while the text on the right is read, and how to connect an AI agent: one tab per client and one command to copy. Neither sits in a card.
+2. **Showcase.** The presentation video, when there is one, and how to connect an AI agent: one tab per client and one command to copy. Both are centered, the video above the connect panel, and neither sits in a card.
 3. **Documentation.** A divider, then the sidebar, the text of the Sysora readme and the table of contents, like any other page. The text starts after the title, the lead line and the status callout of the readme, which the hero replaces (`src/lib/homeLead.ts`). The model context server still serves the whole readme.
 
 The glass header appears after the page scrolls 64 pixels, and while it holds keyboard focus, so a keyboard user can always reach it. It hides only on the home page, and every documentation page keeps it in view. The scroll cue and the pill under the logo link to `#documentation` and `#connect`. The code is in `src/components/Landing.tsx` and `src/components/Header.tsx`, and the styles are in `src/styles/landing.css`.
 
 ## Home figure
 
-In the hero, the home page draws a contour map of a loss surface on a canvas and walks spiders down it as the page scrolls. The loss is `L(x) = −ln s(x)`, where `s(x) = Σ wᵢ exp(−½ (x − μᵢ)ᵀ Σᵢ⁻¹ (x − μᵢ))` is a mixture of anisotropic Gaussians whose means drift and whose weights breathe over time. It illustrates the micro-agent idea and is not measured data.
+In the hero, the home page draws a three-dimensional loss surface and walks spiders up it. The loss is `L(x) = −ln s(x)`, where `s(x) = Σ wᵢ exp(−½ (x − μᵢ)ᵀ Σᵢ⁻¹ (x − μᵢ))` is a mixture of anisotropic Gaussians whose means drift and whose weights breathe over time. It illustrates the micro-agent idea and is not measured data.
 
-- **Scroll.** The hero is tall and pins the copy and the figure while the page scrolls. The scroll position gives a progress `p` from 0 to 1, and every pose is a pure function of `p`, so scrolling back rewinds the run. A short smoothing keeps the motion even, and `prefers-reduced-motion` shows the settled frame without the pin. On narrow screens only the figure is pinned, and a portrait stage turns the map by 90 degrees.
-- **Run.** `buildFlow` in `src/lib/flow.ts` precomputes 12 s at 60 Hz from a fixed seed: plain gradient descent, `x ← x − η∇L(x) + √(2T) ξ`, for 18 small spiders, and a fast descent that keeps three labeled agents on the bottom of their basins while the field drifts. Scouts start one after another, keep a little distance from each other and from the agents, and the recorded tracks are smoothed so the noise reads as a wander and not as a shake. `∇L` is linear in the distance far from a mode, so a scout never stalls on a flat tail.
-- **Map.** `src/lib/contours.ts` traces the level sets with marching squares, `src/viz/field.ts` paints the glow, the contours and the arrows of `−∇L` into an offscreen layer that is redrawn only when the field has moved, and `src/viz/actors.ts` draws the trails, the spiders and the callouts every frame.
-- **Walking.** A spider faces the way it descends and turns at a limited rate. Its eight legs follow an alternating tripod gait whose phase advances with the distance walked, so a spider that is descending scuttles and one that has settled only shifts its feet.
-- **Interaction.** Moving the pointer over the map shows the local `L` and `‖∇L‖`, the direction of `−∇L` and the path a point would take downhill.
-- **Behavior.** It stops drawing when scrolled out of view or when the tab is hidden, and follows the theme tokens `--viz-*` in `src/styles/tokens.css`.
-- **Code.** The landscape math is in `src/lib/landscape.ts` with tests (`MODE_SPECS` sets the basins), the stage fitting in `src/lib/view.ts`, the spider math in `src/lib/spider.ts`, the drawing in `src/viz/`, and the labels in `src/i18n/messages.ts`.
+- **Time, not scroll.** The figure moves by itself and ignores the scroll. A cycle of 16.4 s (`src/lib/cycle.ts`) runs the descent for 12 s, holds the result for 2.6 s and rewinds the field for 1.8 s, while the camera sways slowly (`src/lib/flight.ts`). The clock only advances while the figure is on screen and the tab is visible, and `prefers-reduced-motion` shows one settled frame.
+- **Run.** `buildFlow` in `src/lib/flow.ts` precomputes 12 s at 60 Hz from a fixed seed: plain gradient descent, `x ← x − η∇L(x) + √(2T) ξ`, for nine small spiders, and a fast descent that keeps three labeled agents on the bottom of their basins while the field drifts. Scouts start one after another and keep a little distance from each other and from the agents. `∇L` is linear in the distance far from a mode, so a scout never stalls on a flat tail.
+- **Surface.** `src/viz/terrainView.ts` draws the surface with WebGL 2. The height, the normal and the contour lines come from the same analytic density that `src/lib/terrain.ts` evaluates in TypeScript, which places the spiders and the arrows on the surface and hides what the relief covers. A browser without WebGL 2 gets the flat contour map of `src/viz/flat.ts` instead.
+- **Overlay.** A second canvas draws what lives on the surface: the arrows of `−∇L`, the silk trails, the rings, the callouts, the spiders with their feet snapped to the ground (`src/lib/spider3d.ts`), and the probe.
+- **Floating math.** The equation, the gradient, the update rule, its rates and a live readout float over the figure. The rates are the ones the scouts use.
+- **Interaction.** Moving the pointer over the figure injects an anomaly there, shows the local `L` and `‖∇L‖`, and the spiders head for it.
+- **Code.** The landscape math is in `src/lib/landscape.ts` with tests (`MODE_SPECS` sets the basins), the camera in `src/lib/camera.ts`, the spider math in `src/lib/spider.ts`, the drawing in `src/viz/`, and the labels in `src/i18n/messages.ts`.
+
+## The spider on the page
+
+One spider walks over the whole page, text included, as an easter egg (`src/components/SpiderCrawler.tsx`, `src/viz/crawlerStage.ts` and the state machine in `src/lib/crawler.ts`). It is the same spider for as long as it is left alone: it wanders from waypoint to waypoint, stops to look around, and scurries when the page is scrolled. It never fades out and it does not flee from the pointer.
+
+A click on the spider makes it hop, spin and fall off the bottom of the screen. Between 7 and 15 seconds later, another spider walks in from a random edge. Only the body of the spider catches the pointer, so the text under it stays clickable. The spider is hidden for `prefers-reduced-motion` and in print, and it pauses with the tab.
 
 ## Presentation video
 
-The showcase of the home page shows the presentation video next to the connect panel. It shows a placeholder until a video is set in `src/config/video.ts`:
+The showcase of the home page shows the presentation video above the connect panel once a video is set in `src/config/video.ts`. Until then the page shows nothing in its place:
 
 ```ts
 export const presentationVideo: PresentationVideo | null = {
@@ -133,7 +141,15 @@ export const presentationVideo: PresentationVideo | null = {
 }
 ```
 
-Set it to `null` to go back to the placeholder. Video ids are validated before an iframe is built.
+Set it to `null` to take the video off the page. Video ids are validated before an iframe is built.
+
+## Architecture diagrams
+
+The overview, the agent round and the failure behavior of the architecture page are tall in the Sysora source, so the site draws them sideways (`src/lib/diagrams.ts`): the overview as three planes, the round as four bands that loop back to the first, and the failure behavior as a left-to-right chart. The layout is chosen by the arrows of the source chart, so a diagram that changes upstream is drawn as written until the layout is updated, and the labels come from the page that is shown, so the translations flow through. The names of the planes and the bands are in `src/i18n/messages.ts`. Narrow screens keep the original diagrams, which read better there. `src/lib/diagrams.test.ts` checks the three layouts against the synced page in every language.
+
+## Decision records
+
+The decision records (`docs/adr/`) are synced and translated like every other page, but they are kept off the site and the MCP server: `HIDDEN` in `src/content/navigation.ts` drops them from the navigation, the search and the routes, and the two globs in `src/content/loader.ts` keep them out of the bundle. A link to one of them from another page opens it on GitHub. Remove the rule and the globs to bring them back.
 
 ## Languages
 
@@ -259,10 +275,10 @@ src/brand       the mark geometry, the wordmark outline and the asset generator
 src/components  header, landing, connect panel, sidebar, table of contents, search, markdown, diagrams, video
 src/config      the presentation video and the MCP endpoint
 src/hooks       theme, scroll position, copy and active heading
-src/viz         the home figure: field, actors, probe, palette and the canvas controller
+src/viz         the home figure: the WebGL surface, the overlay, the flat fallback, the probe and the walking spider
 src/i18n        locales, messages and the stored language preference
 src/content     navigation, manifest access and lazy markdown loading
-src/lib         link resolution, markdown scanning and search, the client snippets shared with the MCP server, and the math of the home figure
+src/lib         link resolution, markdown scanning and search, the client snippets shared with the MCP server, the diagram layouts, the spider on the page and the math of the home figure
 src/styles      design tokens, the glass surfaces, the landing and the other stylesheets
 ```
 

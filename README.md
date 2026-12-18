@@ -77,10 +77,10 @@ The mark is a spider, the small agent that Sysora runs on every host: eight legs
 |---|---|
 | `public/favicon.svg` | The browser tab icon. It follows the system color scheme |
 | `public/brand/sysora-mark-on-light.svg`, `sysora-mark-on-dark.svg` | The mark alone, for light and for dark backgrounds |
-| `public/brand/sysora-logo-on-light.svg`, `sysora-logo-on-dark.svg` | The mark and the wordmark. The wordmark is outlined from Instrument Sans SemiBold, so it needs no font |
+| `public/brand/sysora-logo-on-light.svg`, `sysora-logo-on-dark.svg` | The mark and the wordmark. The wordmark is outlined from Sora SemiBold, the typeface of the site header, so it needs no font |
 | `public/brand/sysora-icon.svg`, `sysora-icon-square.svg` | The mark on a black tile, rounded for avatars and square for app icons |
 | `public/apple-touch-icon.png`, `public/favicon-32.png` | The raster icons that `index.html` links |
-| `public/brand/social-preview.png` | 1280×640, for the social preview in the repository settings |
+| `public/brand/social-preview.png` | 1280×640 on pure black, for the social preview in the repository settings |
 
 `npm run brand` rewrites the SVG files and `src/brand/wordmark.ts`, and `npm test` fails when a file in `public/` no longer matches the generator. `npm run brand:png` renders the PNG files from the HTML in `scripts/brand/` and needs Chrome, or the browser in `CHROME`.
 

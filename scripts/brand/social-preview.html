@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <style>
       @font-face {
-        font-family: 'Instrument Sans';
+        font-family: 'Sora';
         font-weight: 500;
-        src: url('../../node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-500-normal.woff2') format('woff2');
+        src: url('../../node_modules/@fontsource/sora/files/sora-latin-500-normal.woff2') format('woff2');
       }
       html,
       body {
@@ -18,26 +18,10 @@
         width: 1280px;
         height: 640px;
         overflow: hidden;
-        background: #0a0a0a;
+        background: #000;
         color: #f5f5f5;
-        font-family: 'Instrument Sans', sans-serif;
+        font-family: 'Sora', sans-serif;
         font-weight: 500;
-      }
-      .grid {
-        position: absolute;
-        inset: 0;
-        background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1.2px, transparent 1.4px);
-        background-size: 32px 32px;
-        mask-image: radial-gradient(ellipse 70% 80% at 50% 50%, #000 20%, transparent 75%);
-      }
-      .glow {
-        position: absolute;
-        top: -220px;
-        right: -180px;
-        width: 760px;
-        height: 760px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(0, 196, 68, 0.16), transparent 65%);
       }
       .content {
         position: absolute;
@@ -77,8 +61,6 @@
     </style>
   </head>
   <body>
-    <div class="grid"></div>
-    <div class="glow"></div>
     <div class="content">
       <img src="../../public/brand/sysora-logo-on-dark.svg" />
       <div class="tagline"><strong>Autonomous infrastructure intelligence</strong><br />for Linux servers.</div>

@@ -56,6 +56,9 @@ const LEG_SPECS: readonly LegSpec[] = [
 
 const SIDES: readonly (1 | -1)[] = [1, -1]
 
+export const ABDOMEN = { centre: -0.35, length: 0.31, breadth: 0.26 } as const
+export const HEAD = { centre: 0.3, radius: 0.19 } as const
+
 export function legs(phase: number, reach: number): Leg[] {
   return LEG_SPECS.flatMap((spec, pair) =>
     SIDES.map((side) => {

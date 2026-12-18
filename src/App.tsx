@@ -31,6 +31,7 @@ export function App() {
   }, [locale])
 
   useEffect(() => {
+    if (onLanding) return
     const onKeyDown = (event: KeyboardEvent) => {
       const shortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k'
       const slash = event.key === '/' && !isTyping(event.target) && !event.ctrlKey && !event.metaKey && !event.altKey
@@ -41,7 +42,7 @@ export function App() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [onLanding])
 
   if (legacy) return <Navigate to={`${localize(legacy)}${location.search}${location.hash}`} replace />
 
@@ -53,7 +54,7 @@ export function App() {
         {messages.skipToContent}
       </a>
       <Header
-        autoHide={onLanding}
+        variant={onLanding ? 'landing' : 'docs'}
         onOpenMenu={() => setMenuOpenedAt(location.pathname)}
         onOpenSearch={() => setSearchOpen(true)}
       />
@@ -65,7 +66,7 @@ export function App() {
           {page ? <DocPage key={`${locale}:${page.source}`} page={page} /> : <NotFound />}
         </div>
       )}
-      {searchOpen && <SearchDialog key={locale} onClose={() => setSearchOpen(false)} />}
+      {searchOpen && !onLanding && <SearchDialog key={locale} onClose={() => setSearchOpen(false)} />}
     </div>
   )
 }

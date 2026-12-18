@@ -8,6 +8,9 @@ export interface Messages {
   closeNavigation: string
   navigationLabel: string
   navPrimary: string
+  navDocs: string
+  brandHome: string
+  githubStars: (count: string) => string
   searchButton: string
   searchPlaceholder: string
   searchQuery: string
@@ -82,6 +85,9 @@ const en: Messages = {
   closeNavigation: 'Close navigation',
   navigationLabel: 'Documentation navigation',
   navPrimary: 'Primary',
+  navDocs: 'Docs',
+  brandHome: 'Sysora home',
+  githubStars: (count) => `GitHub, ${count} stars`,
   searchButton: 'Search',
   searchPlaceholder: 'Search the documentation',
   searchQuery: 'Search query',
@@ -156,6 +162,9 @@ const pt: Messages = {
   closeNavigation: 'Fechar navegação',
   navigationLabel: 'Navegação da documentação',
   navPrimary: 'Principal',
+  navDocs: 'Docs',
+  brandHome: 'Página inicial do Sysora',
+  githubStars: (count) => `GitHub, ${count} estrelas`,
   searchButton: 'Buscar',
   searchPlaceholder: 'Buscar na documentação',
   searchQuery: 'Termo de busca',
@@ -275,6 +284,9 @@ const es: Messages = {
   closeNavigation: 'Cerrar navegación',
   navigationLabel: 'Navegación de la documentación',
   navPrimary: 'Principal',
+  navDocs: 'Docs',
+  brandHome: 'Página de inicio de Sysora',
+  githubStars: (count) => `GitHub, ${count} estrellas`,
   searchButton: 'Buscar',
   searchPlaceholder: 'Buscar en la documentación',
   searchQuery: 'Término de búsqueda',

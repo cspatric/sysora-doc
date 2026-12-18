@@ -1,0 +1,197 @@
+.header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  height: var(--header-height);
+  color: var(--heading);
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--header-glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.header.is-scrolled::before {
+  opacity: 1;
+}
+
+.header-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: var(--page-width);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--page-gutter);
+}
+
+.header a,
+.header a:hover {
+  text-decoration: none;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-right: 0.5rem;
+  color: var(--heading);
+}
+
+.brand:hover {
+  color: var(--heading);
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.brand-suffix {
+  color: var(--muted-foreground);
+}
+
+.header-spacer {
+  flex: 1;
+}
+
+.top-links {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-right: 0.75rem;
+}
+
+.top-links a {
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.6rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.top-links a:hover,
+.top-links a.is-active {
+  background: var(--glass-hover);
+  color: var(--heading);
+}
+
+.search-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: min(13rem, 24vw);
+  height: 2.25rem;
+  margin-right: 0.25rem;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: var(--glass);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.search-trigger:hover {
+  background: var(--glass-hover);
+  color: var(--text-secondary);
+}
+
+.search-trigger-label {
+  flex: 1;
+}
+
+.github-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  margin: 0 0.25rem;
+  padding: 0 0.8rem 0 0.7rem;
+  border-radius: 0.6rem;
+  background: var(--glass);
+  color: var(--heading);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.github-button:hover {
+  background: var(--glass-hover);
+  color: var(--heading);
+}
+
+.github-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.github-stars svg {
+  color: var(--star);
+}
+
+.header .language-switcher {
+  margin: 0 0.25rem;
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .header::before {
+    background: var(--glass-solid);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .header::before {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .top-links {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .header.is-docs .language-switcher {
+    display: none;
+  }
+
+  .search-trigger {
+    width: auto;
+  }
+
+  .search-trigger-label,
+  .search-trigger kbd {
+    display: none;
+  }
+
+  .header-inner {
+    padding: 0 0.5rem 0 0.75rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .github-label {
+    display: none;
+  }
+
+  .github-button {
+    padding: 0 0.65rem;
+  }
+}

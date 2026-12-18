@@ -1,22 +1,15 @@
-.header-inner,
-.search-dialog {
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-}
-
 .chip {
   background: var(--glass);
 }
 
-.header-inner,
 .search-dialog {
   background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
 }
 
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .chip,
-  .header-inner,
   .search-dialog {
     background: var(--glass-solid);
   }
@@ -24,7 +17,6 @@
 
 @media (prefers-reduced-transparency: reduce) {
   .chip,
-  .header-inner,
   .search-dialog {
     background: var(--glass-solid);
     -webkit-backdrop-filter: none;

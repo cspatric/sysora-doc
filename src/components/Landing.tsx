@@ -4,8 +4,6 @@ import { site } from '../content/site'
 import { useLocale } from '../i18n/useLocale'
 import { Connect } from './Connect'
 import { Icon } from './Icon'
-import { LanguageSwitcher } from './LanguageSwitcher'
-import { Logo } from './Logo'
 import { MicroAgents } from './MicroAgents'
 import { VideoSection } from './VideoSection'
 
@@ -16,17 +14,6 @@ export function Landing() {
     <main id="content">
       <section className="landing" aria-labelledby="landing-title">
         <div className="landing-hero">
-          <div className="landing-brand">
-            <Logo size={34} />
-            <span>
-              sysora<small>.docs</small>
-            </span>
-          </div>
-
-          <div className="landing-tools">
-            <LanguageSwitcher />
-          </div>
-
           <div className="landing-copy">
             <h1 id="landing-title" className="landing-title">
               {messages.heroTitle} <span className="accent">{messages.heroAccent}</span>

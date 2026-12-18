@@ -15,6 +15,7 @@ export const icons = {
   list: 'M3 9h14V7H3v2zm0 4h14v-2H3v2zm0 4h14v-2H3v2zm16 0h2v-2h-2v2zm0-10v2h2V7h-2zm0 6h2v-2h-2v2z',
   chevron: 'M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z',
   play: 'M8 5v14l11-7z',
+  star: 'M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
 } as const
 
 export type IconName = keyof typeof icons

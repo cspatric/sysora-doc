@@ -21,34 +21,6 @@
   margin: 0 auto;
 }
 
-.landing-brand {
-  position: absolute;
-  top: 1.75rem;
-  left: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  color: var(--heading);
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-
-.landing-brand small {
-  color: var(--muted-foreground);
-  font-size: inherit;
-  font-weight: 500;
-}
-
-.landing-tools {
-  position: absolute;
-  top: 1.75rem;
-  right: -0.55rem;
-  display: flex;
-  align-items: center;
-  min-height: 34px;
-}
-
 .landing-copy {
   box-sizing: border-box;
   display: flex;

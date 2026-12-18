@@ -1,10 +1,11 @@
 :root {
   --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-display: var(--font-sans);
   --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
-  --header-height: 3.5rem;
-  --header-gap: 0.75rem;
-  --header-clearance: calc(var(--header-height) + var(--header-gap) * 2);
+  --header-height: 4rem;
+  --header-clearance: var(--header-height);
+  --page-gutter: 1.25rem;
   --sidebar-width: 15.5rem;
   --toc-width: 14.5rem;
   --page-width: 84rem;
@@ -34,6 +35,8 @@
   --glass-strong: oklch(0.975 0 0 / 0.84);
   --glass-solid: oklch(0.975 0 0);
   --glass-blur: 18px;
+  --header-glass: oklch(1 0 0 / 0.78);
+  --star: oklch(0.55 0.13 85);
   --well: oklch(0 0 0 / 0.04);
   --viz-background: 255 255 255;
   --viz-line: 0 128 44;
@@ -64,6 +67,8 @@
   --glass-hover: oklch(1 0 0 / 0.09);
   --glass-strong: oklch(0.2 0 0 / 0.72);
   --glass-solid: oklch(0.2 0 0);
+  --header-glass: oklch(0 0 0 / 0.72);
+  --star: oklch(0.82 0.15 88);
   --well: oklch(1 0 0 / 0.05);
   --viz-background: 0 0 0;
   --viz-line: 0 196 68;

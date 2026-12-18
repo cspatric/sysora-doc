@@ -140,12 +140,13 @@ Set it to `null` to go back to the placeholder. Video ids are validated before a
 The interface and the home page come in English, Portuguese and Spanish. English has no prefix, the others live under `/pt` and `/es`. The switcher in the header switches language on the same page. The home page also has one at the top right of the hero, where the header is hidden, and the mobile drawer has one at its top. The choice is remembered, and the first visit follows the browser language.
 
 - **Interface.** Every label, the sidebar sections and the page titles are in `src/i18n/messages.ts`.
-- **Pages.** `translations/<lang>/<source path>` replaces a synced page, for example `translations/pt/docs/vision.md` replaces `content/docs/vision.md`. Three pages are translated so far: the readme, the documentation guide and the vision. A page without a translation shows the English text with a notice.
+- **Pages.** `translations/<lang>/<source path>` replaces a synced page, for example `translations/pt/docs/vision.md` replaces `content/docs/vision.md`. All 68 pages are translated into Brazilian Portuguese and Latin American Spanish. A page that has no translation yet, such as a new one after a sync, shows the English text with a notice.
 - **Anchors.** Give every translated heading the id of the English one, `## Visão {#vision}`, so links and the table of contents keep working across languages. `npm test` fails when a translation changes the anchors, the code blocks or the file name of a page.
+- **Checks.** `npm run translations -- check <lang> --all` compares every translation with its English page: headings and ids, code blocks, the structure of diagrams, tables, link targets, inline code, length and prose left in English. `status` lists the pages that are missing, out of date or without an English page, and `stamp` records the English text a translation was made from. `translations/glossary.txt` fixes the terms.
 - **Search.** Each language has its own index, built from the translated page when there is one.
 - **A new language.** Add it to `src/i18n/locales.ts` and `src/i18n/messages.ts`, then add files under `translations/<code>/`.
 
-`npm run sync` rewrites `content/` only, so translations are never touched. They can lag behind the synced English text: compare them with the commit in `content/manifest.json` before publishing. The MCP server answers in English.
+`npm run sync` rewrites `content/` only, so translations are never touched. They can lag behind the synced English text, so run `npm run translations -- status` after a sync to see which pages are out of date. The MCP server answers in English.
 
 ## MCP server for AI agents
 
@@ -253,7 +254,7 @@ content/        synced markdown and manifest.json
 translations/   hand translated pages, one folder per language
 mcp/            the MCP server: document store, install guides, tools, HTTP transport and access policy
 public/         favicon, brand files and static assets
-scripts/        sync-docs.mjs, build-brand.mjs, render-brand.sh and spa-fallback.mjs
+scripts/        sync-docs.mjs, translations.mjs, build-brand.mjs, render-brand.sh and spa-fallback.mjs
 src/brand       the mark geometry, the wordmark outline and the asset generator
 src/components  header, landing, connect panel, sidebar, table of contents, search, markdown, diagrams, video
 src/config      the presentation video and the MCP endpoint

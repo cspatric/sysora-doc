@@ -63,13 +63,23 @@ No tool checks these, so a reviewer will.
 1. Make sure the Sysora checkout is current: `git -C ../sysora fetch`.
 2. `npm run sync -- ../sysora origin/main`. Use a ref, so that drafts in the working tree never reach the site.
 3. `npm test`. When the navigation test fails because a new page has no place, add the page to the right section of `specsFor` in `src/content/navigation.ts`, and give it a label in `sections` and `pages` of `src/i18n/messages.ts` for Portuguese and Spanish.
-4. Compare `translations/` with the English pages that changed since the commit in the previous `content/manifest.json`, and update the translations that lag behind.
+4. Run `npm run translations -- status` to list the translations that lag behind the English pages. Update them, run `check` on each, and run `stamp` so that `status` clears.
 5. When the commands in `mcp/install.ts` depend on something that changed, such as a release asset name or the npm packages, check them against the real thing and update `mcp/install.test.ts`.
 6. Commit the sync alone, with `docs(content): sync Sysora <version> at <commit>` as the title.
 
 ## Translations
 
-`translations/<lang>/<source path>` replaces a synced page. Keep the heading ids, written as `## Título {#english-id}`, and keep every code block. `src/i18n/translations.test.ts` fails when either changes. To add a language, add it to `src/i18n/locales.ts` and `src/i18n/messages.ts`, then add the files.
+`translations/<lang>/<source path>` replaces a synced page. `pt` is Brazilian Portuguese and `es` is Latin American Spanish. To add a language, add it to `src/i18n/locales.ts` and `src/i18n/messages.ts`, then add the files.
+
+A translated page follows these rules:
+
+- **Same structure.** Keep every heading, in the same order and at the same level, and give each the id of the English one, written as `## Título {#english-id}`. Keep every table, list and quote, and add or drop nothing. `npm run translations -- source <page>` prints the English page with the ids already attached.
+- **Code stays.** A code block is copied byte for byte, comments included. In a `mermaid` diagram only the text of the labels is translated, and node ids, keywords and arrows stay. Inline code, file names, commands, link targets and URLs stay too.
+- **Plain prose.** Translate the meaning, with short, direct sentences in the register of the English page. Add no notes of your own.
+- **Terms.** Follow `translations/glossary.txt`. The labels `Conceptual`, `Target`, `Illustrative` and `Verify` stay in English, because the documentation defines them under those names.
+- **Numbers.** A measurement gets a decimal comma in prose and in tables, as in `0,03%`. Versions, identifiers, dates and anything in code keep the dot.
+
+`npm run translations -- check <lang> <page>` reports a change in the headings or their ids, in a code block, in the structure of a diagram, in a table, in a link target or in inline code, a translation much shorter than the original, and prose left in English. `status` lists the pages that are missing, out of date or without an English page, and `stamp <lang> <page>` records the English text that a translation was made from, so that `status` can tell when it falls behind. `src/i18n/translations.test.ts` fails when the anchors, the code blocks or the file name of a page change.
 
 ## Changing the brand
 

@@ -182,7 +182,7 @@
   }
 
   .header-inner {
-    padding: 0 0.5rem 0 0.75rem;
+    padding: 0 0.5rem 0 var(--page-gutter);
   }
 }
 

@@ -32,7 +32,7 @@ export function MicroAgents() {
   }, [labels])
 
   return (
-    <div className="landing-visual">
+    <div className="hero-visual">
       <figure className="viz">
         <div className="viz-stage" ref={stage}>
           <canvas ref={surface} aria-hidden="true" />

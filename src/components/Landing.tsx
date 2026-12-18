@@ -1,46 +1,49 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { DOCS_ROOT } from '../content/navigation'
 import { site } from '../content/site'
+import { useScrollToHash } from '../hooks/useScrollToHash'
 import { useLocale } from '../i18n/useLocale'
 import { Connect } from './Connect'
 import { Icon } from './Icon'
 import { MicroAgents } from './MicroAgents'
+import { SetupPrompt } from './SetupPrompt'
 import { VideoSection } from './VideoSection'
 
 export function Landing() {
   const { messages, localize } = useLocale()
+  useScrollToHash()
+
+  useEffect(() => {
+    document.title = 'Sysora'
+  }, [])
 
   return (
-    <main id="content">
-      <section className="landing" aria-labelledby="landing-title">
-        <div className="landing-hero">
-          <div className="landing-copy">
-            <h1 id="landing-title" className="landing-title">
-              {messages.heroTitle} <span className="accent">{messages.heroAccent}</span>
-            </h1>
-            <p className="landing-lead">{messages.heroLead}</p>
-            <div className="landing-actions">
-              <Link className="button is-primary" to={{ pathname: localize(DOCS_ROOT), hash: 'quick-start' }}>
-                {messages.quickStart}
-              </Link>
-              <Link className="button" to={localize(`${DOCS_ROOT}/cli`)}>
-                {messages.commandReference}
-              </Link>
-              <a className="button" href={site.repository} target="_blank" rel="noreferrer noopener">
-                <Icon name="github" size={16} />
-                {messages.source}
-              </a>
-            </div>
-            <p className="landing-version">
-              {messages.versionLabel} <strong>{site.version}</strong>
-            </p>
+    <main id="content" className="landing">
+      <section className="hero" aria-labelledby="hero-title">
+        <div className="hero-copy">
+          <h1 id="hero-title" className="hero-title">
+            {messages.heroTitle} <span className="accent">{messages.heroAccent}</span>
+          </h1>
+          <p className="hero-lead">{messages.heroLead}</p>
+          <SetupPrompt />
+          <div className="hero-actions">
+            <Link className="button is-primary" to={{ pathname: localize(DOCS_ROOT), hash: 'quick-start' }}>
+              {messages.getStarted}
+              <Icon name="forward" size={16} />
+            </Link>
+            <Link className="button" to={localize(DOCS_ROOT)}>
+              {messages.readDocs}
+            </Link>
           </div>
-
-          <MicroAgents />
+          <p className="hero-version">
+            {messages.versionLabel} <strong>{site.version}</strong>
+          </p>
         </div>
+        <MicroAgents />
       </section>
 
-      <div className="landing-showcase">
+      <div className="showcase">
         <VideoSection />
         <Connect />
       </div>

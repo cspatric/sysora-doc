@@ -54,9 +54,6 @@ export interface Messages {
   heroAccent: string
   heroLead: string
   versionLabel: string
-  quickStart: string
-  commandReference: string
-  source: string
   getStarted: string
   readDocs: string
   setup: SetupMessages
@@ -68,7 +65,6 @@ export interface Messages {
   vizAgent: string
   vizDomains: string[]
   vizStep: string
-  docsCue: string
   connectTitle: string
   connectLead: string
   connectClients: string
@@ -155,9 +151,6 @@ const en: Messages = {
       docs: 'Documentation:',
     },
   },
-  quickStart: 'Quick start',
-  commandReference: 'Command reference',
-  source: 'Source',
   videoTitle: 'Presentation video',
   videoPlay: 'Play the presentation video',
   videoFrameTitle: 'Sysora presentation video',
@@ -166,7 +159,6 @@ const en: Messages = {
   vizAgent: 'agent',
   vizDomains: ['memory', 'disk', 'network'],
   vizStep: 'step',
-  docsCue: 'Documentation',
   connectTitle: 'Connect your AI agent',
   connectLead: 'Let Claude, Cursor or any MCP client read these docs, so it installs and uses Sysora from the real pages instead of guessing.',
   connectClients: 'AI client',
@@ -253,9 +245,6 @@ const pt: Messages = {
       docs: 'Documentação:',
     },
   },
-  quickStart: 'Início rápido',
-  commandReference: 'Referência de comandos',
-  source: 'Código-fonte',
   videoTitle: 'Vídeo de apresentação',
   videoPlay: 'Reproduzir o vídeo de apresentação',
   videoFrameTitle: 'Vídeo de apresentação do Sysora',
@@ -264,7 +253,6 @@ const pt: Messages = {
   vizAgent: 'agente',
   vizDomains: ['memória', 'disco', 'rede'],
   vizStep: 'passo',
-  docsCue: 'Documentação',
   connectTitle: 'Conecte seu agente de IA',
   connectLead: 'Deixe o Claude, o Cursor ou qualquer cliente MCP ler esta documentação, para instalar e usar o Sysora a partir das páginas reais, sem adivinhar.',
   connectClients: 'Cliente de IA',
@@ -396,9 +384,6 @@ const es: Messages = {
       docs: 'Documentación:',
     },
   },
-  quickStart: 'Inicio rápido',
-  commandReference: 'Referencia de comandos',
-  source: 'Código fuente',
   videoTitle: 'Vídeo de presentación',
   videoPlay: 'Reproducir el vídeo de presentación',
   videoFrameTitle: 'Vídeo de presentación de Sysora',
@@ -407,7 +392,6 @@ const es: Messages = {
   vizAgent: 'agente',
   vizDomains: ['memoria', 'disco', 'red'],
   vizStep: 'paso',
-  docsCue: 'Documentación',
   connectTitle: 'Conecta tu agente de IA',
   connectLead: 'Deja que Claude, Cursor o cualquier cliente MCP lea esta documentación, para instalar y usar Sysora desde las páginas reales, sin adivinar.',
   connectClients: 'Cliente de IA',

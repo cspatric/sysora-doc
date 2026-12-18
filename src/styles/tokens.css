@@ -72,3 +72,9 @@
   --viz-text: 232 242 235;
   --viz-dim: 128 146 133;
 }
+
+@media (max-width: 640px) {
+  :root {
+    --page-gutter: 1rem;
+  }
+}

@@ -96,14 +96,15 @@ The glass header appears after the page scrolls 64 pixels, and while it holds ke
 
 ## Home figure
 
-In the hero, the home page draws a wireframe surface on a canvas: an anomaly landscape `s(x) = Σ wᵢ exp(−½ (x − μᵢ)ᵀ Σᵢ⁻¹ (x − μᵢ))`, a mixture of anisotropic Gaussians whose means drift and whose weights breathe over time. It illustrates the micro-agent idea and is not measured data.
+In the hero, the home page draws a contour map of a loss surface on a canvas and walks spiders down it as the page scrolls. The loss is `L(x) = −ln s(x)`, where `s(x) = Σ wᵢ exp(−½ (x − μᵢ)ᵀ Σᵢ⁻¹ (x − μᵢ))` is a mixture of anisotropic Gaussians whose means drift and whose weights breathe over time. It illustrates the micro-agent idea and is not measured data.
 
-- **Agents.** The micro-agents are spiders. Three larger, labeled spiders climb the analytic gradient to the mode they answer for and follow it as it drifts. Eighteen small ones run noisy gradient ascent, `x ← x + η∇s(x) + √(2T) ξ`, leave a thread of silk behind them, keep a little distance from each other and from the labeled spiders, and respawn near a mode when their time is up.
-- **Walking.** A spider faces the way it is moving, from a smoothed velocity, and turns at a limited rate. Its eight legs follow an alternating tripod gait whose phase advances with the distance walked, so a spider that is climbing scuttles and one that has settled only shifts its feet. Each foot is set on the surface at its own point, so the legs follow a slope.
-- **Interaction.** Moving the pointer over the figure injects a Gaussian anomaly under it, and the spiders converge on it.
-- **Drawing.** An orthographic camera with a slow yaw, painter's order with opaque quads for hidden lines, and a horizon test along the view ray that hides spiders behind a ridge.
-- **Behavior.** It stops when scrolled out of view or when the tab is hidden, caps at about 60 frames per second, draws one still frame under `prefers-reduced-motion`, and follows the theme tokens `--viz-*` in `src/styles/tokens.css`.
-- **Code.** The landscape math is in `src/lib/landscape.ts` with tests (`MODE_SPECS` sets the peaks), the spider math, meaning the pose of the legs, the heading, the stride and the spacing, is in `src/lib/spider.ts` with tests, the simulation in `src/viz/scene.ts`, the drawing in `src/viz/renderer.ts`, and the labels in `src/i18n/messages.ts`.
+- **Scroll.** The hero is tall and pins the copy and the figure while the page scrolls. The scroll position gives a progress `p` from 0 to 1, and every pose is a pure function of `p`, so scrolling back rewinds the run. A short smoothing keeps the motion even, and `prefers-reduced-motion` shows the settled frame without the pin. On narrow screens only the figure is pinned, and a portrait stage turns the map by 90 degrees.
+- **Run.** `buildFlow` in `src/lib/flow.ts` precomputes 12 s at 60 Hz from a fixed seed: plain gradient descent, `x ← x − η∇L(x) + √(2T) ξ`, for 18 small spiders, and a fast descent that keeps three labeled agents on the bottom of their basins while the field drifts. Scouts start one after another, keep a little distance from each other and from the agents, and the recorded tracks are smoothed so the noise reads as a wander and not as a shake. `∇L` is linear in the distance far from a mode, so a scout never stalls on a flat tail.
+- **Map.** `src/lib/contours.ts` traces the level sets with marching squares, `src/viz/field.ts` paints the glow, the contours and the arrows of `−∇L` into an offscreen layer that is redrawn only when the field has moved, and `src/viz/actors.ts` draws the trails, the spiders and the callouts every frame.
+- **Walking.** A spider faces the way it descends and turns at a limited rate. Its eight legs follow an alternating tripod gait whose phase advances with the distance walked, so a spider that is descending scuttles and one that has settled only shifts its feet.
+- **Interaction.** Moving the pointer over the map shows the local `L` and `‖∇L‖`, the direction of `−∇L` and the path a point would take downhill.
+- **Behavior.** It stops drawing when scrolled out of view or when the tab is hidden, and follows the theme tokens `--viz-*` in `src/styles/tokens.css`.
+- **Code.** The landscape math is in `src/lib/landscape.ts` with tests (`MODE_SPECS` sets the basins), the stage fitting in `src/lib/view.ts`, the spider math in `src/lib/spider.ts`, the drawing in `src/viz/`, and the labels in `src/i18n/messages.ts`.
 
 ## Presentation video
 
@@ -257,10 +258,10 @@ src/brand       the mark geometry, the wordmark outline and the asset generator
 src/components  header, landing, connect panel, sidebar, table of contents, search, markdown, diagrams, video
 src/config      the presentation video and the MCP endpoint
 src/hooks       theme, scroll position, copy and active heading
-src/viz         the home figure: scene, palette, renderer and canvas controller
+src/viz         the home figure: field, actors, probe, palette and the canvas controller
 src/i18n        locales, messages and the stored language preference
 src/content     navigation, manifest access and lazy markdown loading
-src/lib         link resolution, markdown scanning and search, and the client snippets, shared with the MCP server
+src/lib         link resolution, markdown scanning and search, the client snippets shared with the MCP server, and the math of the home figure
 src/styles      design tokens, the glass surfaces, the landing and the other stylesheets
 ```
 

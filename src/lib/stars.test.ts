@@ -105,16 +105,50 @@ describe('createStarCounter', () => {
   })
 
   it('keeps the last known count when the request fails and retries sooner', async () => {
-    const { counter, calls, advance } = setup([{ body: { stargazers_count: 58 } }, { ok: false }, { body: { stargazers_count: 61 } }])
+    const { counter, calls, advance } = setup([
+      { body: { stargazers_count: 58 } },
+      { ok: false },
+      { ok: false },
+      { body: { stargazers_count: 61 } },
+    ])
     await counter.refresh(repository)
     advance(STARS_TTL_MS + 1)
     expect(await counter.refresh(repository)).toBe(58)
     expect(counter.cached(repository)).toBe(58)
     advance(STARS_RETRY_MS - 1)
     expect(await counter.refresh(repository)).toBe(58)
-    expect(calls).toHaveLength(2)
+    expect(calls).toHaveLength(3)
     advance(2)
     expect(await counter.refresh(repository)).toBe(61)
+  })
+
+  it('falls back to the search endpoint when the repository endpoint is rate limited', async () => {
+    const { counter, calls } = setup([
+      { ok: false },
+      { body: { items: [{ full_name: 'CSPatric/Sysora', stargazers_count: 3 }] } },
+    ])
+    expect(await counter.refresh(repository)).toBe(3)
+    expect(calls).toEqual([
+      'https://api.github.com/repos/cspatric/sysora',
+      'https://api.github.com/search/repositories?q=repo:cspatric/sysora&per_page=1',
+    ])
+    expect(counter.cached(repository)).toBe(3)
+  })
+
+  it.each([
+    ['another repository', { items: [{ full_name: 'cspatric/other', stargazers_count: 9 }] }],
+    ['no match', { items: [] }],
+    ['a body without items', {}],
+    ['a text count', { items: [{ full_name: 'cspatric/sysora', stargazers_count: '3' }] }],
+  ])('ignores a search answer with %s', async (_name, body) => {
+    const { counter } = setup([{ ok: false }, { body }])
+    expect(await counter.refresh(repository)).toBeNull()
+  })
+
+  it('does not search when the repository endpoint answers', async () => {
+    const { counter, calls } = setup([{ body: { stargazers_count: 3 } }])
+    await counter.refresh(repository)
+    expect(calls).toHaveLength(1)
   })
 
   it('answers null when nothing is known and the network is down', async () => {

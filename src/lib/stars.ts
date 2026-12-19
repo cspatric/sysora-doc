@@ -64,6 +64,17 @@ function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }
 
+function field(body: unknown, key: string): unknown {
+  return typeof body === 'object' && body !== null ? (body as Record<string, unknown>)[key] : undefined
+}
+
+function fromSearch(body: unknown, slug: string): unknown {
+  const items = field(body, 'items')
+  if (!Array.isArray(items)) return undefined
+  const match: unknown = items.find((item: unknown) => String(field(item, 'full_name')).toLowerCase() === slug.toLowerCase())
+  return field(match, 'stargazers_count')
+}
+
 function parseEntry(raw: string | null): Entry | null {
   if (raw === null) return null
   try {
@@ -97,20 +108,22 @@ export function createStarCounter({ fetcher, store, now }: StarCounterOptions): 
     }
   }
 
-  const request = async (repository: Repository, previous: Entry | null): Promise<number | null> => {
-    let count: number | null = null
+  const ask = async (url: string, extract: (body: unknown) => unknown): Promise<number | null> => {
     try {
-      const response = await fetcher(`https://api.github.com/repos/${repository.owner}/${repository.name}`, {
-        headers: { Accept: 'application/vnd.github+json' },
-      })
-      if (response.ok) {
-        const body: unknown = await response.json()
-        const stars = typeof body === 'object' && body !== null ? (body as Record<string, unknown>)['stargazers_count'] : undefined
-        if (isCount(stars)) count = stars
-      }
+      const response = await fetcher(url, { headers: { Accept: 'application/vnd.github+json' } })
+      if (!response.ok) return null
+      const stars = extract(await response.json())
+      return isCount(stars) ? stars : null
     } catch {
-      count = null
+      return null
     }
+  }
+
+  const request = async (repository: Repository, previous: Entry | null): Promise<number | null> => {
+    const slug = `${repository.owner}/${repository.name}`
+    const count =
+      (await ask(`https://api.github.com/repos/${slug}`, (body) => field(body, 'stargazers_count'))) ??
+      (await ask(`https://api.github.com/search/repositories?q=repo:${slug}&per_page=1`, (body) => fromSearch(body, slug)))
     if (count !== null) {
       write(repository, { count, checkedAt: now(), ok: true })
       return count

@@ -42,10 +42,7 @@ export interface Ray {
   direction: Vec3
 }
 
-type Row = readonly [number, number, number, number]
-
 export const NEAR = 0.1
-export const FAR = 80
 
 export function createCamera({ eye, target, fov, width, height }: LookAt): Camera {
   const offset = sub(target, eye)
@@ -93,29 +90,6 @@ export function rayThrough(camera: Camera, x: number, y: number): Ray {
   const upward = (camera.height / 2 - y) / camera.focal
   const direction = add(camera.forward, add(scale(camera.right, sideways), scale(camera.up, upward)))
   return { origin: camera.eye, direction: normalize(direction) }
-}
-
-export function viewProjection(camera: Camera, out: Float32Array = new Float32Array(16)): Float32Array {
-  const { eye, right, up, forward } = camera
-  const lens = 1 / Math.tan(camera.fov / 2)
-  const aspect = camera.width / camera.height
-  const depthA = (FAR + NEAR) / (NEAR - FAR)
-  const depthB = (2 * FAR * NEAR) / (NEAR - FAR)
-  const first: Row = [right.x, right.y, right.z, -dot(right, eye)]
-  const second: Row = [up.x, up.y, up.z, -dot(up, eye)]
-  const third: Row = [-forward.x, -forward.y, -forward.z, dot(forward, eye)]
-
-  const put = (column: 0 | 1 | 2 | 3) => {
-    out[column * 4] = (first[column] * lens) / aspect
-    out[column * 4 + 1] = second[column] * lens
-    out[column * 4 + 2] = depthA * third[column] + (column === 3 ? depthB : 0)
-    out[column * 4 + 3] = -third[column]
-  }
-  put(0)
-  put(1)
-  put(2)
-  put(3)
-  return out
 }
 
 export function fitDistance(params: Omit<Orbit, 'distance'>, points: readonly Vec3[], margins: Margins): number {

@@ -1,10 +1,6 @@
-import { trailOf, type Flow, type Frame } from '../lib/flow.ts'
-import { loss, type Point } from '../lib/landscape.ts'
-import { gait, type Walker } from '../lib/spider.ts'
-import { onScreenHeading, toScreen, type View } from '../lib/view.ts'
-import { AGENT_BODY, FULL_TURN, SCOUT_BODY, TRAIL, drift } from './look.ts'
+import type { Point } from '../lib/landscape.ts'
+import { FULL_TURN } from './look.ts'
 import { withAlpha, type Palette } from './palette.ts'
-import { drawSpiderSprite, spriteStyle } from './spiderSprite.ts'
 
 export interface Labels {
   agent: string
@@ -15,11 +11,6 @@ export interface Labels {
 export interface Extent {
   width: number
   height: number
-  compact: boolean
-}
-
-export interface Stage {
-  view: View
   compact: boolean
 }
 
@@ -39,71 +30,6 @@ export function knockout(ctx: CanvasRenderingContext2D, at: Point, radius: numbe
   ctx.beginPath()
   ctx.arc(at.x, at.y, radius, 0, FULL_TURN)
   ctx.fill()
-}
-
-function drawSpider(
-  ctx: CanvasRenderingContext2D,
-  walker: Walker,
-  stage: Stage,
-  size: number,
-  palette: Palette,
-  agent: boolean,
-  ambient: number,
-): Point {
-  const at = toScreen(stage.view, walker.x, walker.y)
-  knockout(ctx, at, size * 1.25, palette)
-  drawSpiderSprite(
-    ctx,
-    at.x,
-    at.y,
-    onScreenHeading(stage.view, walker.heading),
-    size,
-    gait(walker, ambient),
-    spriteStyle(palette, agent),
-  )
-  return at
-}
-
-export function drawTrails(
-  ctx: CanvasRenderingContext2D,
-  flow: Flow,
-  frame: Frame,
-  stage: Stage,
-  palette: Palette,
-): void {
-  const trails = frame.scouts.map((_, index) =>
-    trailOf(flow, index, frame.index, TRAIL.points, TRAIL.spacing).map((point) =>
-      toScreen(stage.view, point.x, point.y),
-    ),
-  )
-  const share = Math.ceil(TRAIL.points / TRAIL.alphas.length)
-  ctx.lineCap = 'round'
-  ctx.lineJoin = 'round'
-  ctx.lineWidth = 1
-  TRAIL.alphas.forEach((alpha, bucket) => {
-    ctx.strokeStyle = withAlpha(palette.hot, alpha)
-    ctx.beginPath()
-    for (const trail of trails) {
-      const from = Math.max(0, bucket * share - 1)
-      const part = trail.slice(from, (bucket + 1) * share)
-      const first = part[0]
-      if (!first || part.length < 2) continue
-      ctx.moveTo(first.x, first.y)
-      for (let at = 1; at < part.length; at += 1) ctx.lineTo(part[at]?.x ?? first.x, part[at]?.y ?? first.y)
-    }
-    ctx.stroke()
-  })
-}
-
-export function drawScouts(
-  ctx: CanvasRenderingContext2D,
-  frame: Frame,
-  stage: Stage,
-  palette: Palette,
-  ambient: number,
-): void {
-  const size = stage.compact ? SCOUT_BODY.compact : SCOUT_BODY.full
-  for (const scout of frame.scouts) drawSpider(ctx, scout, stage, size, palette, false, ambient)
 }
 
 export function drawCallout(
@@ -180,32 +106,4 @@ export function haloText(ctx: CanvasRenderingContext2D, text: string, x: number,
   ctx.strokeText(text, x, y)
   ctx.fillStyle = fill
   ctx.fillText(text, x, y)
-}
-
-export function drawAgents(
-  ctx: CanvasRenderingContext2D,
-  frame: Frame,
-  stage: Stage,
-  palette: Palette,
-  labels: Labels,
-  ambient: number,
-): void {
-  const size = stage.compact ? AGENT_BODY.compact : AGENT_BODY.full
-  const places = frame.anchors.map((anchor, index) => {
-    const pulse = (ambient * 0.9 + index * 0.33) % 1
-    const at = toScreen(stage.view, anchor.x, anchor.y)
-    ctx.lineWidth = 1
-    ctx.strokeStyle = withAlpha(palette.hot, 0.5 * (1 - pulse))
-    ctx.beginPath()
-    ctx.arc(at.x, at.y, size * 0.6 + pulse * size, 0, FULL_TURN)
-    ctx.stroke()
-    drawSpider(ctx, anchor, stage, size, palette, true, ambient)
-    return at
-  })
-  places.forEach((at, index) => {
-    const anchor = frame.anchors[index]
-    if (!anchor) return
-    const extent = { width: stage.view.width, height: stage.view.height, compact: stage.compact }
-    drawCallout(ctx, index, at, loss(frame.field, anchor.x, anchor.y), extent, palette, labels, drift(index, ambient))
-  })
 }

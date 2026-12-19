@@ -1,15 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { FAR, NEAR, createCamera, fitDistance, orbit, project, rayThrough, viewProjection } from './camera.ts'
+import { createCamera, fitDistance, orbit, project, rayThrough } from './camera.ts'
 import { add, dot, length, scale, sub, vec } from './vec3.ts'
 
 const lens = { fov: 0.6, width: 800, height: 500 }
 const target = vec(0.2, -0.1, 0.3)
-
-function through(matrix: Float32Array, point: { x: number; y: number; z: number }) {
-  const column = [point.x, point.y, point.z, 1]
-  const row = (index: number) => column.reduce((sum, value, at) => sum + (matrix[at * 4 + index] ?? 0) * value, 0)
-  return { x: row(0), y: row(1), z: row(2), w: row(3) }
-}
 
 describe('orbit', () => {
   it('keeps the eye at the distance and looks at the target', () => {
@@ -77,34 +71,6 @@ describe('project', () => {
       const closest = add(ray.origin, scale(ray.direction, reach))
       expect(length(sub(closest, point))).toBeLessThan(1e-9)
     }
-  })
-})
-
-describe('viewProjection', () => {
-  const camera = orbit({ ...lens, target, distance: 6, azimuth: -0.4, elevation: 0.9 })
-  const matrix = viewProjection(camera)
-
-  it('lands where project puts a point', () => {
-    for (const point of [vec(0, 0, 0), vec(1.9, -1.1, 0.4), vec(-2, 1.2, 0.1)]) {
-      const clip = through(matrix, point)
-      const seen = project(camera, point)
-      expect(seen).not.toBeNull()
-      expect(((clip.x / clip.w + 1) / 2) * camera.width).toBeCloseTo(seen?.x ?? Number.NaN, 4)
-      expect(((1 - clip.y / clip.w) / 2) * camera.height).toBeCloseTo(seen?.y ?? Number.NaN, 4)
-      expect(clip.w).toBeCloseTo(seen?.depth ?? Number.NaN, 5)
-    }
-  })
-
-  it('maps the near plane to -1 and the far plane to 1', () => {
-    const near = through(matrix, add(camera.eye, scale(camera.forward, NEAR)))
-    const far = through(matrix, add(camera.eye, scale(camera.forward, FAR)))
-    expect(near.z / near.w).toBeCloseTo(-1, 4)
-    expect(far.z / far.w).toBeCloseTo(1, 4)
-  })
-
-  it('writes into a given array', () => {
-    const out = new Float32Array(16)
-    expect(viewProjection(camera, out)).toBe(out)
   })
 })
 

@@ -5,7 +5,6 @@ import { mountMap } from '../viz/controller'
 export function MicroAgents() {
   const { messages } = useLocale()
   const stage = useRef<HTMLDivElement>(null)
-  const surface = useRef<HTMLCanvasElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const readout = useRef<HTMLSpanElement>(null)
 
@@ -17,14 +16,12 @@ export function MicroAgents() {
   useEffect(() => {
     const host = {
       stage: stage.current,
-      surface: surface.current,
       canvas: canvas.current,
       readout: readout.current,
     }
-    if (!host.stage || !host.surface || !host.canvas || !host.readout) return undefined
+    if (!host.stage || !host.canvas || !host.readout) return undefined
     return mountMap({
       stage: host.stage,
-      surface: host.surface,
       canvas: host.canvas,
       readout: host.readout,
       labels,
@@ -35,7 +32,6 @@ export function MicroAgents() {
     <div className="hero-visual">
       <figure className="viz">
         <div className="viz-stage" ref={stage}>
-          <canvas ref={surface} aria-hidden="true" />
           <canvas ref={canvas} role="img" aria-label={messages.vizAria} />
           <p className="viz-math viz-equation" aria-hidden="true">
             L(<i>x</i>) = −ln Σ<sub>i</sub> w<sub>i</sub> exp(−½ (<i>x</i> − μ<sub>i</sub>)<sup>T</sup> Σ<sub>i</sub>

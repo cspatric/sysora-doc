@@ -5,9 +5,9 @@ import type { Margins } from '../lib/view.ts'
 import type { Labels } from './actors.ts'
 import { drawCallouts3d, drawRings3d, drawSpiders3d, drawTrails3d } from './actors3d.ts'
 import type { Renderer } from './drive.ts'
+import { drawAxes, drawFloor, drawLegend, drawMesh, drawOriginVectors } from './blueprint.ts'
 import { drawProbe3d } from './probe3d.ts'
 import type { Scene } from './scene.ts'
-import { createTerrainView } from './terrainView.ts'
 import { drawVectors } from './vectors3d.ts'
 
 interface Plan {
@@ -21,19 +21,9 @@ const COMPACT_WIDTH = 480
 const MARGINS: Margins = { left: 24, right: 24, top: 36, bottom: 34 }
 const COMPACT_MARGINS: Margins = { left: 14, right: 14, top: 30, bottom: 30 }
 
-export function createSpaceRenderer(
-  surface: HTMLCanvasElement,
-  canvas: HTMLCanvasElement,
-  flow: Flow,
-  labels: Labels,
-): Renderer | null {
-  const terrain = createTerrainView(surface)
-  const context = canvas.getContext('2d')
-  if (!terrain || !context) {
-    terrain?.dispose()
-    return null
-  }
-  const ctx = context
+export function createSpaceRenderer(canvas: HTMLCanvasElement, flow: Flow, labels: Labels): Renderer | null {
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
 
   let plan: Plan | null = null
 
@@ -43,7 +33,6 @@ export function createSpaceRenderer(
       canvas.width = Math.round(width * ratio)
       canvas.height = Math.round(height * ratio)
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
-      terrain.resize(width, height, ratio)
       const margins = compact ? COMPACT_MARGINS : MARGINS
       plan = { at: planFlight({ width, height, rotated: height > width * 1.15, margins }), width, height, compact }
     },
@@ -51,10 +40,13 @@ export function createSpaceRenderer(
     paint({ time, presence, sample, pointer, palette }) {
       if (!plan) return
       const camera = plan.at(time)
-      terrain.draw({ camera, field: sample.field, palette })
       const scene: Scene = { camera, field: sample.field, palette, compact: plan.compact }
       ctx.clearRect(0, 0, plan.width, plan.height)
+      drawFloor(ctx, scene)
+      drawMesh(ctx, scene)
+      drawAxes(ctx, scene)
       drawVectors(ctx, scene)
+      drawOriginVectors(ctx, scene, sample)
       if (presence > 0) {
         ctx.globalAlpha = presence
         drawTrails3d(ctx, scene, flow, sample)
@@ -64,12 +56,11 @@ export function createSpaceRenderer(
         ctx.globalAlpha = 1
       }
       if (pointer) drawProbe3d(ctx, scene, pointer, sample)
+      drawLegend(ctx, scene, sample, labels)
     },
 
     invalidate() {},
 
-    dispose() {
-      terrain.dispose()
-    },
+    dispose() {},
   }
 }

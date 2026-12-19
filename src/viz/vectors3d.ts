@@ -54,7 +54,7 @@ export function drawVectors(ctx: CanvasRenderingContext2D, scene: Scene): void {
       const cos = Math.cos(HEAD_ANGLE)
       const sin = Math.sin(HEAD_ANGLE)
       const reach = length(sub(tip, camera.eye))
-      const alpha = (0.12 + 0.4 * strength) * fade * fogAt(reach, camera.distance)
+      const alpha = (0.08 + 0.3 * strength) * fade * fogAt(reach, camera.distance)
 
       ctx.strokeStyle = withAlpha(palette.hot, alpha)
       ctx.beginPath()

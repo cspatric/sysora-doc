@@ -186,8 +186,8 @@
   --drift-x: -6px;
   --drift-y: 7px;
   --tilt: 0.9deg;
-  right: 4%;
-  bottom: 12%;
+  left: 2%;
+  bottom: 10%;
   color: rgb(var(--viz-dim) / 0.8);
   font-size: 0.6875rem;
   letter-spacing: 0.04em;

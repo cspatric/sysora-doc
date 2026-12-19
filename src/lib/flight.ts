@@ -20,8 +20,9 @@ const FOOTPRINT = 0.95
 const FOOTPRINT_POINTS = 28
 const FOOTPRINT_EXPONENT = 4
 const TARGET = vec(0, 0, (PEAK + FLOOR_HEIGHT) / 2 - 0.04)
-const AZIMUTH_SAMPLES = 9
-const ELEVATION_SAMPLES = 5
+export const AXIS_OVERSHOOT = 0.32
+const AZIMUTH_SAMPLES = 17
+const ELEVATION_SAMPLES = 7
 
 export const SWAY = {
   azimuth: { swing: 0.55, period: 36, phase: -0.75 },
@@ -35,6 +36,14 @@ export const FOOTPRINT_CORNERS: readonly Vec3[] = Array.from({ length: FOOTPRINT
   const y = Math.sign(Math.sin(angle)) * Math.abs(Math.sin(angle)) ** reach
   return [FLOOR_HEIGHT, PEAK].map((height) => vec(x * BOUNDS.halfWidth * FOOTPRINT, y * BOUNDS.halfDepth * FOOTPRINT, height))
 }).flat()
+
+export const AXIS_TIPS: readonly [Vec3, Vec3, Vec3] = [
+  vec(BOUNDS.halfWidth + AXIS_OVERSHOOT, -BOUNDS.halfDepth, FLOOR_HEIGHT),
+  vec(-BOUNDS.halfWidth, BOUNDS.halfDepth + AXIS_OVERSHOOT, FLOOR_HEIGHT),
+  vec(-BOUNDS.halfWidth, -BOUNDS.halfDepth, PEAK + AXIS_OVERSHOOT),
+]
+
+export const FIGURE_POINTS: readonly Vec3[] = [...FOOTPRINT_CORNERS, ...AXIS_TIPS]
 
 export function poseAt(seconds: number): Pose {
   const { azimuth, elevation } = SWAY
@@ -54,7 +63,7 @@ export function planFlight(view: Flight): (seconds: number) => Camera {
   let distance = 0
   for (const azimuth of spread(0, SWAY.azimuth.swing, AZIMUTH_SAMPLES)) {
     for (const elevation of spread(SWAY.elevation.centre, SWAY.elevation.swing, ELEVATION_SAMPLES)) {
-      const fit = fitDistance({ ...lens, azimuth: azimuth + quarter, elevation }, FOOTPRINT_CORNERS, view.margins)
+      const fit = fitDistance({ ...lens, azimuth: azimuth + quarter, elevation }, FIGURE_POINTS, view.margins)
       distance = Math.max(distance, fit)
     }
   }

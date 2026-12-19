@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { project } from './camera.ts'
-import { FOOTPRINT_CORNERS, SWAY, planFlight, poseAt } from './flight.ts'
+import { FIGURE_POINTS, SWAY, planFlight, poseAt } from './flight.ts'
 import { PEAK } from './terrain.ts'
 
 const margins = { left: 24, right: 24, top: 36, bottom: 34 }
@@ -32,12 +32,12 @@ describe('poseAt', () => {
 })
 
 describe('planFlight', () => {
-  it('keeps the whole footprint inside the margins at every moment of the sway', () => {
+  it('keeps the whole footprint and the axes inside the margins at every moment of the sway', () => {
     for (const view of views) {
       const at = planFlight(view)
       for (const seconds of moments) {
         const camera = at(seconds)
-        for (const corner of FOOTPRINT_CORNERS) {
+        for (const corner of FIGURE_POINTS) {
           const seen = project(camera, corner)
           expect(seen).not.toBeNull()
           expect(seen?.x ?? Number.NaN).toBeGreaterThanOrEqual(margins.left - 1e-3)
@@ -54,7 +54,7 @@ describe('planFlight', () => {
       const at = planFlight(view)
       let touches = false
       for (const seconds of moments) {
-        const seen = FOOTPRINT_CORNERS.map((corner) => project(at(seconds), corner))
+        const seen = FIGURE_POINTS.map((corner) => project(at(seconds), corner))
         const xs = seen.map((entry) => entry?.x ?? Number.NaN)
         const ys = seen.map((entry) => entry?.y ?? Number.NaN)
         touches ||=
@@ -85,7 +85,7 @@ describe('planFlight', () => {
     let last = at(0)
     for (let step = 1; step <= 600; step += 1) {
       const next = at(step / 10)
-      expect(Math.hypot(next.eye.x - last.eye.x, next.eye.y - last.eye.y, next.eye.z - last.eye.z)).toBeLessThan(0.08)
+      expect(Math.hypot(next.eye.x - last.eye.x, next.eye.y - last.eye.y, next.eye.z - last.eye.z)).toBeLessThan(0.1)
       last = next
     }
   })

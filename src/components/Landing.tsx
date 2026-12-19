@@ -44,16 +44,16 @@ export function Landing() {
         <MicroAgents />
       </section>
 
+      <div className="showcase">
+        <VideoSection />
+        <Connect />
+      </div>
+
       <Proof />
       <HowItWorks />
       <SmallModels />
       <Principles />
       <Roadmap />
-
-      <div className="showcase">
-        <VideoSection />
-        <Connect />
-      </div>
 
       <FinalCall />
     </main>

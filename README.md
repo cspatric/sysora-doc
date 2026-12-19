@@ -133,12 +133,12 @@ The three round marks in the bar are the logos of Claude, Gemini and ChatGPT. Th
 
 ## Hero figure
 
-In the hero, the landing page draws a three-dimensional loss surface and walks spiders up it. The loss is `L(x) = −ln s(x)`, where `s(x) = Σ wᵢ exp(−½ (x − μᵢ)ᵀ Σᵢ⁻¹ (x − μᵢ))` is a mixture of anisotropic Gaussians whose means drift and whose weights breathe over time. It illustrates the micro-agent idea and is not measured data.
+In the hero, the landing page draws a three-dimensional vector space, like a technical drawing, with a loss surface in it and spiders walking down. The loss is `L(x) = −ln s(x)`, where `s(x) = Σ wᵢ exp(−½ (x − μᵢ)ᵀ Σᵢ⁻¹ (x − μᵢ))` is a mixture of anisotropic Gaussians whose means drift and whose weights breathe over time. It illustrates the micro-agent idea and is not measured data.
 
 - **Time, not scroll.** The figure moves by itself and ignores the scroll. A cycle of 16.4 s (`src/lib/cycle.ts`) runs the descent for 12 s, holds the result for 2.6 s and rewinds the field for 1.8 s, while the camera sways slowly (`src/lib/flight.ts`). The clock only advances while the figure is on screen and the tab is visible, and `prefers-reduced-motion` shows one settled frame.
 - **Run.** `buildFlow` in `src/lib/flow.ts` precomputes 12 s at 60 Hz from a fixed seed: plain gradient descent, `x ← x − η∇L(x) + √(2T) ξ`, for nine small spiders, and a fast descent that keeps three labeled agents on the bottom of their basins while the field drifts. Scouts start one after another and keep a little distance from each other and from the agents. `∇L` is linear in the distance far from a mode, so a scout never stalls on a flat tail.
-- **Surface.** `src/viz/terrainView.ts` draws the surface with WebGL 2. The height, the normal and the contour lines come from the same analytic density that `src/lib/terrain.ts` evaluates in TypeScript, which places the spiders and the arrows on the surface and hides what the relief covers. A browser without WebGL 2 gets the flat contour map of `src/viz/flat.ts` instead.
-- **Overlay.** A second canvas draws what lives on the surface: the arrows of `−∇L`, the silk trails, the rings, the callouts, the spiders with their feet snapped to the ground (`src/lib/spider3d.ts`), and the probe.
+- **Space.** `src/viz/blueprint.ts` draws the frame with the 2D canvas, projected through the camera of `src/lib/camera.ts`: a floor grid, the three axes `x₁`, `x₂` and `L(x)` with ticks and arrowheads, a wireframe of the surface that glows in the basins, and, from the origin, one vector for each of the three agents with dashed projections onto the floor and the axes. The legend at the top left prints those vectors, `v = (x₁, x₂, L)`, as they move. The height of the surface comes from the density that `src/lib/terrain.ts` evaluates, which also places the spiders and the arrows on the surface and hides what the relief covers. No WebGL is needed. The camera fits the floor and the axes, so the whole figure stays inside its area while it sways.
+- **Overlay.** The same canvas draws what lives on the surface: the arrows of `−∇L`, the silk trails, the rings, the callouts, the spiders with their feet snapped to the ground (`src/lib/spider3d.ts`), and the probe.
 - **Floating math.** The equation, the gradient, the update rule, its rates and a live readout float over the figure. The rates are the ones the scouts use.
 - **Interaction.** Moving the pointer over the figure injects an anomaly there, shows the local `L` and `‖∇L‖`, and the spiders head for it.
 - **Code.** The landscape math is in `src/lib/landscape.ts` with tests (`MODE_SPECS` sets the basins), the camera in `src/lib/camera.ts`, the spider math in `src/lib/spider.ts`, the drawing in `src/viz/`, and the labels in `src/i18n/messages.ts`.
@@ -310,7 +310,7 @@ src/brand       the mark geometry, the wordmark outline and the asset generator
 src/components  header, GitHub button, landing and its sections, signal chart, footer, setup prompt, connect panel, sidebar, table of contents, search, markdown, diagrams, video
 src/config      the presentation video, the MCP endpoint, the logos of the agents and the numbers of the landing page
 src/hooks       theme, scroll position, copy, active heading and GitHub stars
-src/viz         the hero figure: the WebGL surface, the overlay, the flat fallback, the probe and the walking spider
+src/viz         the hero figure: the blueprint of floor, axes, wireframe and vectors, the spiders and callouts on it, the probe and the walking spider
 src/i18n        locales, messages and the stored language preference
 src/content     routes and navigation, manifest access and lazy markdown loading
 src/lib         link resolution, markdown scanning and search, the client snippets shared with the MCP server, the setup prompt, the star counter, the diagram layouts, the spider on the page and the math of the hero figure

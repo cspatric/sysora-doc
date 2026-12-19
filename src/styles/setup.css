@@ -21,11 +21,11 @@
 .setup-agent {
   display: inline-grid;
   place-items: center;
-  width: 1.65rem;
-  height: 1.65rem;
+  width: 2rem;
+  height: 2rem;
   border-radius: 50%;
   background: var(--glass-hover);
-  color: var(--text-secondary);
+  color: var(--heading);
 }
 
 .setup-toggle {

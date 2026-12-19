@@ -119,6 +119,8 @@ The bar in the hero copies a prompt that an AI agent can follow to install Sysor
 
 It points at the release and not at npm, because the `next` dist-tag can be older than the documented version. `mcp/install.test.ts` checks that the prompt and the `release-binary` guide of the MCP server give the same address and the same checksum step. The sentences are translated and the commands are the same in every language.
 
+The three round marks in the bar are the logos of Claude, Gemini and ChatGPT. Their paths are in `src/config/agents.ts`, copied from the MIT licensed `@lobehub/icons-static-svg`, and the marks belong to their owners. They only say which assistants the prompt is written for, and any agent that runs shell commands can follow it.
+
 ## Hero figure
 
 In the hero, the landing page draws a three-dimensional loss surface and walks spiders up it. The loss is `L(x) = −ln s(x)`, where `s(x) = Σ wᵢ exp(−½ (x − μᵢ)ᵀ Σᵢ⁻¹ (x − μᵢ))` is a mixture of anisotropic Gaussians whose means drift and whose weights breathe over time. It illustrates the micro-agent idea and is not measured data.

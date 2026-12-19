@@ -1,11 +1,10 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { site } from '../content/site'
+import { agentLogos } from '../config/agents'
 import { useCopy } from '../hooks/useCopy'
 import { useLocale } from '../i18n/useLocale'
 import { buildSetupPrompt } from '../lib/setupPrompt'
-import { Icon, type IconName } from './Icon'
-
-const AGENT_ICONS: readonly IconName[] = ['terminal', 'sparkle', 'code', 'plug']
+import { Icon } from './Icon'
 
 export function SetupPrompt() {
   const { messages } = useLocale()
@@ -38,9 +37,11 @@ export function SetupPrompt() {
     <div ref={root} className={`setup${open ? ' is-open' : ''}`}>
       <div className="setup-bar">
         <span className="setup-agents" aria-hidden="true">
-          {AGENT_ICONS.map((name) => (
-            <span key={name} className="setup-agent">
-              <Icon name={name} size={15} />
+          {agentLogos.map((logo) => (
+            <span key={logo.name} className="setup-agent">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" fillRule="evenodd" focusable="false">
+                <path d={logo.path} />
+              </svg>
             </span>
           ))}
         </span>

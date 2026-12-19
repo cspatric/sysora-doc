@@ -83,7 +83,7 @@ describe('createStarCounter', () => {
     expect(await counter.refresh(repository)).toBe(58)
     expect(calls).toEqual(['https://api.github.com/repos/cspatric/sysora'])
     expect(counter.cached(repository)).toBe(58)
-    expect(JSON.parse(store.data.get('sysora-docs-stars:cspatric/sysora') ?? 'null')).toMatchObject({ count: 58, ok: true })
+    expect(JSON.parse(store.data.get('sysora-docs-stars-v2:cspatric/sysora') ?? 'null')).toMatchObject({ count: 58, ok: true })
   })
 
   it('does not ask again while the stored answer is fresh', async () => {
@@ -160,7 +160,7 @@ describe('createStarCounter', () => {
   it.each(['not json', '{"count":5}', '{"count":"5","checkedAt":1,"ok":true}', '[]', 'null', '{"count":-3,"checkedAt":1,"ok":true}'])(
     'ignores a stored value that is %s',
     async (raw) => {
-      const store = memoryStore({ 'sysora-docs-stars:cspatric/sysora': raw })
+      const store = memoryStore({ 'sysora-docs-stars-v2:cspatric/sysora': raw })
       const { counter, calls } = setup([{ body: { stargazers_count: 2 } }], store)
       expect(counter.cached(repository)).toBeNull()
       expect(await counter.refresh(repository)).toBe(2)

@@ -25,13 +25,23 @@ export function useStars(repositoryUrl: string): number | null {
   useEffect(() => {
     if (!repository) return
     let active = true
-    void sharedCounter()
-      .refresh(repository)
-      .then((value) => {
-        if (active && value !== null) setCount(value)
-      })
+    const update = () => {
+      void sharedCounter()
+        .refresh(repository)
+        .then((value) => {
+          if (active && value !== null) setCount(value)
+        })
+    }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') update()
+    }
+    update()
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('focus', update)
     return () => {
       active = false
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('focus', update)
     }
   }, [repository])
 

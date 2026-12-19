@@ -32,10 +32,10 @@ interface Entry {
   ok: boolean
 }
 
-export const STARS_TTL_MS = 60 * 60 * 1000
-export const STARS_RETRY_MS = 10 * 60 * 1000
+export const STARS_TTL_MS = 5 * 60 * 1000
+export const STARS_RETRY_MS = 2 * 60 * 1000
 
-const KEY_PREFIX = 'sysora-docs-stars:'
+const KEY_PREFIX = 'sysora-docs-stars-v2:'
 const REPOSITORY_URL = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?$/
 
 export function parseRepository(url: string): Repository | null {

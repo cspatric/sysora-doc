@@ -109,7 +109,7 @@ The header (`src/components/Header.tsx` and `src/styles/header.css`) is one bar 
 
 ## GitHub stars
 
-The GitHub button shows the star count of `repository` in `content/manifest.json`. The number is not part of the build. The visitor's browser asks `https://api.github.com/repos/<owner>/<name>`, keeps the answer in `localStorage` for an hour and asks again after that (`src/lib/stars.ts`, with its tests). When a request fails, the button keeps the last known number and tries again after ten minutes, and when there is no number at all it shows its label alone.
+The GitHub button shows the star count of `repository` in `content/manifest.json`. The number is not part of the build. The visitor's browser asks `https://api.github.com/repos/<owner>/<name>`, keeps the answer in `localStorage` for five minutes and asks again after that, also when the tab regains focus (`src/lib/stars.ts` and `src/hooks/useStars.ts`, with the tests). When a request fails, the button keeps the last known number and tries again after two minutes, and when there is no number at all it shows its label alone.
 
 This is the one request that the site makes to a third party without a click from the visitor, so [SECURITY.md](SECURITY.md) lists it, and a host that sets a Content Security Policy must allow `https://api.github.com` in `connect-src`.
 

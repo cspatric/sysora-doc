@@ -101,6 +101,12 @@
     visibility 0.2s;
 }
 
+.setup.is-up .setup-preview {
+  top: auto;
+  bottom: calc(100% + 0.5rem);
+  transform: translateY(0.25rem);
+}
+
 .setup.is-open .setup-preview {
   visibility: visible;
   opacity: 1;

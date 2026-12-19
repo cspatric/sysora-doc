@@ -9,6 +9,37 @@ export interface SetupMessages {
   prompt: PromptSentences
 }
 
+export interface PitchStep {
+  title: string
+  text: string
+}
+
+export interface PitchMessages {
+  stats: { collectors: string; metrics: string; rules: string; models: string; memory: string }
+  how: { title: string; lead: string; steps: readonly [PitchStep, PitchStep, PitchStep] }
+  signal: {
+    title: string
+    lead: string
+    illustration: string
+    aria: string
+    legend: { signal: string; band: string; anomaly: string; forecast: string; threshold: string }
+    modelsTitle: string
+    models: readonly [PitchStep, PitchStep, PitchStep]
+    caveat: string
+  }
+  principles: { title: string; items: readonly [PitchStep, PitchStep, PitchStep, PitchStep] }
+  roadmap: {
+    title: string
+    lead: string
+    built: string
+    builtItems: readonly string[]
+    planned: string
+    plannedItems: readonly string[]
+    link: string
+  }
+  cta: { title: string; lead: string }
+}
+
 export interface Messages {
   language: string
   skipToContent: string
@@ -57,6 +88,7 @@ export interface Messages {
   getStarted: string
   readDocs: string
   setup: SetupMessages
+  pitch: PitchMessages
   videoTitle: string
   videoPlay: string
   videoFrameTitle: string
@@ -151,6 +183,51 @@ const en: Messages = {
       docs: 'Documentation:',
     },
   },
+  pitch: {
+    stats: { collectors: 'collectors', metrics: 'metrics', rules: 'default rules', models: 'model pack', memory: 'resident memory in a first smoke test' },
+    how: {
+      title: 'From raw signals to a clear answer',
+      lead: 'Sysora watches the host the way an on-call engineer would, except that it never tires and never touches anything.',
+      steps: [
+        { title: 'Observe', text: 'Collectors read procfs, sysfs and cgroup v2 on every round. The agent only reads the host.' },
+        { title: 'Detect', text: 'Threshold, forecast, anomaly and shift detectors run on every round, and small models watch alongside them.' },
+        { title: 'Explain', text: 'Findings are grouped into incidents by domain and written as JSON lines, with the evidence next to each one.' },
+      ],
+    },
+    signal: {
+      title: 'Catch the leak before the outage',
+      lead: 'An anomaly detector flags the spike. A forecast reads the slope of the leak and tells you when it will cross the line. Each micro-agent watches a signal like this one.',
+      illustration: 'An illustration, not measured data.',
+      aria: 'Chart of a memory signal with a normal band, two anomalies flagged outside it and a dashed forecast that reaches the limit after the last sample.',
+      legend: { signal: 'memory in use', band: 'normal range', anomaly: 'anomaly', forecast: 'forecast', threshold: 'limit' },
+      modelsTitle: 'Small models, not an LLM',
+      models: [
+        { title: 'nano-memory', text: 'Finds memory leaks that the default rules miss.' },
+        { title: 'nano-cpu', text: 'Finds the same CPU faults as the rules, sooner.' },
+        { title: 'nano-io', text: 'Finds the same I/O faults as the rules, sooner.' },
+      ],
+      caveat: 'Inference in pure Rust on the CPU, with the SHA-256 digest checked before a model loads. A missing or tampered model is rejected and the agent keeps running. Lab evidence only: nothing yet shows how they do on production hosts.',
+    },
+    principles: {
+      title: 'Built to be trusted on a production host',
+      items: [
+        { title: 'Local-first', text: 'It runs on the host it watches and needs no cloud service or account.' },
+        { title: 'Read-only', text: 'It only reads the host. Three commands write, and only when you run them.' },
+        { title: 'No LLM', text: 'Statistics and small models do the detecting. No language model is involved.' },
+        { title: 'One static binary', text: 'A single Rust binary for x86_64 and aarch64, with Docker, systemd and Kubernetes files in the repository.' },
+      ],
+    },
+    roadmap: {
+      title: 'What exists, and what comes next',
+      lead: 'Sysora keeps what is built apart from what is planned. Every performance figure in the docs is a target until someone measures it.',
+      built: 'Built today',
+      builtItems: ['The observer agent: collectors, detectors and incidents', 'Small models with a verified loader', 'A strict configuration file, a command line and packaging'],
+      planned: 'Planned',
+      plannedItems: ['A Hub that connects many hosts', 'A Reasoner that explains root causes', 'Remediation that you authorize and Sysora verifies', 'Links from signals to source code'],
+      link: 'Read the roadmap',
+    },
+    cta: { title: 'Set it up in two minutes', lead: 'Paste one prompt into your assistant, or read the docs and do it yourself.' },
+  },
   videoTitle: 'Presentation video',
   videoPlay: 'Play the presentation video',
   videoFrameTitle: 'Sysora presentation video',
@@ -244,6 +321,51 @@ const pt: Messages = {
         'Pergunte-me antes de usar sudo, instalar um serviço ou alterar qualquer coisa fora desta pasta, de ~/.config/sysora e de ~/.local/state/sysora.',
       docs: 'Documentação:',
     },
+  },
+  pitch: {
+    stats: { collectors: 'coletores', metrics: 'métricas', rules: 'regras padrão', models: 'pacote de modelos', memory: 'memória residente em um primeiro teste' },
+    how: {
+      title: 'De sinais brutos a uma resposta clara',
+      lead: 'O Sysora observa o host como um engenheiro de plantão, mas não se cansa e não mexe em nada.',
+      steps: [
+        { title: 'Observar', text: 'Coletores leem procfs, sysfs e cgroup v2 a cada rodada. O agente só lê o host.' },
+        { title: 'Detectar', text: 'Detectores de limiar, previsão, anomalia e mudança rodam a cada rodada, e modelos pequenos observam junto com eles.' },
+        { title: 'Explicar', text: 'Os achados são agrupados em incidentes por domínio e saem como linhas JSON, com a evidência ao lado de cada um.' },
+      ],
+    },
+    signal: {
+      title: 'Pegue o vazamento antes da queda',
+      lead: 'Um detector de anomalia sinaliza o pico. Uma previsão lê a inclinação do vazamento e diz quando ele vai cruzar a linha. Cada microagente observa um sinal como este.',
+      illustration: 'Uma ilustração, não são dados medidos.',
+      aria: 'Gráfico de um sinal de memória com uma faixa normal, duas anomalias fora dela e uma previsão tracejada que chega ao limite depois da última amostra.',
+      legend: { signal: 'memória em uso', band: 'faixa normal', anomaly: 'anomalia', forecast: 'previsão', threshold: 'limite' },
+      modelsTitle: 'Modelos pequenos, não um LLM',
+      models: [
+        { title: 'nano-memory', text: 'Encontra vazamentos de memória que as regras padrão não pegam.' },
+        { title: 'nano-cpu', text: 'Encontra os mesmos problemas de CPU que as regras, mais cedo.' },
+        { title: 'nano-io', text: 'Encontra os mesmos problemas de E/S que as regras, mais cedo.' },
+      ],
+      caveat: 'Inferência em Rust puro na CPU, com o digest SHA-256 conferido antes de o modelo carregar. Um modelo ausente ou adulterado é rejeitado e o agente continua rodando. Só evidência de Lab: nada mostra ainda como eles se saem em hosts de produção.',
+    },
+    principles: {
+      title: 'Feito para ser confiável em um host de produção',
+      items: [
+        { title: 'Local-first', text: 'Roda no host que observa e não precisa de serviço em nuvem nem de conta.' },
+        { title: 'Somente leitura', text: 'Só lê o host. Três comandos escrevem, e só quando você os executa.' },
+        { title: 'Sem LLM', text: 'Estatística e modelos pequenos fazem a detecção. Nenhum modelo de linguagem participa.' },
+        { title: 'Um binário estático', text: 'Um único binário Rust para x86_64 e aarch64, com arquivos de Docker, systemd e Kubernetes no repositório.' },
+      ],
+    },
+    roadmap: {
+      title: 'O que existe e o que vem depois',
+      lead: 'O Sysora separa o que está construído do que está planejado. Todo número de desempenho na documentação é uma meta até alguém medir.',
+      built: 'Construído hoje',
+      builtItems: ['O agente observador: coletores, detectores e incidentes', 'Modelos pequenos com um carregador verificado', 'Um arquivo de configuração estrito, uma linha de comando e empacotamento'],
+      planned: 'Planejado',
+      plannedItems: ['Um Hub que conecta vários hosts', 'Um Reasoner que explica causas raiz', 'Remediação que você autoriza e o Sysora verifica', 'Ligações entre sinais e código-fonte'],
+      link: 'Ler o roadmap',
+    },
+    cta: { title: 'Configure em dois minutos', lead: 'Cole um prompt no seu assistente, ou leia a documentação e faça você mesmo.' },
   },
   videoTitle: 'Vídeo de apresentação',
   videoPlay: 'Reproduzir o vídeo de apresentação',
@@ -383,6 +505,51 @@ const es: Messages = {
         'Pregúntame antes de usar sudo, instalar un servicio o cambiar cualquier cosa fuera de esta carpeta, de ~/.config/sysora y de ~/.local/state/sysora.',
       docs: 'Documentación:',
     },
+  },
+  pitch: {
+    stats: { collectors: 'recolectores', metrics: 'métricas', rules: 'reglas por defecto', models: 'paquete de modelos', memory: 'memoria residente en una primera prueba' },
+    how: {
+      title: 'De señales en bruto a una respuesta clara',
+      lead: 'Sysora observa el host como un ingeniero de guardia, pero no se cansa y no toca nada.',
+      steps: [
+        { title: 'Observar', text: 'Los recolectores leen procfs, sysfs y cgroup v2 en cada ronda. El agente solo lee el host.' },
+        { title: 'Detectar', text: 'Detectores de umbral, previsión, anomalía y cambio se ejecutan en cada ronda, y pequeños modelos observan junto a ellos.' },
+        { title: 'Explicar', text: 'Los hallazgos se agrupan en incidentes por dominio y salen como líneas JSON, con la evidencia junto a cada uno.' },
+      ],
+    },
+    signal: {
+      title: 'Detecta la fuga antes de la caída',
+      lead: 'Un detector de anomalías señala el pico. Una previsión lee la pendiente de la fuga y te dice cuándo cruzará la línea. Cada microagente observa una señal como esta.',
+      illustration: 'Una ilustración, no son datos medidos.',
+      aria: 'Gráfico de una señal de memoria con un rango normal, dos anomalías fuera de él y una previsión punteada que llega al límite después de la última muestra.',
+      legend: { signal: 'memoria en uso', band: 'rango normal', anomaly: 'anomalía', forecast: 'previsión', threshold: 'límite' },
+      modelsTitle: 'Modelos pequeños, no un LLM',
+      models: [
+        { title: 'nano-memory', text: 'Encuentra fugas de memoria que las reglas por defecto no detectan.' },
+        { title: 'nano-cpu', text: 'Encuentra los mismos fallos de CPU que las reglas, antes.' },
+        { title: 'nano-io', text: 'Encuentra los mismos fallos de E/S que las reglas, antes.' },
+      ],
+      caveat: 'Inferencia en Rust puro sobre la CPU, con el digest SHA-256 comprobado antes de cargar el modelo. Un modelo ausente o alterado se rechaza y el agente sigue funcionando. Solo evidencia de Lab: nada muestra todavía cómo rinden en hosts de producción.',
+    },
+    principles: {
+      title: 'Hecho para confiar en él en un host de producción',
+      items: [
+        { title: 'Local-first', text: 'Se ejecuta en el host que observa y no necesita servicio en la nube ni cuenta.' },
+        { title: 'Solo lectura', text: 'Solo lee el host. Tres comandos escriben, y solo cuando tú los ejecutas.' },
+        { title: 'Sin LLM', text: 'La estadística y los modelos pequeños hacen la detección. Ningún modelo de lenguaje interviene.' },
+        { title: 'Un binario estático', text: 'Un único binario Rust para x86_64 y aarch64, con archivos de Docker, systemd y Kubernetes en el repositorio.' },
+      ],
+    },
+    roadmap: {
+      title: 'Qué existe y qué viene después',
+      lead: 'Sysora separa lo que está construido de lo que está planificado. Toda cifra de rendimiento de la documentación es un objetivo hasta que alguien la mide.',
+      built: 'Construido hoy',
+      builtItems: ['El agente observador: recolectores, detectores e incidentes', 'Modelos pequeños con un cargador verificado', 'Un archivo de configuración estricto, una línea de comandos y empaquetado'],
+      planned: 'Planificado',
+      plannedItems: ['Un Hub que conecta muchos hosts', 'Un Reasoner que explica causas raíz', 'Remediación que tú autorizas y Sysora verifica', 'Vínculos entre señales y código fuente'],
+      link: 'Leer la hoja de ruta',
+    },
+    cta: { title: 'Configúralo en dos minutos', lead: 'Pega un prompt en tu asistente, o lee la documentación y hazlo tú mismo.' },
   },
   videoTitle: 'Vídeo de presentación',
   videoPlay: 'Reproducir el vídeo de presentación',

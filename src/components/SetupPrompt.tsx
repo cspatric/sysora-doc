@@ -6,7 +6,7 @@ import { useLocale } from '../i18n/useLocale'
 import { buildSetupPrompt } from '../lib/setupPrompt'
 import { Icon } from './Icon'
 
-export function SetupPrompt() {
+export function SetupPrompt({ up = false }: { up?: boolean }) {
   const { messages } = useLocale()
   const { copied, copy } = useCopy()
   const [open, setOpen] = useState(false)
@@ -34,7 +34,7 @@ export function SetupPrompt() {
   }, [open])
 
   return (
-    <div ref={root} className={`setup${open ? ' is-open' : ''}`}>
+    <div ref={root} className={`setup${open ? ' is-open' : ''}${up ? ' is-up' : ''}`}>
       <div className="setup-bar">
         <span className="setup-agents" aria-hidden="true">
           {agentLogos.map((logo) => (

@@ -7,6 +7,7 @@ import { useLocale } from '../i18n/useLocale'
 import { Connect } from './Connect'
 import { Icon } from './Icon'
 import { MicroAgents } from './MicroAgents'
+import { FinalCall, HowItWorks, Principles, Proof, Roadmap, SmallModels } from './Pitch'
 import { SetupPrompt } from './SetupPrompt'
 import { VideoSection } from './VideoSection'
 
@@ -43,10 +44,18 @@ export function Landing() {
         <MicroAgents />
       </section>
 
+      <Proof />
+      <HowItWorks />
+      <SmallModels />
+      <Principles />
+      <Roadmap />
+
       <div className="showcase">
         <VideoSection />
         <Connect />
       </div>
+
+      <FinalCall />
     </main>
   )
 }

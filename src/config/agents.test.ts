@@ -11,4 +11,9 @@ describe('agentLogos', () => {
     expect(path.trimEnd().endsWith('z')).toBe(true)
     expect(path).toMatch(/^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\s-]+$/)
   })
+
+  it.each(agentLogos.map((logo) => [logo.name, logo.colors] as const))('%s has brand colors written as hex', (_name, colors) => {
+    expect(colors.length).toBeGreaterThan(0)
+    for (const color of colors) expect(color).toMatch(/^#[0-9A-F]{6}$/)
+  })
 })

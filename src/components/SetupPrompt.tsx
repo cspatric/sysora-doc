@@ -37,13 +37,26 @@ export function SetupPrompt({ up = false }: { up?: boolean }) {
     <div ref={root} className={`setup${open ? ' is-open' : ''}${up ? ' is-up' : ''}`}>
       <div className="setup-bar">
         <span className="setup-agents" aria-hidden="true">
-          {agentLogos.map((logo) => (
-            <span key={logo.name} className="setup-agent">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" fillRule="evenodd" focusable="false">
-                <path d={logo.path} />
-              </svg>
-            </span>
-          ))}
+          {agentLogos.map((logo) => {
+            const [first] = logo.colors
+            const gradient = logo.colors.length > 1 ? `${id}-${logo.name}` : null
+            return (
+              <span key={logo.name} className="setup-agent">
+                <svg viewBox="0 0 24 24" width="16" height="16" fillRule="evenodd" focusable="false">
+                  {gradient && (
+                    <defs>
+                      <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
+                        {logo.colors.map((color, index) => (
+                          <stop key={color} offset={index / (logo.colors.length - 1)} stopColor={color} />
+                        ))}
+                      </linearGradient>
+                    </defs>
+                  )}
+                  <path d={logo.path} fill={gradient ? `url(#${gradient})` : first} />
+                </svg>
+              </span>
+            )
+          })}
         </span>
         <button type="button" className="setup-toggle" aria-expanded={open} aria-controls={`${id}-prompt`} onClick={() => setOpen((value) => !value)}>
           <span className="setup-label">{messages.setup.label}</span>

@@ -15,7 +15,6 @@
 .setup-agents {
   display: flex;
   flex: none;
-  gap: 0.25rem;
 }
 
 .setup-agent {
@@ -24,8 +23,28 @@
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  background: var(--glass-hover);
-  color: var(--heading);
+  background: var(--glass-solid);
+  transition: margin-left 0.22s ease;
+}
+
+.setup-agent + .setup-agent {
+  margin-left: -0.75rem;
+}
+
+.setup-agents:hover .setup-agent + .setup-agent {
+  margin-left: 0.25rem;
+}
+
+@media (pointer: coarse) {
+  .setup-agent + .setup-agent {
+    margin-left: 0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setup-agent {
+    transition: none;
+  }
 }
 
 .setup-toggle {

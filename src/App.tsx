@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { DocPage } from './components/DocPage'
+import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { Landing } from './components/Landing'
 import { NotFound } from './components/NotFound'
@@ -64,6 +65,7 @@ export function App() {
           {page ? <DocPage key={`${locale}:${page.source}`} page={page} /> : <NotFound />}
         </div>
       )}
+      <Footer />
       {searchOpen && !onLanding && <SearchDialog key={locale} onClose={() => setSearchOpen(false)} />}
     </div>
   )

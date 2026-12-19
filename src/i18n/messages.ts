@@ -9,6 +9,17 @@ export interface SetupMessages {
   prompt: PromptSentences
 }
 
+export interface FooterMessages {
+  tagline: string
+  documentation: string
+  project: string
+  community: string
+  releases: string
+  issues: string
+  mcp: string
+  license: string
+}
+
 export interface PitchStep {
   title: string
   text: string
@@ -89,6 +100,7 @@ export interface Messages {
   readDocs: string
   setup: SetupMessages
   pitch: PitchMessages
+  footer: FooterMessages
   videoTitle: string
   videoPlay: string
   videoFrameTitle: string
@@ -228,6 +240,16 @@ const en: Messages = {
     },
     cta: { title: 'Set it up in two minutes', lead: 'Paste one prompt into your assistant, or read the docs and do it yourself.' },
   },
+  footer: {
+    tagline: 'A read-only observer for Linux hosts.',
+    documentation: 'Documentation',
+    project: 'Project',
+    community: 'Community',
+    releases: 'Releases',
+    issues: 'Issues',
+    mcp: 'MCP server',
+    license: 'License',
+  },
   videoTitle: 'Presentation video',
   videoPlay: 'Play the presentation video',
   videoFrameTitle: 'Sysora presentation video',
@@ -366,6 +388,16 @@ const pt: Messages = {
       link: 'Ler o roadmap',
     },
     cta: { title: 'Configure em dois minutos', lead: 'Cole um prompt no seu assistente, ou leia a documentação e faça você mesmo.' },
+  },
+  footer: {
+    tagline: 'Um observador somente leitura para hosts Linux.',
+    documentation: 'Documentação',
+    project: 'Projeto',
+    community: 'Comunidade',
+    releases: 'Versões',
+    issues: 'Issues',
+    mcp: 'Servidor MCP',
+    license: 'Licença',
   },
   videoTitle: 'Vídeo de apresentação',
   videoPlay: 'Reproduzir o vídeo de apresentação',
@@ -550,6 +582,16 @@ const es: Messages = {
       link: 'Leer la hoja de ruta',
     },
     cta: { title: 'Configúralo en dos minutos', lead: 'Pega un prompt en tu asistente, o lee la documentación y hazlo tú mismo.' },
+  },
+  footer: {
+    tagline: 'Un observador de solo lectura para hosts Linux.',
+    documentation: 'Documentación',
+    project: 'Proyecto',
+    community: 'Comunidad',
+    releases: 'Versiones',
+    issues: 'Incidencias',
+    mcp: 'Servidor MCP',
+    license: 'Licencia',
   },
   videoTitle: 'Vídeo de presentación',
   videoPlay: 'Reproducir el vídeo de presentación',

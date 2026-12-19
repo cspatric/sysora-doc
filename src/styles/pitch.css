@@ -342,7 +342,7 @@
 .pitch-cta {
   align-items: center;
   gap: 1.5rem;
-  padding-bottom: clamp(5rem, 10vw, 8rem);
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
   text-align: center;
 }
 

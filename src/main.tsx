@@ -17,6 +17,7 @@ import './styles/prose.css'
 import './styles/components.css'
 import './styles/landing.css'
 import './styles/pitch.css'
+import './styles/footer.css'
 import './styles/setup.css'
 import './styles/highlight.css'
 

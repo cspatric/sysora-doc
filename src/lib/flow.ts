@@ -46,7 +46,7 @@ export const DURATION = 12
 export const TICK = 1 / 60
 export const ITERATIONS = 240
 export const ANCHOR_COUNT = 3
-export const SCOUT_COUNT = 9
+export const SCOUT_COUNT = 4
 export const START_LOSS = { min: 2.4, max: 6.4 } as const
 
 const FIELDS = 6

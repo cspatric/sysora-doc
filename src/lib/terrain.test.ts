@@ -120,7 +120,7 @@ describe('castRay', () => {
     target: vec(0, 0, 0.2),
     distance: 7,
     azimuth: 0.25,
-    elevation: 0.75,
+    elevation: 1.05,
     fov: 0.5,
     width: 720,
     height: 600,

@@ -20,13 +20,13 @@ const FOOTPRINT = 0.95
 const FOOTPRINT_POINTS = 28
 const FOOTPRINT_EXPONENT = 4
 const TARGET = vec(0, 0, (PEAK + FLOOR_HEIGHT) / 2 - 0.04)
-export const AXIS_OVERSHOOT = 0.32
+export const AXIS_OVERSHOOT = 0.24
 const AZIMUTH_SAMPLES = 17
 const ELEVATION_SAMPLES = 7
 
 export const SWAY = {
   azimuth: { swing: 0.55, period: 36, phase: -0.75 },
-  elevation: { centre: 0.86, swing: 0.12, period: 24, phase: 1.3 },
+  elevation: { centre: 0.8, swing: 0.12, period: 24, phase: 1.3 },
 } as const
 
 export const FOOTPRINT_CORNERS: readonly Vec3[] = Array.from({ length: FOOTPRINT_POINTS }, (_, index) => {

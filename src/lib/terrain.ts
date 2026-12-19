@@ -3,7 +3,7 @@ import { smoothstep } from './ease.ts'
 import { BOUNDS, loss, lossSlope, type Kernel, type Point } from './landscape.ts'
 import { along, normalize, type Vec3 } from './vec3.ts'
 
-export const RELIEF = { scale: 0.3, cap: 3.4 } as const
+export const RELIEF = { scale: 0.4, cap: 3.4 } as const
 export const PEAK = RELIEF.scale * RELIEF.cap
 export const FLOOR_HEIGHT = -0.3
 export const FADE = { start: 0.84, power: 4 } as const

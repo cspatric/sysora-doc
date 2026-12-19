@@ -12,7 +12,7 @@
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   column-gap: clamp(2rem, 4.5vw, 4rem);
   width: min(100% - 2 * var(--page-gutter), var(--page-width) - 2 * var(--page-gutter));
@@ -119,9 +119,20 @@
   width: min(100%, calc((var(--screen) - var(--header-clearance) - 5rem) * var(--ratio)));
   margin: 0 auto;
   aspect-ratio: var(--ratio);
+  --viz-line: 34 160 90;
+  --viz-hot: 20 120 65;
+  --viz-text: 18 18 18;
+  --viz-dim: 96 96 96;
   color: rgb(var(--viz-text));
   cursor: crosshair;
   touch-action: pan-y;
+}
+
+:root[data-theme='dark'] .viz-stage {
+  --viz-line: 134 239 172;
+  --viz-hot: 209 250 229;
+  --viz-text: 235 235 235;
+  --viz-dim: 140 140 140;
 }
 
 .viz-stage canvas {

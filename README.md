@@ -100,10 +100,18 @@ A language puts its prefix in front: `/pt`, `/pt/docs/cli`, `/es/docs/cli`. The 
 
 ## Landing page
 
-`src/components/Landing.tsx` is a hero followed by a showcase, with no sidebar and no footer:
+`src/components/Landing.tsx` is a hero followed by the sections that make the case for Sysora, with no sidebar and no footer:
 
 1. **Hero.** The headline, the setup prompt bar, two buttons, *Get started* and *Read the docs*, the version and the figure. *Get started* opens the quick start at `/docs#quick-start` and *Read the docs* opens `/docs`.
-2. **Showcase.** The presentation video, when there is one, and how to connect an AI agent: one tab per client and one command to copy. Both are centered, the video above the connect panel, and neither sits in a card. The *MCP* link of the header jumps to it, at `/#connect`.
+2. **Numbers.** Collectors, metrics, default rules, the size of the model pack and the resident memory. The values are in `src/config/facts.ts`, and `facts.test.ts` fails when the synced readme stops saying the same thing.
+3. **How it works.** Observe, detect and explain, in three short steps.
+4. **Small models.** A chart of one signal with its normal range, two anomalies and a forecast that crosses the limit (`src/components/SignalChart.tsx`), next to the three models of the trained pack. The curve is built by `src/lib/signal.ts` from a fixed seed: a rolling median with a band of four median absolute deviations, and a least-squares fit for the forecast. It is an illustration, and the page says so.
+5. **Principles.** Local-first, read-only, no LLM and one static binary.
+6. **Roadmap.** What is built and what is planned, with a link to the roadmap page.
+7. **Showcase.** The presentation video, when there is one, and how to connect an AI agent: one tab per client and one command to copy. Both are centered, the video above the connect panel, and neither sits in a card. The *MCP* link of the header jumps to it, at `/#connect`.
+8. **Closing.** The setup prompt bar again, with its preview opening upward, and the two buttons.
+
+The text of sections 2 to 6 and 8 is in `src/i18n/messages.ts` under `pitch`, in English, Portuguese and Spanish, and the sections are in `src/components/Pitch.tsx` and `src/styles/pitch.css`.
 
 The header (`src/components/Header.tsx` and `src/styles/header.css`) is one bar for both kinds of page: the mark and the name, then Docs, Command line, Roadmap and MCP, the language, the theme and the GitHub button. The documentation pages add the search and the menu button of the sidebar, and they drop the language switcher on narrow screens, because the drawer carries one.
 
@@ -297,8 +305,8 @@ mcp/            the MCP server: document store, install guides, tools, HTTP tran
 public/         favicon, brand files and static assets
 scripts/        sync-docs.mjs, translations.mjs, build-brand.mjs, render-brand.sh and spa-fallback.mjs
 src/brand       the mark geometry, the wordmark outline and the asset generator
-src/components  header, GitHub button, landing, setup prompt, connect panel, sidebar, table of contents, search, markdown, diagrams, video
-src/config      the presentation video and the MCP endpoint
+src/components  header, GitHub button, landing and its sections, signal chart, setup prompt, connect panel, sidebar, table of contents, search, markdown, diagrams, video
+src/config      the presentation video, the MCP endpoint, the logos of the agents and the numbers of the landing page
 src/hooks       theme, scroll position, copy, active heading and GitHub stars
 src/viz         the hero figure: the WebGL surface, the overlay, the flat fallback, the probe and the walking spider
 src/i18n        locales, messages and the stored language preference

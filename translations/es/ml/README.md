@@ -2,7 +2,7 @@
 
 Herramientas de Python para los modelos que se distribuyen con Sysora. Construyen, serializan y verifican los **paquetes de modelos** que el agente de Rust carga al arrancar, entrenan un modelo pequeño con ejecuciones grabadas y son el único lugar del repositorio donde el código de los modelos se escribe en Python.
 
-Las herramientas de paquetes y la evaluación no tienen dependencias de runtime. Son responsables del *contrato* entre el lado de Python y el runtime de Rust: el esquema del manifiesto, la estructura de los tensores, la normalización de la entrada y los digests. El entrenamiento añade numpy como el extra `train`, y la destilación añade torch y `chronos-forecasting` como el extra `teacher`. Los datasets, los exportadores de frameworks de aprendizaje profundo y el entrenamiento de los modelos de lenguaje llegan con los hitos posteriores.
+Las herramientas de paquetes y la evaluación no tienen dependencias de runtime. Son responsables del *contrato* entre el lado de Python y el runtime de Rust: el esquema del manifiesto, la estructura de los tensores, la normalización de la entrada y los digests. El entrenamiento agrega numpy como el extra `train`, y la destilación agrega torch y `chronos-forecasting` como el extra `teacher`. Los datasets, los exportadores de frameworks de aprendizaje profundo y el entrenamiento de los modelos de lenguaje llegan con los hitos posteriores.
 
 ## Qué es un paquete {#what-a-pack-is}
 
@@ -134,4 +134,4 @@ $ PYTHONPATH=src python3 -m unittest discover -s tests
 
 ## Estado {#status}
 
-Esta biblioteca cubre el formato del paquete, la evaluación de detectores sobre ejecuciones grabadas, la destilación a partir de un modelo de previsión y un pipeline de entrenamiento para perceptrones pequeños. Entrenó `sysora-trained`, el paquete que se distribuye con el agente, con 80 ejecuciones grabadas en cuatro máquinas virtuales ([su ficha](../models/sysora-trained/README.md)). Las ejecuciones no se publican, porque sus traces llevan la identidad de las máquinas que las grabaron. La hoja de ruta de [docs/roadmap.md](../docs/roadmap.md) sigue cuándo llegan los datasets y el entrenamiento de los demás modelos.
+Esta biblioteca cubre el formato del paquete, la evaluación de detectores sobre ejecuciones grabadas, la destilación a partir de un modelo de previsión y un pipeline de entrenamiento para perceptrones pequeños. Entrenó `sysora-trained`, el paquete que se distribuye con el agente, con 80 ejecuciones grabadas en cuatro máquinas virtuales ([su ficha](../models/sysora-trained/README.md)). Las ejecuciones no se publican, porque sus traces llevan la identidad de las máquinas que las grabaron. La hoja de ruta de [docs/roadmap.md](../docs/roadmap.md) lleva el seguimiento de cuándo llegan los datasets y el entrenamiento de los demás modelos.

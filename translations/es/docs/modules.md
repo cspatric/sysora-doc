@@ -51,7 +51,7 @@ Los crates marcados como **nuevo** son propuestas. "Requiere" nombra el hito de 
 | Crate | Función | Requiere |
 |---|---|---|
 | `sysora-collectors`, `sysora-cloud` (crecen) | Más fuentes, fuentes de eventos, plazos de lectura, el registro de capacidades | M0 a M5 |
-| `sysora-event-engine` (crece) | Niveles de múltiple resolución, cuotas por propietario, resultados de ventana que llevan su estado | M0, M1 |
+| `sysora-event-engine` (crece) | Niveles de múltiples resoluciones, cuotas por propietario, resultados de ventana que llevan su estado | M0, M1 |
 | `sysora-entities` **nuevo** | La tabla de entidades, la identidad y el grafo temporal | M2, M6 |
 | `sysora-features` **nuevo** | La especificación de la extracción de features y su implementación en Rust, probada contra vectores producidos por Python | M7 |
 | `sysora-models` (crece) | Más arquitecturas, y el runtime de inferencia elegido mediante un ADR | M7 |
@@ -59,19 +59,19 @@ Los crates marcados como **nuevo** son propuestas. "Requiere" nombra el hito de 
 | `sysora-probes` **nuevo** | Las herramientas tipadas de solo lectura del host, con su modelo de costo y sus presupuestos | M9 |
 | `sysora-cognition` **nuevo** | El blackboard, el trait de política, los agentes del host y el constructor del expediente del caso | M9 |
 | `sysora-agent` (crece) | El governor, planificaciones independientes, colas acotadas, los sinks | M1 |
-| `sysora-cli` | El binario `sysora`. `init` existe para los ajustes de hoy. Gana los comandos de configuración de proveedores y de agentes, y `init` los pide cuando existan. Consulta [empaquetado](#packaging) | I0 |
+| `sysora-cli` | El binario `sysora`. `init` existe para los ajustes de hoy. Incorpora los comandos de configuración de proveedores y de agentes, y `init` los pide cuando existan. Consulta [empaquetado](#packaging) | I0 |
 
 ### Plano de inteligencia {#intelligence-plane}
 
 | Crate | Función | Requiere |
 |---|---|---|
-| `sysora-provider` | El trait de proveedor y los tipos neutros de solicitud, mensaje, evento y error. Ningún código de fabricante | I0 |
+| `sysora-provider` | El trait de proveedor y los tipos neutros de solicitud, mensaje, evento y error. Ningún código específico de un proveedor | I0 |
 | `sysora-provider-openai`, `-ollama`, `-anthropic`, `-bedrock`, `-gguf` | Un adaptador por crate, cada uno detrás de una feature de la raíz de composición | I0, I3 |
 | `sysora-harness` | Sesiones, el bucle, la construcción y la compresión de contexto, presupuestos, aprobaciones, el almacén de sesiones | I1 |
 | `sysora-policy` | El motor de políticas tipado. Las entradas son solicitudes tipadas y las salidas son decisiones. No puede enlazar un crate de proveedor | I2 |
-| `sysora-code` | Acceso a repositorios, búsqueda, consultas de sintaxis, símbolos, patches. Ningún modelo | I4 |
+| `sysora-code` | Acceso a repositorios, búsqueda, consultas de sintaxis, símbolos, parches. Ningún modelo | I4 |
 | `sysora-sandbox` | Backends de sandbox, workspaces, límites de recursos y las fixtures de las pruebas de escape | I5 |
-| `sysora-coder` | El rol del Coder: ubicar código, el bucle de patches, la detección de regresiones, la revisión de diffs | I6 |
+| `sysora-coder` | El rol del Coder: ubicar código, el bucle de parches, la detección de regresiones, la revisión de diffs | I6 |
 | `sysora-mcp` | Cliente y servidor MCP | I4, I7 |
 | `sysora-hub` | Ingesta, almacenamiento, flota, expedientes de caso, la API para la Console y la CLI | M10 |
 | `sysora-console` | La interfaz web que sirve el Hub | después de M10 |
@@ -80,7 +80,7 @@ Los crates marcados como **nuevo** son propuestas. "Requiere" nombra el hito de 
 
 | Crate | Función | Requiere |
 |---|---|---|
-| `sysora-executor` | El catálogo cerrado de acciones, comprobaciones de firma y de precondiciones, ejecución simulada, verificación y reversión. Sin shell | I9 |
+| `sysora-executor` | El catálogo cerrado de acciones, comprobaciones de firma y de precondiciones, dry run, verificación y rollback. Sin shell | I9 |
 
 ### Fuera del runtime {#outside-the-runtime}
 
@@ -137,9 +137,9 @@ Un crate puede depender de crates de su propia capa o de una inferior. Dentro de
 |---|---|---|
 | R1 | El cierre de dependencias del agente del host no contiene ningún crate de proveedor, harness, coder, sandbox, MCP, Hub ni cliente HTTP | Mantiene pequeño el host monitoreado y sin la superficie de red de un cliente de modelos |
 | R2 | El plano del host y el plano de inteligencia solo se encuentran a través de `sysora-protocol` y `sysora-tool` | Una única costura estrecha y tipada, que se puede revisar y someter a fuzzing |
-| R3 | `sysora-executor` depende de una lista de permitidos de crates, y ninguno de ellos es un crate de modelo, proveedor, harness, MCP ni Coder | El código de modelo no puede llegar al código que tiene la autoridad |
+| R3 | `sysora-executor` depende de una lista de crates permitidos, y ninguno de ellos es un crate de modelo, proveedor, harness, MCP ni Coder | El código de modelo no puede llegar al código que tiene la autoridad |
 | R4 | `sysora-policy` no depende de ningún crate de proveedor y no hace parsing de texto de modelo | La decisión es independiente de aquello que juzga ([ADR 0014](adr/0014-reasoning-separate-from-execution.md)) |
-| R5 | Los adaptadores de proveedor son hojas. Nada depende de un adaptador salvo una raíz de composición, detrás de una feature | Un fabricante nuevo es un crate nuevo y ningún otro cambio |
+| R5 | Los adaptadores de proveedor son hojas. Nada depende de un adaptador salvo una raíz de composición, detrás de una feature | Un proveedor nuevo es un crate nuevo y ningún otro cambio |
 | R6 | Solo `sysora-secret` lee bytes de secretos. Los demás crates guardan referencias y secretos tipados que no se pueden formatear ni serializar | Una fuga exige un cambio de código en un único crate revisado |
 | R7 | Ningún Python en un artefacto de release. El lock file no contiene ningún binding a un intérprete, y ninguna imagen instala uno | Python se queda en la investigación |
 | R8 | `unsafe` está prohibido en los crates de Sysora. Una dependencia que lo necesita se admite mediante un ADR y se lista en `deny.toml` | El compilador comprueba la seguridad de memoria de nuestro propio código |
@@ -155,7 +155,7 @@ Lo que cruza cada frontera, y en qué tipo. Cada fila es un contrato que recibe 
 | Del agente del host al Hub | Registros: muestras resumidas, hallazgos, eventos de incidente, informes de capacidad, evidencias | Mensajes de `sysora-protocol` | Versión explícita del esquema e identificador de arranque en cada registro, con una ventana de compatibilidad documentada |
 | Del Hub al agente del host | Solicitudes de probe y presupuestos | Mensajes de `sysora-protocol`, validados de nuevo en el host | Igual |
 | Del harness a la herramienta | Una llamada tipada y una concesión | Tipos de `sysora-tool` | El hash del catálogo de herramientas se registra en cada sesión |
-| Del harness al proveedor | Los tipos neutros de solicitud, mensaje y evento | Tipos de `sysora-provider` | Los adaptadores convierten desde y hacia el formato del fabricante |
+| Del harness al proveedor | Los tipos neutros de solicitud, mensaje y evento | Tipos de `sysora-provider` | Los adaptadores convierten desde y hacia el formato del proveedor |
 | Del harness a la política | Una solicitud tipada: quién, qué capacidad, qué alcance, qué contexto | Tipos de `sysora-policy` | Los archivos de política están versionados y su hash se graba en el registro de auditoría |
 | De la política al ejecutor | Una acción firmada: entrada del catálogo, argumentos, precondiciones, vencimiento, nonce | Sobre firmado | El catálogo está versionado y es cerrado |
 | De cualquier cosa a la auditoría | Una entrada que lleva el hash de la anterior | Entradas de `sysora-audit` | Los checkpoints de la cadena están firmados |
@@ -172,7 +172,7 @@ El runtime no importa Python y Python no importa el runtime. Los dos lados compa
 | Especificación de features | Un documento en `docs/` y un archivo legible por máquina | Ambos | Una implementación en Rust y otra en Python pasan los mismos vectores golden, de modo que una feature significa lo mismo en el entrenamiento y en producción |
 | Paquete de modelos | Exportación de `ml/` | `sysora-models` | Las comprobaciones de integridad y de presupuesto de memoria que existen hoy |
 | Series grabadas | El sink del grabador del agente | `ml/` | Versionadas, con el estado de capacidad de cada serie para que un dato ausente nunca se lea como cero |
-| Trayectorias | La exportación del harness, tras la ocultación de datos sensibles | `ml/` | Los resultados se adjuntan y se verifican, y se registran el modelo generador y sus términos |
+| Trayectorias | La exportación del harness, tras el enmascaramiento | `ml/` | Los resultados se adjuntan y se verifican, y se registran el modelo generador y sus términos |
 | Informes de evaluación | `ml/` | El proceso de release | Un informe indica la partición, los baselines y los intervalos |
 
 ## Empaquetado {#packaging}
@@ -192,7 +192,7 @@ Si los dos primeros comparten una sola línea de comandos con features o se dist
 Las reglas de arriba son propiedades del build, así que una prueba las comprueba, y una checklist de revisión cubre lo que la prueba no puede.
 
 - **La prueba de dependencias.** Un programa en `tools/` lee el grafo del workspace con `cargo metadata`, asigna cada crate a una capa y a un plano a partir de una tabla incluida en el repositorio, y falla ante cualquier arista que rompa una regla. Calcula el cierre de dependencias de cada binario y lo compara con una lista de permitidos, para R1 y R3. El CI la ejecuta en cada pull request.
-- **`cargo deny`.** La configuración actual prohíbe por licencia y por fuente. Gana prohibiciones de bindings de intérpretes (R7) y una lista de crates que solo pueden aparecer detrás de una feature con nombre (R9).
+- **`cargo deny`.** La configuración actual prohíbe por licencia y por fuente. Incorpora prohibiciones de bindings de intérpretes (R7) y una lista de crates que solo pueden aparecer detrás de una feature con nombre (R9).
 - **El lint de `unsafe`.** El lint del workspace se mantiene en `forbid` (R8).
 - **Presupuestos de tamaño y de cierre.** El CI registra el tamaño sin símbolos de cada binario y el número de crates de su cierre, y falla cuando el agente del host se pasa de su presupuesto sin un ADR que lo aumente.
 - **Checklist de revisión para un crate o una dependencia nueva.** Qué frontera lo justifica, qué capa y plano, qué agrega a qué binario, su licencia, su mantenimiento, si necesita `unsafe` y qué prueba hace cumplir sus reglas.

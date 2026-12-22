@@ -1,13 +1,13 @@
 # Documentación de Sysora {#sysora-documentation}
 
-> Sysora es una **propuesta** con una parte construida: el agente observador v0.1. Estos documentos describen el diseño y las restricciones previstos, y marcan lo que existe. Siempre que un documento diga "will" o "should", léelo como una intención de diseño que debe validarse. Solo ese agente está publicado, como preversiones en GitHub, en `ghcr.io` y en npm.
+> Sysora es una **propuesta** con una parte construida: el agente observador v0.1. Estos documentos describen el diseño y las restricciones previstos, y marcan lo que existe. Siempre que un documento diga "hará" o "debería", léelo como una intención de diseño que debe validarse. Solo ese agente está publicado, como preversiones en GitHub, en `ghcr.io` y en npm.
 
 ## Orden de lectura {#reading-order}
 
 1. [Visión](vision.md) — para qué sirve Sysora, qué no es y la pregunta de investigación que debe responder.
 2. [Arquitectura](architecture.md) — los componentes, qué existe hoy, la ronda del agente y cómo fluye un incidente por el diseño.
 3. [Observabilidad](observability.md) — qué se recolecta, cómo y a qué costo, con el catálogo de métricas del agente v0.1.
-4. [Observadores](observers.md) — cómo encajan detectores y modelos en el agente, cómo añadir uno y el formato del paquete de modelos.
+4. [Observadores](observers.md) — cómo encajan detectores y modelos en el agente, cómo agregar uno y el formato del paquete de modelos.
 5. [Modelos](models.md) — microagentes, niveles de modelos, el presupuesto del host, entrenamiento y publicación.
 6. [Modelos de terceros](third-party-models.md) — revisión de licencias de modelos candidatos y cómo pueden usarse.
 7. [Seguridad](security.md) — niveles de autonomía, seguridad de la remediación y el modelo de amenazas.
@@ -38,9 +38,9 @@ Estos describen lo que existe y se contrastan con el código.
 - [Grabación y replay](recording.md) — el grabador, el formato del trace y `sysora replay`, con lo que cuestan y lo que no cubren.
 - [Evaluación de un detector](evaluation.md) — cómo `sysora-ml evaluate` puntúa alertas frente a una línea de tiempo de fallos, y lo que nunca muestra como número.
 - [Entrenamiento de un modelo](training.md) — cómo `sysora-ml train` convierte ejecuciones grabadas en un paquete de modelos y en un informe, y lo que el informe no puede mostrar.
-- [Plan: entrenamiento de los primeros modelos del host](model-training-plan.md) — la campaña del Lab a 10 segundos y el criterio que debía cumplir un modelo, llevada a cabo con las desviaciones que el plan enumera.
+- [Plan: entrenamiento de los primeros modelos del host](model-training-plan.md) — la campaña del Lab a 10 segundos y el criterio que debía cumplir un modelo, ejecutada con las desviaciones que el plan enumera.
 - [La ficha de `sysora-trained`](../models/sysora-trained/README.md) — los datos, los resultados y los límites del paquete que se distribuye.
-- [Despliegue](deployment.md) — systemd, Docker y Kubernetes, health probes, dimensionamiento y los trade-offs de seguridad de los mounts del host.
+- [Despliegue](deployment.md) — systemd, Docker y Kubernetes, probes de salud, dimensionamiento y los trade-offs de seguridad de los mounts del host.
 - [Publicación de versiones](releasing.md) — cómo una versión pasa de `main` a GitHub, `ghcr.io` y npm, y qué no se puede deshacer.
 
 El [README](../README.md) tiene el inicio rápido, y [CONTRIBUTING](../CONTRIBUTING.md) explica cómo compilar, probar y ampliar el código.
@@ -54,4 +54,4 @@ El [README](../README.md) tiene el inicio rápido, y [CONTRIBUTING](../CONTRIBUT
 
 ## Material de origen {#source-material}
 
-Estos documentos derivan de la especificación original en portugués, [Sysora.md](../Sysora.md). Si los dos discrepan alguna vez, abre una issue o un ADR en lugar de elegir uno en silencio.
+Estos documentos derivan de la especificación original en portugués, [Sysora.md](../Sysora.md). Si los dos discrepan alguna vez, abre un issue o un ADR en lugar de elegir uno en silencio.

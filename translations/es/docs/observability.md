@@ -136,13 +136,13 @@ Un recolector nunca reemplaza una lectura ausente o imposible por un número. La
 - **Las tasas** son el aumento de un contador del kernel dividido por el intervalo entre dos lecturas de ese contador. El intervalo sale de un reloj monotónico que cada recolector lee en su propio turno, así que un salto del reloj de pared no altera una tasa. El reloj de pared solo sirve para fechar las muestras.
 - **Un contador que retrocede**, por un reset o por un desbordamiento, no produce valor en esa ronda y nunca se reemplaza por un cero. La serie registra una interrupción con el motivo `counter_reset`, y las ventanas que leen los observadores empiezan después de ella. Las cuatro columnas de tiempo de `/proc/diskstats` son de 32 bits en la salida del kernel, así que un desbordamiento en una de ellas se compensa con una diferencia modular. Cualquier otra disminución es un reset.
 - **`pressure.some_stall_percent` y `pressure.full_stall_percent`** son la fracción del tiempo entre dos lecturas en que había tareas en stall, calculada a partir del `total` acumulado que el kernel imprime en cada línea de presión, en microsegundos. Los campos `avg10`, `avg60` y `avg300` son promedios que el kernel suaviza a lo largo de 10, 60 y 300 segundos, así que van por detrás de un cambio. La fracción de stall cubre solo el intervalo del agente y sigue un cambio en una ronda. El kernel documenta el `total` para "ventanas de tiempo personalizadas" en su [documentación de PSI](https://docs.kernel.org/accounting/psi.html). Un valor superior a 100 causado por el momento en que ocurren las dos lecturas se limita a 100, un total que retrocede es una interrupción como la de cualquier otro contador, y una línea de presión que no imprime `total` no tiene serie de stall: el registro las lista como `unsupported`.
-- **`pressure.full_*` con `resource="cpu"`** no se emite a nivel del sistema. El kernel documenta la presión full de CPU como indefinida en ese nivel e imprime ceros solo por compatibilidad, así que el registro lista las cuatro series como `unsupported`.
+- **`pressure.full_*` con `resource="cpu"`** no se emite para el sistema en su conjunto. El kernel documenta la presión full de CPU como indefinida en ese caso e imprime ceros solo por compatibilidad, así que el registro lista las cuatro series como `unsupported`.
 - **`net.tcp_retransmit_percent`** es la división de los segmentos retransmitidos entre la suma de los retransmitidos y los segmentos de datos enviados por primera vez (`TCPOrigDataSent` en `/proc/net/netstat`) en el intervalo. Solo se emite cuando esa suma es de al menos 100, de modo que un host casi inactivo no tiene valor, en lugar de tener un valor engañoso.
 - **`kernel.file_handles_percent`** no tiene valor cuando `fs.file-max` es ilimitado. Un nivel de llenado superior a 100 se reporta tal como se leyó, lo cual es posible cuando se reduce un límite por debajo del uso actual.
 - **`mem.available_bytes` y `mem.used_percent`** se omiten en un kernel que no imprime `MemAvailable`. El total y el swap se siguen reportando.
 - **`cgroup.memory_working_set_bytes`** y su porcentaje se omiten cuando `memory.stat` no tiene `inactive_file`, porque sin él el valor sería `memory.current`.
 - **La etiqueta `cgroup` `self`** nombra el cgroup en el que se ejecuta el agente. Cuando el agente lee el árbol del host y ese cgroup es la raíz, lo que el kernel marca con la ausencia de `cgroup.events`, la etiqueta es `root` y las series cubren todo el host.
-- **La etiqueta `container`** se añade a toda serie `cgroup.*` de un scope cuando `collectors.cgroup.names` está activado y el runtime de contenedores lista el contenedor. Su valor es el nombre del contenedor, limitado a `[A-Za-z0-9][A-Za-z0-9_.-]{0,127}`. La etiqueta `cgroup` sigue siendo la ruta y es la identidad del scope. Un scope que no es un contenedor, un contenedor que el runtime no lista y un contenedor cuyas consultas han fallado todas hasta ahora no tienen etiqueta `container`, y el agente nunca inventa una. Un nombre que se encontró permanece en sus series cuando falla una consulta posterior, hecha para otro contenedor. Cuando una consulta falla y una posterior tiene éxito, las series de ese scope cambian de identidad una vez, de `cgroup` solo a `cgroup` y `container`, y la serie nueva empieza sin historial. Un contenedor renombrado conserva su primer nombre hasta que se vuelve a crear. Consulta [`collectors.cgroup.names`](configuration.md#collectorscgroupnames).
+- **La etiqueta `container`** se agrega a toda serie `cgroup.*` de un scope cuando `collectors.cgroup.names` está activado y el runtime de contenedores lista el contenedor. Su valor es el nombre del contenedor, limitado a `[A-Za-z0-9][A-Za-z0-9_.-]{0,127}`. La etiqueta `cgroup` sigue siendo la ruta y es la identidad del scope. Un scope que no es un contenedor, un contenedor que el runtime no lista y un contenedor cuyas consultas han fallado todas hasta ahora no tienen etiqueta `container`, y el agente nunca inventa una. Un nombre que se encontró permanece en sus series cuando falla una consulta posterior, hecha para otro contenedor. Cuando una consulta falla y una posterior tiene éxito, las series de ese scope cambian de identidad una vez, de `cgroup` solo a `cgroup` y `container`, y la serie nueva empieza sin historial. Un contenedor renombrado conserva su primer nombre hasta que se vuelve a crear. Consulta [`collectors.cgroup.names`](configuration.md#collectorscgroupnames).
 - **Las rutas de cgroup que faltan o que `max_cgroups` recorta** marcan la fuente `cgroup` como degradada, con el motivo `not_present` o `limited` y una nota que nombra como máximo tres rutas. Las series de los demás cgroups se siguen reportando. Un comodín que no coincide con nada no se reporta. Consulta [Qué reporta el recolector de cgroup](configuration.md#what-the-cgroup-collector-reports).
 - **Alcance.** En un contenedor, la carga, los recuentos de tareas, `vmstat`, PSI y `meminfo` describen el host, salvo que el runtime los virtualice, y el seguimiento de conexiones es por namespace de red. `cpu.cores` y `load.per_core_1m` cuentan las CPUs del host y no la cuota del cgroup.
 - **Límites de entrada.** Un archivo de más de 8 MiB se rechaza y marca su recolector como degradado con el motivo `limited`. Un número que no puede ser una medición, como un promedio de carga que no es finito o es negativo, es un error de parseo. Un recuento de disponibles de `statvfs` con el bit más alto activado se lee como cero disponible, como hace `df`.
@@ -168,11 +168,11 @@ El agente publica números sobre sí mismo como series, de modo que las mismas r
 | `agent.models_loaded` | gauge | `count` | Modelos cargados desde el paquete de modelos. |
 | `agent.models_rejected` | gauge | `count` | Modelos que el cargador rechazó. |
 
-El recolector de proceso añade `agent.memory_rss_bytes`, `agent.cpu_percent`, `agent.open_files` y `agent.threads`, que están en la tabla de arriba.
+El recolector de proceso agrega `agent.memory_rss_bytes`, `agent.cpu_percent`, `agent.open_files` y `agent.threads`, que están en la tabla de arriba.
 
 ### Puntuaciones de los modelos {#model-scores}
 
-Un modelo cargado publica una serie, `model.score`, con la etiqueta `model=<id>`. Es un gauge con la unidad `ratio`, entre 0 y 1. No la produce un recolector: el observador de modelos la añade después de que se ejecutan los detectores, así que las reglas la ven en la ronda siguiente. Consulta [La serie `model.score`](observers.md#the-modelscore-series).
+Un modelo cargado publica una serie, `model.score`, con la etiqueta `model=<id>`. Es un gauge con la unidad `ratio`, entre 0 y 1. No la produce un recolector: el observador de modelos la agrega después de que se ejecutan los detectores, así que las reglas la ven en la ronda siguiente. Consulta [La serie `model.score`](observers.md#the-modelscore-series).
 
 ## Límites de lo que se puede ver {#limits-of-what-can-be-seen}
 
@@ -191,7 +191,7 @@ Pipeline en Rust:
 ```mermaid
 flowchart LR
   A["Recolección asíncrona"] --> B["Normalización"]
-  B --> C["Redaction"]
+  B --> C["Enmascaramiento"]
   C --> D["Agregación por ventana"]
   D --> E["Fingerprints de logs<br/>y deduplicación"]
   E --> F["Features"]
@@ -210,7 +210,7 @@ Lo que existe en la v0.1:
 |---|---|
 | Recolección asíncrona | Implementada como rondas síncronas. Los recolectores se ejecutan uno tras otro. |
 | Normalización | Implementada. Cada recolector devuelve muestras con un nombre de métrica, una unidad, etiquetas y un timestamp. |
-| Redaction | No implementada. El agente lee números de procfs, sysfs y cgroups, no logs ni payloads. |
+| Enmascaramiento | No implementado. El agente lee números de procfs, sysfs y cgroups, no logs ni payloads. |
 | Agregación por ventana | Implementada en `sysora-event-engine`: una serie acotada por métrica y conjunto de etiquetas, con media, desviación estándar, mediana, MAD, mínimo, máximo y una tendencia por mínimos cuadrados sobre una ventana. |
 | Fingerprints de logs y deduplicación | No implementados. No hay fuente de logs. |
 | Features | Implementadas solo para modelos. Un modelo lee ventanas de series con nombre como sus entradas. |
@@ -220,10 +220,10 @@ Lo que existe en la v0.1:
 
 | Técnica | En la v0.1 |
 |---|---|
-| Tasas y deltas por ronda | Implementado: las métricas `*_per_second` y la señal `delta` de las reglas de umbral. |
-| Mediana y MAD, detección de puntos de cambio | Implementado: el detector de anomalías usa la mediana y el MAD, y el detector de cambio es un CUSUM. |
-| Tendencia | Implementado: el detector de previsión ajusta una recta por mínimos cuadrados y estima cuándo se alcanza un límite. |
-| Modelos compactos | Implementado como un cargador y un observador. El paquete `sysora-trained` incluye tres modelos Nano, solo con evidencias del Lab. |
+| Tasas y deltas por ronda | Implementadas: las métricas `*_per_second` y la señal `delta` de las reglas de umbral. |
+| Mediana y MAD, detección de puntos de cambio | Implementados: el detector de anomalías usa la mediana y el MAD, y el detector de cambio es un CUSUM. |
+| Tendencia | Implementada: el detector de previsión ajusta una recta por mínimos cuadrados y estima cuándo se alcanza un límite. |
+| Modelos compactos | Implementados como un cargador y un observador. El paquete `sysora-trained` incluye tres modelos Nano, solo con evidencias del Lab. |
 | Histogramas y cuantiles aproximados, EWMA | Conceptual. |
 
 El historial es un buffer circular por serie, de 360 puntos por defecto. Con el intervalo por defecto eso es una hora (`store.capacity_per_series`). Las referencias a las evidencias y la prioridad de los eventos son Conceptual. La pérdida se cuenta en `agent.samples_rejected_total` y `agent.sink_errors_total`.
@@ -303,9 +303,9 @@ Lo que existe en la v0.1:
 - ≤ 1% de un núcleo en promedio con carga normal.
 - Aumento del p95 de la aplicación < 1%.
 - Métricas cada 10 s; buffer circular de 15 minutos dentro de un presupuesto de memoria.
-- 20 hosts compartiendo un Hub.
+- 20 hosts que comparten un Hub.
 
-Plan de validación: benchmark en un host de 4 GB que ejecuta una carga de trabajo PHP, con y sin el agente; probar saturación, desconexión, colas llenas, pérdida de eventos, concurrencia y tormentas de incidentes. Los límites deben adaptarse al hardware.
+Plan de validación: benchmark en un host de 4 GB que ejecuta una carga de trabajo PHP, con y sin el agente; probar saturación, desconexión, colas llenas, pérdida de eventos, concurrencia y tormentas de incidentes. Los límites deberían adaptarse al hardware.
 
 Estas son metas. Siguen siendo metas hasta que se midan y los resultados se publiquen aquí. Dos límites de la v0.1 salen del código y no de una medición. El almacén de series guarda como máximo 360 puntos de 16 bytes para cada una de las 4096 series por defecto, lo que da 22,5 MiB, y los modelos se cargan dentro de `models.memory_budget_mb`. El buffer circular por defecto es más largo que la meta de 15 minutos: una hora con el intervalo por defecto. Las metas relacionadas con el Hub son Conceptual, porque no existe un Hub.
 

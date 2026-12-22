@@ -32,7 +32,7 @@ $ sudo systemctl daemon-reload
 $ sudo systemctl enable --now sysora
 ```
 
-`sysora models install` comprueba el digest de cada archivo de pesos, copia el paquete de modelos a `models.dir`, `/usr/share/sysora/models` en la configuración de ejemplo, e imprime los modelos que se cargan. Rechaza un directorio que ya contiene archivos, consulta [Actualización](#upgrading). Omite esa línea para ejecutar solo con los observadores estadísticos.
+`sysora models install` comprueba el digest de cada archivo de pesos, copia el paquete de modelos a `models.dir`, `/usr/share/sysora/models` en la configuración de ejemplo, e imprime los modelos que se cargan. Rechaza un directorio que ya contiene archivos; consulta [Actualización](#upgrading). Omite esa línea para ejecutar solo con los observadores estadísticos.
 
 Si prefieres compilar desde el código fuente, instala los archivos del repositorio:
 
@@ -70,7 +70,7 @@ La unit está reforzada:
 | `NoNewPrivileges=yes`, `CapabilityBoundingSet` y `AmbientCapabilities` vacíos | Ningún privilegio y ninguna capacidad. |
 | `ProtectSystem=strict`, `ProtectHome=yes`, `PrivateTmp=yes`, `PrivateDevices=yes` | El sistema de archivos queda de solo lectura, salvo los directorios de arriba. |
 | `ProtectKernelTunables`, `ProtectKernelModules`, `ProtectKernelLogs`, `ProtectControlGroups`, `ProtectClock`, `ProtectHostname` | Las interfaces del kernel quedan de solo lectura u ocultas. |
-| `RestrictAddressFamilies=AF_UNIX`, `IPAddressDeny=any` | Sin red. El agente no hace ninguna llamada de red. `AF_UNIX` sigue permitido, lo que necesita la consulta opcional de nombres de contenedores. **Verify** esto con esta unit, consulta [Nombres de contenedores](#container-names). |
+| `RestrictAddressFamilies=AF_UNIX`, `IPAddressDeny=any` | Sin red. El agente no hace ninguna llamada de red. `AF_UNIX` sigue permitido, lo que necesita la consulta opcional de nombres de contenedores. **Verify** esto con esta unit; consulta [Nombres de contenedores](#container-names). |
 | `RestrictNamespaces`, `RestrictRealtime`, `RestrictSUIDSGID`, `LockPersonality`, `MemoryDenyWriteExecute` | Más restricciones sobre lo que puede hacer el proceso. |
 | `SystemCallFilter=@system-service` sin `@privileged` ni `@resources` | Solo las llamadas que necesita un servicio normal. |
 | `MemoryMax=256M`, `TasksMax=64` | Techos de recursos. Consulta [Dimensionamiento de recursos](#resource-sizing). |
@@ -78,7 +78,7 @@ La unit está reforzada:
 
 La unit no usa un watchdog de systemd, así que systemd no reinicia un agente bloqueado. Ejecuta `sysora health` desde tu monitoreo si necesitas eso.
 
-`ExecStart` debe nombrar el binario nativo, no el launcher de npm. El launcher es un proceso de Node, y bajo `MemoryDenyWriteExecute=yes` Node se detiene al arrancar con un error fatal de V8 (comprobado con Node 22.22.2 en una unit transitoria de `systemd-run` que define solo esa opción). Los tarballs del release y la imagen de contenedor llevan el binario sin Node, y el paquete de plataforma `@sysora/cli-linux-x64` o `@sysora/cli-linux-arm64` contiene el mismo archivo.
+`ExecStart` debe apuntar al binario nativo, no al launcher de npm. El launcher es un proceso de Node, y bajo `MemoryDenyWriteExecute=yes` Node se detiene al arrancar con un error fatal de V8 (comprobado con Node 22.22.2 en una unit transitoria de `systemd-run` que define solo esa opción). Los tarballs del release y la imagen de contenedor llevan el binario sin Node, y el paquete de plataforma `@sysora/cli-linux-x64` o `@sysora/cli-linux-arm64` contiene el mismo archivo.
 
 ## Sin acceso root {#without-root-access}
 
@@ -89,7 +89,7 @@ $ mkdir -p ~/sysora/bin ~/sysora/data
 $ install -m 0755 sysora ~/sysora/bin/sysora
 ```
 
-Escribe `~/sysora/sysora.toml` con rutas absolutas, porque el archivo no expande `~`. Desde `0.1.0-alpha.2`, `sysora init --output ~/sysora/sysora.toml` puede escribir por ti las rutas del archivo de estado, los registros y el trace, pero no pregunta los límites de tamaño de los archivos ni el directorio de modelos, así que este archivo los define a mano:
+Escribe `~/sysora/sysora.toml` con rutas absolutas, porque el archivo no expande `~`. Desde `0.1.0-alpha.2`, `sysora init --output ~/sysora/sysora.toml` puede escribir por ti las rutas del archivo de estado, los registros y el trace, pero no pide los límites de tamaño de los archivos ni el directorio de modelos, así que este archivo los define a mano:
 
 ```toml
 [agent]
@@ -137,7 +137,7 @@ Para detenerlo, ejecuta `pkill -u "$USER" -x sysora`, y `rm -rf ~/sysora` elimin
 
 Bajo systemd, usa `systemctl` y no estos comandos. La unit define `DynamicUser=yes` y `Restart=on-failure`, así que el agente es un proceso del servicio y de otro usuario. Un usuario normal no puede detenerlo con `sysora stop`, que se niega con `not allowed to stop process <pid>: it belongs to another user, run this command as that user or as root`. Usa `sudo systemctl start sysora` y `sudo systemctl stop sysora`. **Verify.** `sysora agent start` y `sysora stop` no se ejecutaron contra la unit, y la negativa se deduce del usuario de la unit y del error que devuelve `kill`.
 
-Para observar contenedores, lista sus cgroups en `[collectors.cgroup]`. Con Docker y el driver de cgroup de systemd, un contenedor es la ruta `system.slice/docker-<id>.scope` por debajo de la raíz del cgroup, y la etiqueta `cgroup` de sus series es esa ruta. Un contenedor recibe un identificador nuevo cada vez que se vuelve a crear, así que una ruta con el identificador antiguo se reporta como no encontrada en cada ronda. Usa `system.slice/docker-*.scope` en su lugar, que sigue a los contenedores que existen, consulta [Comodines en rutas de cgroup](configuration.md#wildcards-in-cgroup-paths). Por defecto el agente no traduce el identificador a un nombre de contenedor. [Nombres de contenedores](#container-names) lo activa, a cambio de dejar que el usuario del agente abra el socket de Docker. Los archivos de cgroup son legibles por cualquier usuario, así que medirlos no requiere ningún privilegio.
+Para observar contenedores, lista sus cgroups en `[collectors.cgroup]`. Con Docker y el driver de cgroup de systemd, un contenedor es la ruta `system.slice/docker-<id>.scope` por debajo de la raíz del cgroup, y la etiqueta `cgroup` de sus series es esa ruta. Un contenedor recibe un identificador nuevo cada vez que se vuelve a crear, así que una ruta con el identificador antiguo se reporta como no encontrada en cada ronda. Usa `system.slice/docker-*.scope` en su lugar, que sigue a los contenedores que existen; consulta [Comodines en rutas de cgroup](configuration.md#wildcards-in-cgroup-paths). Por defecto el agente no traduce el identificador a un nombre de contenedor. [Nombres de contenedores](#container-names) lo activa, a cambio de dejar que el usuario del agente abra el socket de Docker. Los archivos de cgroup son legibles por cualquier usuario, así que medirlos no requiere ningún privilegio.
 
 Lo que se pierde, en comparación con la unit de arriba:
 
@@ -192,7 +192,7 @@ $ docker run -d --name sysora --restart unless-stopped \
     ghcr.io/cspatric/sysora:0.1.0-alpha.3 run --config /etc/sysora/sysora.toml
 ```
 
-- `--pid host` hace que `/proc` liste los procesos del nodo, y hace de `1/mounts` la tabla de mounts del nodo. `--network host` hace de `/proc/net` el del nodo.
+- `--pid host` hace que `/proc` liste los procesos del nodo, y hace que `1/mounts` sea la tabla de mounts del nodo. `--network host` hace que `/proc/net` sea el del nodo.
 - Los dos mounts de solo lectura le dan al agente la raíz del nodo y `/sys`. `rslave` hace que los mounts creados después en el nodo aparezcan en el contenedor. Necesita que `/` en el nodo sea un mount compartido, que systemd configura por defecto. Si Docker rechaza la opción, quita `,rslave` y reinicia el contenedor después de montar nuevos sistemas de archivos en el nodo. **Verify** en tu distribución.
 - La configuración se monta en `/etc/sysora/sysora.toml`, la ubicación por defecto, así que el `HEALTHCHECK` de la imagen la encuentra sin ninguna opción.
 
@@ -258,7 +258,7 @@ flowchart LR
 
 ### Instalación {#install}
 
-El tag de la imagen en `deploy/kubernetes/kustomization.yaml` es `0.1.0-alpha.3`, la imagen de la preversión en `ghcr.io`, y el DaemonSet nombra la imagen `ghcr.io/cspatric/sysora` sin tag. Para ejecutar tu propio build, súbelo a un registry desde el que tu clúster pueda descargar y cambia la entrada `images` de `kustomization.yaml` por tu imagen:
+El tag de la imagen en `deploy/kubernetes/kustomization.yaml` es `0.1.0-alpha.3`, la imagen de la preversión en `ghcr.io`, y el DaemonSet hace referencia a la imagen `ghcr.io/cspatric/sysora` sin tag. Para ejecutar tu propio build, súbelo a un registry desde el que tu clúster pueda descargarlo, y cambia la entrada `images` de `kustomization.yaml` por tu imagen:
 
 ```yaml
 images:
@@ -290,20 +290,20 @@ $ kubectl -n sysora exec daemonset/sysora-agent -- /usr/local/bin/sysora doctor
 | Identidad | `NODE_NAME`, `POD_NAME` y `POD_NAMESPACE` de la downward API, así que los registros llevan el nodo, el pod y el namespace sin una llamada a la API. |
 | Mounts | El ConfigMap en `/etc/sysora`, de solo lectura. Un `emptyDir` en memoria, de 16Mi, en `/run/sysora`. El `/` del nodo en `/host`, de solo lectura, con propagación `HostToContainer`. El `/sys` del nodo en `/host/sys`, de solo lectura. |
 | Recursos | Requests de 20m de CPU y 64Mi de memoria. Un límite de memoria de 256Mi y ningún límite de CPU. Consulta [Dimensionamiento de recursos](#resource-sizing). |
-| Probes | Probes de startup, liveness y readiness, todos ejecutando `sysora health`. Consulta [Probes de salud](#health-probes). |
-| Actualizaciones | Rolling update, un nodo cada vez, y un periodo de gracia de 15 segundos. |
+| Probes | Probes de startup, liveness y readiness, y los tres ejecutan `sysora health`. Consulta [Probes de salud](#health-probes). |
+| Actualizaciones | Rolling update, un nodo a la vez, y un periodo de gracia de 15 segundos. |
 
 La configuración es `deploy/kubernetes/sysora.toml`: un intervalo de 10 segundos, `paths.root = "/host"`, `paths.proc = "/proc"`, `paths.sys = "/host/sys"`, `mounts_file = "1/mounts"`, registros solo en stdout, logs en JSON y el archivo de estado en el volumen en memoria.
 
-El recolector de cgroup mide por defecto el cgroup del propio agente. Para medir otros cgroups del nodo, lista sus rutas en `collectors.cgroup.paths`, como máximo `max_cgroups` de ellas. Una ruta puede contener `*`, consulta [Comodines en rutas de cgroup](configuration.md#wildcards-in-cgroup-paths). Los scopes de los contenedores de un nodo conservan la ruta del cgroup como única etiqueta, consulta [Nombres de contenedores](#container-names).
+El recolector de cgroup mide por defecto el cgroup del propio agente. Para medir otros cgroups del nodo, lista sus rutas en `collectors.cgroup.paths`, como máximo `max_cgroups` de ellas. Una ruta puede contener `*`; consulta [Comodines en rutas de cgroup](configuration.md#wildcards-in-cgroup-paths). Los scopes de los contenedores de un nodo conservan la ruta del cgroup como única etiqueta; consulta [Nombres de contenedores](#container-names).
 
 ## Nombres de contenedores {#container-names}
 
-Por defecto, las series de un contenedor llevan solo la ruta del cgroup, que contiene el identificador del contenedor. Con `[collectors.cgroup.names]` activado, el agente también lee el nombre del contenedor desde el runtime y las series ganan una etiqueta `container`. Los ajustes y las reglas están en [configuration.md](configuration.md#collectorscgroupnames).
+Por defecto, las series de un contenedor llevan solo la ruta del cgroup, que contiene el identificador del contenedor. Con `[collectors.cgroup.names]` activado, el agente también lee el nombre del contenedor desde el runtime y las series obtienen una etiqueta `container`. Los ajustes y las reglas están en [configuration.md](configuration.md#collectorscgroupnames).
 
 ### El acceso al socket equivale a root {#access-to-the-socket-is-equivalent-to-root}
 
-El agente le pide al runtime la lista de contenedores a través de su socket Unix, `/var/run/docker.sock` por defecto, y esa es la única solicitud que envía. Pero quien pueda conectarse al socket de Docker puede pedirle cualquier cosa a Docker, incluido un contenedor nuevo que monte el sistema de archivos raíz del host. **El acceso al socket de Docker equivale a root en el host.** Por eso el ajuste está desactivado por defecto, y por eso debes activarlo solo donde aceptes que el usuario del agente tenga ese permiso. También debilita el hardening de la unit de arriba: `NoNewPrivileges` y un conjunto de capacidades vacío limitan lo que hace el propio proceso del agente, y no limitan lo que hace en su nombre un runtime al que pueda llegar.
+El agente le pide al runtime la lista de contenedores a través de su socket Unix, `/var/run/docker.sock` por defecto, y esa es la única solicitud que envía. Pero quien pueda conectarse al socket de Docker puede pedirle cualquier cosa a Docker, incluido un contenedor nuevo que monte el sistema de archivos raíz del host. **El acceso al socket de Docker equivale a root en el host.** Por eso el ajuste está desactivado por defecto, y por eso deberías activarlo solo donde aceptes que el usuario del agente tenga ese permiso. También debilita el hardening de la unit de arriba: `NoNewPrivileges` y un conjunto de capacidades vacío limitan lo que hace el propio proceso del agente, y no limitan lo que hace en su nombre un runtime al que pueda llegar.
 
 Donde esté disponible, prefiere un proxy de filtrado de solo lectura delante del socket: un servicio pequeño que expone `GET /containers/json` y rechaza cualquier otra solicitud. Da al agente acceso al socket del proxy y no al del runtime, y apunta `socket` hacia él. El agente no necesita nada más del runtime. Esta página no nombra ningún producto, y el agente no se probó con un proxy.
 
@@ -334,18 +334,18 @@ paths = ["system.slice/docker-*.scope"]
 enabled = true
 ```
 
-`sysora status` muestra lo que vio el servicio: un socket ausente se reporta como `not_present` y una conexión rechazada como `permission_denied`, en la nota de la fuente `cgroup`. `sysora doctor` se ejecuta como el usuario que lo escribe, así que te dice si ese usuario puede abrir el socket y no si puede hacerlo el servicio.
+`sysora status` muestra lo que vio el servicio: un socket ausente se reporta como `not_present` y una conexión rechazada como `permission_denied`, en la nota de la fuente `cgroup`. `sysora doctor` se ejecuta como el usuario que lo lanza, así que te dice si ese usuario puede abrir el socket y no si puede hacerlo el servicio.
 
 La consulta se ejecutó en un host de desarrollo, como un usuario normal del grupo `docker`, contra Docker con el driver de cgroup de systemd. `SupplementaryGroups=` junto con `DynamicUser=yes`, y la conexión a través de la unit reforzada (`ProtectSystem=strict`, `RestrictAddressFamilies=AF_UNIX`), no se ejecutaron, porque necesitan root en un host de prueba. **Verify** ambos. Para quitar el ajuste, borra el drop-in y define `enabled = false`.
 
 ### Sin acceso root {#without-root-access-1}
 
-La instalación a nivel de usuario también puede usar nombres. Tu usuario debe poder abrir el socket, lo que normalmente significa estar en el grupo `docker`, y ese es el mismo permiso equivalente a root. Un usuario que no está en el grupo ve `permission_denied` en la nota de la fuente `cgroup`, las series quedan sin nombre, y las demás series no se ven afectadas.
+La instalación como usuario normal también puede usar nombres. Tu usuario debe poder abrir el socket, lo que normalmente significa estar en el grupo `docker`, y ese es el mismo permiso equivalente a root. Un usuario que no está en el grupo ve `permission_denied` en la nota de la fuente `cgroup`, las series quedan sin nombre, y las demás series no se ven afectadas.
 
 ### Podman, contenedores y Kubernetes {#podman-containers-and-kubernetes}
 
 - **Podman.** El servicio de API de Podman ofrece un socket compatible con Docker. Define `socket` con su ruta. El agente quita la `/` inicial de los nombres de Docker y acepta los de Podman sin ella, pero esto se probó contra un servidor falso y no contra Podman, rootful o rootless. **Verify**.
-- **El agente en un contenedor.** El socket tiene que montarse en el contenedor, lo que le da al contenedor el mismo permiso equivalente a root, y `socket` es la ruta dentro del contenedor y no se desplaza por debajo de `paths.root`. Los comandos y los manifiestos de esta página no hacen esto. **Verify** antes de usarlo.
+- **El agente en un contenedor.** El socket tiene que montarse en el contenedor, lo que le da al contenedor el mismo permiso equivalente a root, y `socket` es la ruta dentro del contenedor y no se reubica bajo `paths.root`. Los comandos y los manifiestos de esta página no hacen esto. **Verify** antes de usarlo.
 - **Kubernetes.** Los nodos ejecutan runtimes CRI. Sus scopes se llaman como `cri-containerd-<id>.scope`, que el agente no consulta, y no habla el CRI. Las etiquetas siguen siendo la ruta del cgroup. Un comodín sigue seleccionando cgroups, pero la estructura bajo `kubepods.slice` depende de la versión de Kubernetes y del driver de cgroup, así que comprueba las rutas en tu nodo. **Verify**.
 
 ## Instalar un paquete de modelos {#installing-a-model-pack}
@@ -354,7 +354,7 @@ El release incluye un paquete de modelos, `sysora-trained`, con tres modelos Nan
 
 1. Pon el directorio donde apunta `models.dir`, `/usr/share/sysora/models` por defecto. `sysora models install <dir>` lo hace: verifica el paquete de modelos, copia el manifiesto y los archivos que lista, y comprueba la copia. Necesita un `models.dir` en el que el usuario pueda escribir, así que un usuario normal define `models.dir` como un directorio propio. Con `--force` reemplaza un paquete que ya esté allí y conserva el directorio antiguo como `<models.dir>.bak-YYYYMMDD-HHMMSS`.
 2. Compruébalo: `sysora models verify` compara todos los digests, y `sysora models list` muestra qué modelos se cargan dentro de `models.memory_budget_mb`. `models install` imprime la misma tabla.
-3. Reinicia el agente. La configuración y el paquete de modelos se leen una vez al arrancar, y recargar es Conceptual. No envíes `SIGHUP` para pedir una recarga: el agente no lo trata, y la señal termina el proceso.
+3. Reinicia el agente. La configuración y el paquete de modelos se leen una vez al arrancar, y recargar es Conceptual. No envíes `SIGHUP` para pedir una recarga: el agente no lo maneja, y la señal termina el proceso.
 
 `sysora doctor` y la línea `models` de `sysora status` muestran el resultado. Un paquete de modelos que falla una comprobación se rechaza y el agente sigue funcionando.
 
@@ -366,7 +366,7 @@ La detección del entorno funciona sin conexión. Lee archivos locales y variabl
 
 | Nube | Qué la identifica, en orden | Etiqueta |
 | --- | --- | --- |
-| AWS | El `sys_vendor` o el `bios_vendor` del DMI es `Amazon EC2`; o `product_version` o `product_name` menciona `amazon`; o `/sys/hypervisor/uuid` empieza por `ec2` (instancias Xen antiguas). Indicios más débiles cuando el DMI no dice nada: `AWS_EXECUTION_ENV` o `AWS_REGION`. | `cloud.provider=aws`, y `cloud.instance_id` cuando la asset tag de la placa contiene un identificador `i-` |
+| AWS | El `sys_vendor` o el `bios_vendor` del DMI es `Amazon EC2`; o `product_version` o `product_name` menciona `amazon`; o `/sys/hypervisor/uuid` empieza con `ec2` (instancias Xen antiguas). Indicios más débiles cuando el DMI no dice nada: `AWS_EXECUTION_ENV` o `AWS_REGION`. | `cloud.provider=aws`, y `cloud.instance_id` cuando la asset tag de la placa contiene un identificador `i-` |
 | Google Cloud | El `product_name` del DMI es `Google Compute Engine`, o el `sys_vendor` es `Google`. Un indicio más débil: `K_SERVICE`. | `cloud.provider=gcp` |
 | Azure | La asset tag fija del chasis de Azure en el DMI, o `sys_vendor` con `Microsoft Corporation` y `product_name` con `Virtual Machine`. Indicios más débiles: `CONTAINER_APP_NAME` o `WEBSITE_SITE_NAME`. | `cloud.provider=azure` |
 
@@ -376,7 +376,7 @@ Oracle Cloud, Hetzner, Alibaba Cloud, Vultr, DigitalOcean y OpenStack se reconoc
 
 Como no se obtiene nada de fuera, el agente no puede reportar la región, la zona, el tipo de instancia, los tags, ni la cuenta, el proyecto o la suscripción. El ID de instancia de AWS aparece solo cuando la plataforma lo pone en el DMI, y solo para AWS. Una VM cuyos datos de DMI están ocultos o son genéricos recibe el proveedor `unknown`. Aun así se reporta como máquina virtual cuando `/proc/cpuinfo` tiene el flag `hypervisor`. En ARM, donde `/proc/cpuinfo` no tiene una línea `flags`, la virtualización es `unknown`.
 
-En Kubernetes administrado, los nodos son VMs, así que la detección funciona a partir del DMI del nodo cuando el `/sys` del nodo está montado y `paths.sys` apunta a él, como en el DaemonSet. Sin ese mount, el pod lee el DMI de su propio `/sys`, que depende del runtime. **Verify** en nodos de EKS, GKE y AKS.
+En Kubernetes administrado, los nodos son VM, así que la detección funciona a partir del DMI del nodo cuando el `/sys` del nodo está montado y `paths.sys` apunta a él, como en el DaemonSet. Sin ese mount, el pod lee el DMI de su propio `/sys`, que depende del runtime. **Verify** en nodos de EKS, GKE y AKS.
 
 ## Probes de salud {#health-probes}
 
@@ -388,7 +388,7 @@ En Kubernetes administrado, los nodos son VMs, así que la detección funciona a
 | Docker | El `HEALTHCHECK` de la imagen: `sysora health` cada 30 segundos, con un timeout de 5 segundos, un periodo de inicio de 30 segundos y 3 reintentos. |
 | Kubernetes | Tres probes exec que ejecutan `/usr/local/bin/sysora health`. Startup: cada 5 segundos, 12 fallos permitidos. Liveness: cada 20 segundos, 3 fallos. Readiness: cada 10 segundos, 3 fallos. Cada uno tiene un timeout de 5 segundos. |
 
-Con el intervalo por defecto, un archivo de estado con más de 30 segundos de antigüedad está obsoleto. Un agente cuyo bucle se ha bloqueado falla sus probes a partir de entonces, y el kubelet reinicia el contenedor cuando el liveness probe ha fallado tres veces seguidas. El límite sigue el intervalo que el agente escribió en el archivo, así que cambiar `agent.interval` lo mueve. El probe y el agente deben leer el mismo `status.path`: conserva la ubicación por defecto, o pasa el mismo `--config` o `SYSORA_CONFIG` a ambos.
+Con el intervalo por defecto, un archivo de estado con más de 30 segundos de antigüedad está desactualizado. Un agente cuyo bucle se ha bloqueado falla sus probes a partir de entonces, y el kubelet reinicia el contenedor cuando el liveness probe ha fallado tres veces seguidas. El límite sigue el intervalo que el agente escribió en el archivo, así que cambiar `agent.interval` lo mueve. El probe y el agente deben leer el mismo `status.path`: conserva la ubicación por defecto, o pasa el mismo `--config` o `SYSORA_CONFIG` a ambos.
 
 El archivo de estado demuestra que el bucle gira. No demuestra que los sinks hayan entregado los registros. Los fallos de entrega aparecen como `sinks ... failing` en `sysora status`, como `agent.sink_errors_total` y como la regla por defecto `agent.sink_errors`.
 
@@ -398,7 +398,7 @@ Las metas están en [Observabilidad](observability.md#initial-targets-to-validat
 
 - El agente sin modelos: como máximo 100 MB de memoria residente.
 - Modelos: hasta otros 100 MB en total, como techo. El [ADR 0004](adr/0004-host-model-memory-budget.md) explica por qué.
-- Como máximo el 1% de un núcleo de media.
+- Como máximo el 1% de un núcleo en promedio.
 
 Los archivos de despliegue usan estos puntos de partida. Salen de las metas y no son mediciones:
 
@@ -447,7 +447,7 @@ Lee el [historial de cambios](../CHANGELOG.md) antes de actualizar.
 
 - **systemd.** Instala el binario nuevo sobre `/usr/bin/sysora`, reemplaza el paquete de modelos con `sudo sysora models install --force --config /etc/sysora/sysora.toml share/sysora/models` desde el tarball nuevo, y ejecuta `sudo systemctl restart sysora`. `--force` conserva el paquete que reemplaza como `/usr/share/sysora/models.bak-YYYYMMDD-HHMMSS`, que puedes eliminar cuando cargue el nuevo. Comprueba con `sysora doctor`.
 - **Docker.** Construye o descarga la imagen nueva, luego `docker rm -f sysora` y vuelve a ejecutarla con las mismas opciones.
-- **Kubernetes.** Define el tag nuevo en `deploy/kubernetes/kustomization.yaml` y ejecuta `kubectl apply -k deploy/kubernetes`. El DaemonSet hace el rolling update de un nodo cada vez. Síguelo con `kubectl -n sysora rollout status daemonset/sysora-agent`.
+- **Kubernetes.** Define el tag nuevo en `deploy/kubernetes/kustomization.yaml` y ejecuta `kubectl apply -k deploy/kubernetes`. El DaemonSet hace el rolling update de un nodo a la vez. Síguelo con `kubectl -n sysora rollout status daemonset/sysora-agent`.
 
 ## Desinstalación {#uninstalling}
 

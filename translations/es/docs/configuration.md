@@ -266,13 +266,13 @@ Las tasas y los porcentajes que dependen de la ronda anterior, como `cpu.usage_p
 | `include_fstypes` | array de cadenas | `ext2`, `ext3`, `ext4`, `xfs`, `btrfs`, `zfs`, `f2fs`, `vfat`, `exfat`, `ntfs`, `ntfs3`, `nfs`, `nfs4`, `cifs`, `fuseblk`, `virtiofs`, `overlay` | Solo se miden los mounts de estos tipos de sistema de archivos. |
 | `exclude_mount_prefixes` | array de cadenas | `/proc`, `/sys`, `/dev`, `/run/containerd`, `/run/docker`, `/var/lib/docker`, `/var/lib/containerd`, `/var/lib/kubelet/pods`, `/var/lib/kubelet/plugins`, `/tmp/containerd-mount*` | Se omiten los puntos de montaje iguales a una de estas rutas, o situados por debajo de ellas. Una entrada que termina en `*` coincide con todo punto de montaje que empieza con el texto anterior al asterisco, así que `/tmp/containerd-mount*` cubre los mounts temporales que containerd nombra con un número aleatorio. |
 | `max_mounts` | entero | `64` | Se miden como máximo este número de mounts. Los mounts que no se pueden leer no consumen estos cupos, y un tope que deja mounts sin examinar marca el recolector como degradado, con los recuentos. |
-| `probe_deadline` | duración | `"1s"` | Cuánto espera una ronda por un lote de llamadas `statvfs`, todas juntas. El primer lote contiene hasta `max_mounts` mounts. Cuando se omiten algunos, el lote siguiente toma tantos mounts como aún faltan e inicia un nuevo plazo, de modo que una ronda puede esperar varios plazos. Un mount que no responde a tiempo se reporta como colgado, no se vuelve a sondear mientras su llamada anterior siga bloqueada y se vuelve a medir en cuanto esa llamada regresa. |
+| `probe_deadline` | duración | `"1s"` | Cuánto espera una ronda por un lote de llamadas `statvfs`, todas juntas. El primer lote contiene hasta `max_mounts` mounts. Cuando se omiten algunos, el lote siguiente toma tantos mounts como aún faltan e inicia un nuevo plazo, de modo que una ronda puede esperar varios plazos. Un mount que no responde a tiempo se reporta como atascado, no se vuelve a sondear mientras su llamada anterior siga bloqueada y se vuelve a medir en cuanto esa llamada regresa. |
 
 Un dispositivo de bloque montado en varios lugares se mide una vez, en su primer mount.
 
 Los mounts temporales que containerd crea mientras trabaja con imágenes se omiten por defecto. En un host Docker observado durante un día, cuatro de ellos estuvieron montados como solo lectura durante unos diez minutos, y la regla `storage.read_only` generó un aviso por cada uno. Un sistema de archivos que es de solo lectura por diseño y no está cubierto por una exclusión, como una raíz de solo lectura de un contenedor, sigue generando ese aviso, porque la regla mira el estado del mount y no un cambio de estado.
 
-Un mount `overlay` distinto de `/` que el agente no puede leer se anota como `denied` en su propia serie, y el recolector no se marca como degradado. Un overlay responde a `statvfs` con las cifras del sistema de archivos que hay bajo su directorio superior (comprobado en un kernel Linux 7.0, montando un overlay en un namespace de usuario sin privilegios y comparando los dos resultados de `statfs`), y ese sistema de archivos tiene su propio mount. Un agente que no es root se encuentra con esto en los sistemas de archivos raíz de los contenedores cuando el runtime guarda su almacenamiento fuera del `/var/lib/docker` por defecto, que el `exclude_mount_prefixes` por defecto no cubre. Cualquier otro fallo, y un `/` denegado, siguen degradando el recolector.
+Un mount `overlay` distinto de `/` que el agente no puede leer se anota como `denied` en su propia serie, y el recolector no se marca como degradado. Un overlay responde a `statvfs` con las cifras del sistema de archivos que hay bajo su directorio superior (comprobado en un kernel Linux 7.0, montando un overlay en un namespace de usuario sin privilegios y comparando los dos resultados de `statfs`), y ese sistema de archivos tiene su propio mount. Un agente que no es root se encuentra con esto en los sistemas de archivos raíz de los contenedores cuando el runtime guarda su almacenamiento fuera del `/var/lib/docker` por defecto, una ubicación que el `exclude_mount_prefixes` por defecto no cubre. Cualquier otro fallo, y un `/` denegado, siguen degradando el recolector.
 
 ### `collectors.disk` {#collectorsdisk}
 
@@ -297,15 +297,15 @@ El recolector necesita cgroup v2. Si `<sys>/fs/cgroup/cgroup.controllers` no exi
 | Clave | Tipo | Por defecto | Significado |
 | --- | --- | --- | --- |
 | `include_self` | booleano | `true` | Medir el cgroup en el que corre el agente. Sus series llevan `cgroup="self"`. |
-| `paths` | array de cadenas | `[]` | Más cgroups que medir, como rutas por debajo de la raíz de cgroup v2, por ejemplo `"system.slice/docker.service"`. Cada serie lleva la ruta en la etiqueta `cgroup`. Un `*` dentro de un componente coincide con cualquier secuencia de caracteres, consulta [Comodines en rutas de cgroup](#wildcards-in-cgroup-paths). Una ruta con `..` se ignora. Una ruta sin `*` que no existe, o que no es un directorio, marca el recolector como degradado, consulta [Qué reporta el recolector de cgroup](#what-the-cgroup-collector-reports). |
+| `paths` | array de cadenas | `[]` | Más cgroups que medir, como rutas por debajo de la raíz de cgroup v2, por ejemplo `"system.slice/docker.service"`. Cada serie lleva la ruta en la etiqueta `cgroup`. Un `*` dentro de un componente coincide con cualquier secuencia de caracteres (consulta [Comodines en rutas de cgroup](#wildcards-in-cgroup-paths)). Una ruta con `..` se ignora. Una ruta sin `*` que no existe, o que no es un directorio, marca el recolector como degradado (consulta [Qué reporta el recolector de cgroup](#what-the-cgroup-collector-reports)). |
 | `max_cgroups` | entero | `16` | Se miden como máximo este número de cgroups, incluido el del propio agente. Cuando se seleccionan más, se conservan los primeros, en el orden de `paths` y por nombre dentro de un mismo comodín, y la ronda indica cuántos quedaron fuera. |
-| `names` | tabla | consulta [`collectors.cgroup.names`](#collectorscgroupnames) | Nombres de contenedores, desactivado por defecto. |
+| `names` | tabla | consulta [`collectors.cgroup.names`](#collectorscgroupnames) | Nombres de contenedores, desactivados por defecto. |
 
 #### Comodines en rutas de cgroup {#wildcards-in-cgroup-paths}
 
 Un `*` en una ruta representa cualquier secuencia de caracteres, incluida ninguna, dentro de un componente de la ruta. Nunca coincide con una barra `/`. No existe `**`, ni `?`, ni clase de caracteres, y un `?` o un `[` es un carácter normal. `system.slice/docker-*.scope` selecciona todo scope de contenedor que Docker crea con el driver de cgroup de systemd.
 
-- El patrón se expande contra el árbol de cgroups en ejecución en cada ronda. Un contenedor que arranca se mide desde la primera ronda que ve su directorio, y uno que desaparece deja de medirse, sin reiniciar.
+- El patrón se expande en cada ronda sobre el árbol de cgroups actual. Un contenedor que arranca se mide desde la primera ronda que ve su directorio, y uno que desaparece deja de medirse, sin reiniciar.
 - Solo coinciden los directorios, y un enlace simbólico no se sigue.
 - Las coincidencias de un patrón se ordenan por nombre, así que la selección sigue siendo la misma de una ronda a otra mientras nada cambie.
 - De un directorio se examinan como máximo 4096 entradas. El límite es fijo en el código. Un patrón que lo alcanza marca el recolector como degradado, consulta más abajo.
@@ -346,7 +346,7 @@ Los nombres de contenedores están desactivados por defecto. Cuando están activ
 
 El agente necesita permiso para conectarse al socket, y ese permiso es poderoso. Lee la sección Nombres de contenedores de [Despliegue](deployment.md) antes de activar esto.
 
-- **Qué se consulta.** Solo se considera el último componente de una etiqueta `cgroup`. Debe tener exactamente 64 caracteres hexadecimales en minúsculas, con un prefijo opcional `docker-` o `libpod-` y un sufijo opcional `.scope`: `system.slice/docker-<id>.scope` para Docker con el driver de cgroup de systemd, `machine.slice/libpod-<id>.scope` para Podman, o `docker/<id>` para el driver cgroupfs. Todo lo demás se queda sin consulta y sin nombre, entre ello `cri-containerd-<id>.scope`, `self` y `root`.
+- **Qué se consulta.** Solo se considera el último componente de una etiqueta `cgroup`. Debe tener exactamente 64 caracteres hexadecimales en minúsculas, con un prefijo opcional `docker-` o `libpod-` y un sufijo opcional `.scope`: `system.slice/docker-<id>.scope` para Docker con el driver de cgroup de systemd, `machine.slice/libpod-<id>.scope` para Podman, o `docker/<id>` para el driver cgroupfs. Todo lo demás se queda sin consulta y sin nombre, incluidos `cri-containerd-<id>.scope`, `self` y `root`.
 - **La petición.** Un único `GET /containers/json`, enviado como HTTP/1.0 con `Connection: close`. La respuesta se lee hasta el final de la conexión, y se rechaza una respuesta mayor de 4 MiB o con un estado distinto de 200. Solo se usan el `Id` y los `Names` de cada entrada. El agente no envía nada más y no cambia nada en el runtime.
 - **Nombres.** Un nombre solo se usa si coincide con `[A-Za-z0-9][A-Za-z0-9_.-]{0,127}`, porque los nombres vienen de fuera del agente. Primero se quita una barra inicial `/`, ya que Docker lista los nombres con ella, y se omite un nombre que aún contiene una barra `/`, de modo que nunca se elige un alias de link como `/db/alias`. Un contenedor cuyos nombres se rechazan todos, o que el runtime no lista, se queda sin nombre y no genera nota.
 - **La etiqueta.** El nombre se convierte en una segunda etiqueta, `container=<name>`, en todas las series de ese scope. La etiqueta `cgroup` sigue siendo la ruta y sigue siendo la identidad. Los nombres se resuelven antes de leer los scopes, así que la primera ronda ya los lleva cuando la consulta tiene éxito.
@@ -354,7 +354,7 @@ El agente necesita permiso para conectarse al socket, y ese permiso es poderoso.
 - **Caché y reintento.** Los nombres se guardan en caché por identificador de contenedor, y la entrada de un contenedor que ya no está seleccionado se descarta. Un scope que parece un contenedor y no tiene nombre provoca una consulta como máximo una vez por `retry`, y cuando todo scope tiene nombre el agente no hace ninguna conexión. Un contenedor al que se le cambia el nombre mientras corre conserva su primer nombre hasta que se recrea.
 - **Fallos.** Una consulta fallida nunca detiene el recolector. Los scopes se leen sin nombres, y la ronda lleva una degradación: `not_present` cuando el socket no existe o nadie escucha en él, `permission_denied` cuando el agente no puede abrirlo, `deadline_exceeded` cuando la consulta no terminó dentro de `timeout` o una consulta anterior sigue ejecutándose, `malformed` cuando la respuesta tiene un estado distinto de 200, no es JSON válido o es demasiado grande, y `faulted` para cualquier otro error. La nota se repite en cada ronda mientras un contenedor sigue sin nombre tras un fallo, y deja de aparecer cuando una consulta tiene éxito.
 - **Tiempo.** La consulta corre en un hilo propio, de vida corta, llamado `sysora-container-names`, así que un socket que acepta una conexión y nunca responde retrasa una ronda como máximo `timeout`. Solo existe uno de esos hilos a la vez: mientras no ha terminado, no se inicia un segundo y la ronda reporta `deadline_exceeded`. Una conexión que ni siquiera se puede abrir, porque la cola del socket está llena, puede mantener a ese hilo esperando, y se reporta en cada ronda hasta que termina.
-- **Runtimes.** El agente habla la API de Docker Engine. Se espera que la API compatible de Podman responda a la misma petición, lo que es **Verify**, consulta más abajo. Los runtimes CRI no se admiten: el agente no habla con containerd, CRI-O ni el kubelet, así que los scopes de un nodo de Kubernetes conservan la ruta del cgroup como única etiqueta.
+- **Runtimes.** El agente habla la API de Docker Engine. Se espera que la API compatible de Podman responda a la misma petición, lo que es **Verify** (consulta más abajo). Los runtimes CRI no se admiten: el agente no habla con containerd, CRI-O ni el kubelet, así que los scopes de un nodo de Kubernetes conservan la ruta del cgroup como única etiqueta.
 
 La consulta se ejecutó contra la API de Docker Engine en un host con el driver de cgroup de systemd y cgroup v2. La API compatible de Podman, Podman rootless y el driver cgroupfs solo están cubiertos por pruebas contra un servidor simulado. Compruébalos (**Verify**) antes de depender de ellos.
 
@@ -417,7 +417,7 @@ Para `kind = "file"`:
 
 ## `status` {#status}
 
-El agente reescribe el archivo de estado después de cada ronda, y una vez más cuando se detiene, con `running` en false. La escritura es atómica: un archivo temporal y luego un renombrado. `sysora status` lo imprime y `sysora health` lo lee. El informe nombra el proceso del agente en `pid`, y `sysora agent start` y `sysora stop` encuentran al agente a través de él, consulta [`agent stop` y `stop`](cli.md#agent-stop-and-stop).
+El agente reescribe el archivo de estado después de cada ronda, y una vez más cuando se detiene, con `running` en false. La escritura es atómica: un archivo temporal y luego un renombrado. `sysora status` lo imprime y `sysora health` lo lee. El informe nombra el proceso del agente en `pid`, y `sysora agent start` y `sysora stop` encuentran al agente a través de él (consulta [`agent stop` y `stop`](cli.md#agent-stop-and-stop)).
 
 | Clave | Tipo | Por defecto | Significado |
 | --- | --- | --- | --- |
@@ -456,11 +456,11 @@ Estas claves son las mismas para todos los tipos de regla.
 
 | Clave | Tipo | Por defecto | Significado |
 | --- | --- | --- | --- |
-| `id` | cadena | obligatorio en reglas de umbral, si no vacío (y rechazado) | Da nombre a la regla. Único dentro de su detector. Una regla personalizada con el id de una regla por defecto la reemplaza. |
-| `description` | cadena | obligatorio en reglas de umbral, si no vacío | El comienzo del resumen del hallazgo. Defínelo siempre. |
-| `metric` | cadena | obligatorio en reglas de umbral, si no vacío (y rechazado) | El nombre exacto de la métrica. |
+| `id` | cadena | obligatorio en reglas de umbral; en las demás, vacío (y rechazado) | Da nombre a la regla. Único dentro de su detector. Una regla personalizada con el id de una regla por defecto la reemplaza. |
+| `description` | cadena | obligatorio en reglas de umbral; en las demás, vacío | El comienzo del resumen del hallazgo. Defínelo siempre. |
+| `metric` | cadena | obligatorio en reglas de umbral; en las demás, vacío (y rechazado) | El nombre exacto de la métrica. |
 | `labels` | tabla de cadenas | `{}` | Solo se vigilan las series que llevan todas estas etiquetas, con estos valores. |
-| `domain` | cadena | obligatorio en reglas de umbral, si no `"other"` | `"memory"`, `"cpu"`, `"storage"`, `"network"`, `"kernel"`, `"container"`, `"agent"` o `"other"`. Los incidentes agrupan los hallazgos por dominio. |
+| `domain` | cadena | obligatorio en reglas de umbral; en las demás, `"other"` | `"memory"`, `"cpu"`, `"storage"`, `"network"`, `"kernel"`, `"container"`, `"agent"` o `"other"`. Los incidentes agrupan los hallazgos por dominio. |
 | `raise_after` | entero, al menos 1 | `3` | Rondas consecutivas que debe mantenerse la condición antes de que se genere el hallazgo. |
 | `clear_after` | entero, al menos 1 | `3` | Rondas silenciosas consecutivas antes de que se cierre el hallazgo, y antes de que una severidad menor reemplace a una mayor. |
 
@@ -481,7 +481,7 @@ Una regla de umbral compara el último valor con un límite.
 | `comparison` | cadena | obligatorio | `"above"` incumple el límite cuando el valor es mayor que él. `"below"` lo incumple cuando es menor. |
 | `warning` | número | ninguno | El límite de aviso. |
 | `critical` | número | ninguno | El límite crítico. |
-| `signal` | cadena | `"latest"` | `"latest"` compara el valor más reciente. `"delta"` compara la variación desde la ronda anterior, lo que sirve para contadores como `vm.oom_kills_total`. Un hallazgo de delta dice `rose by 1 (above 0)`, y su evidencia guarda la variación como `value` y el propio contador como `latest`. `"onset"` genera un hallazgo solo cuando una lectura está en una banda peor que la anterior, y luego dura mientras la lectura más reciente sigue más allá del límite, lo que sirve para una flag como `fs.read_only`. |
+| `signal` | cadena | `"latest"` | `"latest"` compara el valor más reciente. `"delta"` compara la variación desde la ronda anterior, lo que sirve para contadores como `vm.oom_kills_total`. Un hallazgo de delta dice `rose by 1 (above 0)`, y su evidencia guarda la variación como `value` y el propio contador como `latest`. `"onset"` genera un hallazgo solo cuando una lectura está en una banda peor que la anterior, y luego dura mientras la lectura más reciente sigue más allá del límite, lo que sirve para un indicador como `fs.read_only`. |
 
 Define `warning`, `critical` o ambos. Con ambos, deben estar ordenados para la comparación: para `"above"`, `warning` no está por encima de `critical`, y para `"below"`, `warning` no está por debajo de `critical`.
 
@@ -594,7 +594,7 @@ Una regla de cambio encuentra un nivel que se ha desplazado y sigue desplazado, 
 | Clave | Tipo | Por defecto | Significado |
 | --- | --- | --- | --- |
 | `baseline` | entero, al menos 10 | `60` | Puntos más antiguos que definen el nivel normal. |
-| `recent` | entero, al menos 2 | `12` | Puntos más recientes que se prueban contra él. |
+| `recent` | entero, al menos 2 | `12` | Puntos más recientes que se comparan con él. |
 | `drift` | número, al menos 0 | `0.5` | Desviación que se tolera en cada paso antes de que cuente. |
 | `warning_h` | número, mayor que 0 | `8.0` | Suma para un aviso. |
 | `critical_h` | número, mayor que 0 | `16.0` | Suma para un hallazgo crítico. No menor que `warning_h`. |
@@ -725,7 +725,7 @@ El agente inicia con 47 reglas: 39 reglas de umbral, 4 reglas de previsión y 4 
 | `agent.observers_disabled` | `agent.observers_disabled` | agent | 0 | ninguno | raise 1, clear 1 |
 | `agent.models_rejected` | `agent.models_rejected` | agent | 0 | ninguno | raise 1, clear 1 |
 
-`cpu.pressure` lee la fracción del intervalo en la que las tareas estuvieron paralizadas, porque la [primera medición](evaluation.md#first-measurement) mostró que el promedio de diez segundos del kernel tarda en subir. Las demás reglas de presión siguen leyendo el promedio del kernel y no se han medido.
+`cpu.pressure` lee la fracción del intervalo en la que las tareas estuvieron detenidas, porque la [primera medición](evaluation.md#first-measurement) mostró que el promedio de diez segundos del kernel tarda en subir. Las demás reglas de presión siguen leyendo el promedio del kernel y no se han medido.
 
 ### Reglas de previsión por defecto {#default-forecast-rules}
 

@@ -75,7 +75,7 @@ let mut agent =
 
 ### Como detector integrado {#as-a-built-in-detector}
 
-Agrega un módulo a `crates/observers` con el observador y un tipo de regla. El tipo de regla deriva `Deserialize` con `deny_unknown_fields` e implementa `Rule`, cuyo método `validate` rechaza los valores incorrectos. Agrega una sección para él en `ObserversConfig` e incluye el observador en `ObserversConfig::pipeline`. Un detector que vigila muchas series debe guardar su estado en un `Episodes`, que le da la histéresis que se describe más abajo.
+Agrega un módulo a `crates/observers` con el observador y un tipo de regla. El tipo de regla deriva `Deserialize` con `deny_unknown_fields` e implementa `Rule`, cuyo método `validate` rechaza los valores incorrectos. Agrega una sección para él en `ObserversConfig` e incluye el observador en `ObserversConfig::pipeline`. Un detector que vigila muchas series debería guardar su estado en un `Episodes`, que le da la histéresis que se describe más abajo.
 
 Un observador informa un estado, no un evento. Un buen observador emite `Raised` cuando empieza una condición, `Updated` cuando cambia su severidad y `Cleared` cuando termina, y no emite nada entre una cosa y otra. El pipeline recuerda los hallazgos abiertos de cada observador, y así es como puede cerrarlos si el observador se desactiva.
 
@@ -96,7 +96,7 @@ Un hallazgo dice que algo de una serie necesita atención.
 | `evidence` | Los números que respaldan el hallazgo, como `value` y `threshold`, en un mapa de nombre a número. |
 | `windows` | La ventana de cada serie en la que se apoya el veredicto, que se omite cuando no hay ninguna. Cada entrada nombra la serie (`metric` y `labels`), el instante de su primer y de su último punto (`from` y `to`, en milisegundos Unix) y el número de `points`. |
 
-Una regla de umbral lee un punto, o dos para un delta. Una regla de previsión, de anomalía o de cambio lee toda la ventana que ajusta o compara, y un modelo enumera una ventana por serie de entrada, en el orden de sus features. Una ventana nunca cruza una interrupción de su serie. Cuando un reseteo de contador o un salto del reloj cortó la serie y se dejaron fuera puntos más antiguos, la ventana lleva `bounded_by`, con el `at` y el `reason` de esa interrupción, para que el lector pueda saber que no se usó el historial anterior. Un hallazgo que se cierra porque su serie dejó de informar no tiene ventana, porque no se evaluó nada. Las ventanas dicen de dónde salió el veredicto. No dicen que las entradas estuvieran sanas, y un hallazgo todavía no enumera una entrada cuyo recolector estaba degradado o denegado.
+Una regla de umbral lee un punto, o dos para un delta. Una regla de previsión, de anomalía o de cambio lee toda la ventana que ajusta o compara, y un modelo enumera una ventana por serie de entrada, en el orden de sus features. Una ventana nunca cruza una interrupción de su serie. Cuando un reinicio de contador o un salto del reloj cortó la serie y se dejaron fuera puntos más antiguos, la ventana lleva `bounded_by`, con el `at` y el `reason` de esa interrupción, para que el lector pueda saber que no se usó el historial anterior. Un hallazgo que se cierra porque su serie dejó de informar no tiene ventana, porque no se evaluó nada. Las ventanas dicen de dónde salió el veredicto. No dicen que las entradas estuvieran sanas, y un hallazgo todavía no enumera una entrada cuyo recolector estaba degradado o denegado.
 
 La identidad de un hallazgo es `observer/rule/series`, por ejemplo `threshold/storage.filesystem_full/fs.used_percent{device="/dev/vda1",fstype="ext4",mount="/"}`. Una regla sobre una métrica con etiquetas mantiene un hallazgo por serie.
 
@@ -111,7 +111,7 @@ stateDiagram-v2
 
 ### La histéresis cuenta rondas {#hysteresis-counts-rounds}
 
-Una condición tiene que mantenerse durante varias rondas antes de que aparezca un hallazgo, y tiene que haber desaparecido durante varias rondas antes de que se cierre. Así se evita que una sola ronda ruidosa dispare y cierre una alerta. Los conteos son en rondas, no en segundos: con el intervalo por defecto de 10 segundos, `raise_after = 3` equivale a treinta segundos.
+Una condición tiene que mantenerse durante varias rondas antes de que aparezca un hallazgo, y tiene que haber desaparecido durante varias rondas antes de que se cierre. Así se evita que una sola ronda ruidosa dispare y cierre una alerta. Los conteos se miden en rondas, no en segundos: con el intervalo por defecto de 10 segundos, `raise_after = 3` equivale a treinta segundos.
 
 - **Disparar.** La condición debe mantenerse durante `raise_after` rondas consecutivas. Una ronda tranquila reinicia la cuenta.
 - **Elevar.** Una severidad mayor se informa de inmediato, como `updated`.
@@ -146,7 +146,7 @@ Una ronda tranquila y una ronda sin datos son cosas distintas, y los detectores 
 | Insuficiente | La serie tiene menos puntos de los que necesita la regla desde que empezó o desde su última interrupción | El episodio se congela |
 | No disponible | El punto más reciente es más antiguo que `max_age`, o el modelo falló | El episodio se congela |
 
-Un episodio congelado no se dispara, ni se reduce ni se cierra, y su cuenta para disparar ni avanza ni se reinicia. Por eso un recolector detenido o un reseteo de contador no pueden cerrar un hallazgo real, y los datos desactualizados no pueden disparar uno. Si la serie nunca vuelve, sale del almacén tras `store.stale_after` y el hallazgo se cierra como "stopped reporting". Una tendencia cuyo ajuste es demasiado débil para una previsión cuenta como evaluada, porque el observador sí la juzgó. El observador de modelo congela su episodio de la misma manera y no publica ninguna puntuación cuando a una feature le falta una ventana completa.
+Un episodio congelado no se dispara, ni se reduce ni se cierra, y su cuenta para disparar ni avanza ni se reinicia. Por eso un recolector detenido o un reinicio de contador no pueden cerrar un hallazgo real, y los datos desactualizados no pueden disparar uno. Si la serie nunca vuelve, sale del almacén tras `store.stale_after` y el hallazgo se cierra como "stopped reporting". Una tendencia cuyo ajuste es demasiado débil para una previsión cuenta como evaluada, porque el observador sí la juzgó. El observador de modelo congela su episodio de la misma manera y no publica ninguna puntuación cuando a una feature le falta una ventana completa.
 
 El pipeline suma los resultados por observador, y `sysora status` los muestra como `EVALUATED`, `INSUFFICIENT` y `UNAVAILABLE`.
 
@@ -241,7 +241,7 @@ std = 3.0
 - La salida de la red es una única puntuación de riesgo en `[0, 1]`. `thresholds` la convierten en hallazgos de aviso y críticos.
 - `interval_ms` es opcional. Es el tiempo entre dos lecturas, en milisegundos, que es el intervalo con el que se entrenó el modelo. Cuando está definido, el agente rechaza el modelo a menos que `agent.interval` sea el mismo número de milisegundos, y en un replay el intervalo es el del trace. Un modelo sin él se carga con cualquier intervalo. `sysora-ml train` siempre lo escribe, a partir de los traces. Un agente que no conoce la clave la ignora, como hace con cualquier clave desconocida.
 - `file` debe ser un nombre de archivo simple. Se rechaza un manifiesto que nombre una ruta, un directorio padre o una ruta absoluta.
-- Las claves desconocidas se ignoran para que los paquetes más nuevos todavía abran en agentes más antiguos. Las arquitecturas desconocidas se rechazan por modelo, no por paquete.
+- Las claves desconocidas se ignoran para que los paquetes más nuevos todavía se puedan abrir en agentes más antiguos. Las arquitecturas desconocidas se rechazan por modelo, no por paquete.
 
 El manifiesto agrega algunos detalles que el formato deja implícitos:
 
@@ -278,7 +278,7 @@ Un modelo cargado se convierte en un `ModelObserver`. En cada ronda reúne los `
 
 - La puntuación es la serie `model.score`, un gauge con la unidad `ratio` y la etiqueta `model` definida como el id del modelo. Se limita a `[0, 1]`. Una red que falla o produce un valor que no es finito produce un fallo leve y ninguna puntuación.
 - La puntuación se compara con los `thresholds` del manifiesto: igual o por encima de `critical` es crítico, igual o por encima de `warning` es un aviso. Luego pasa por la histéresis, con disparo tras 2 rondas y cierre tras 3, como cualquier otra serie.
-- El hallazgo tiene `observer` definido como `model`, `rule` definido como el id del modelo y el asunto `model.score{model="<id>"}`. Su evidencia contiene `score`, `warning` y `critical`, y sus ventanas nombran los puntos de cada serie de entrada que leyó la red. En el archivo de estado el observador se llama `model:<id>`.
+- El hallazgo tiene `observer` definido como `model`, `rule` definido como el id del modelo y el sujeto `model.score{model="<id>"}`. Su evidencia contiene `score`, `warning` y `critical`, y sus ventanas nombran los puntos de cada serie de entrada que leyó la red. En el archivo de estado el observador se llama `model:<id>`.
 - La puntuación es una serie como cualquier otra, guardada en el almacén. Una regla de umbral, de previsión, de anomalía o de cambio puede vigilarla, como en [Vigilar la puntuación de un modelo](configuration.md#watching-a-model-score).
 
 ## Cómo se entrena y se exporta un modelo {#how-a-model-is-trained-and-exported}
@@ -287,7 +287,7 @@ Un modelo llega a un paquete en estos pasos. El paquete `sysora-ml` implementa l
 
 1. **Formular la pregunta.** Un modelo, un dominio, una puntuación en `[0, 1]` para una pregunta como "¿el comportamiento de la memoria es anormal?".
 2. **Recolectar ventanas etiquetadas.** Graba ejecuciones con el [grabador](recording.md) mientras se inyecta un fallo, o en un host que tenga incidentes reales. `sysora-ml train` reproduce cada trace por las reglas de ventana del agente y etiqueta cada ventana con una de dos [reglas](training.md#labels): un nivel que una serie alcanza dentro de un horizonte, o la línea de tiempo de fallos de la ejecución. El Lab existe como dos scripts que inyectan cuatro fallos ([hacer una ejecución](evaluation.md#making-a-run)). El Lab aislado y los datasets curados están planeados para la v0.2 en la [hoja de ruta](roadmap.md), y todavía no existen.
-3. **Elegir las features y la normalización.** Las series y las etiquetas son las flags `--feature` y la `window` es `--window`. La `mean` y la `std` de cada feature se calculan solo en las ejecuciones de entrenamiento, y el agente recorta el valor normalizado a ±10, como hace el trainer.
+3. **Elegir las features y la normalización.** Las series y las etiquetas son las opciones `--feature` y la `window` es `--window`. La `mean` y la `std` de cada feature se calculan solo en las ejecuciones de entrenamiento, y el agente recorta el valor normalizado a ±10, como hace el trainer.
 4. **Entrenar una red pequeña.** Un perceptrón multicapa con capas ocultas relu o tanh, que termina en una única salida con una sigmoide, entrenado con numpy, con ejecuciones completas reservadas para validación y prueba. No hace falta nada más para entrenarlo, y numpy es un extra opcional.
 5. **Comparar con los baselines.** El informe puntúa el modelo sobre las ejecuciones reservadas junto a dos baselines que no necesitan entrenamiento, el último valor y la tendencia, y avisa cuando el modelo no supera al mejor de los dos. Esa es la condición del [ADR 0006](adr/0006-ship-small-models-with-the-install.md) y la pregunta de investigación de [vision.md](vision.md). Superar los baselines con los datos de un solo host no es lo mismo que superar a los observadores estadísticos del agente en una flota, y el [informe](training.md#the-report) dice lo que no puede mostrar.
 6. **Exportar y verificar.** El trainer escribe los tensores con el layout de arriba, construye el manifiesto con sus digests y comprueba el paquete. El paquete `sysora-ml` serializa safetensors `f32` de forma determinista, contiene un perceptrón de referencia, construye y verifica paquetes, y tiene una prueba de contrato que hace que el loader de Rust y el lado de Python coincidan en los mismos bytes, dentro de `1e-5`. Esa prueba cubre un paquete fijo y no cada paquete que se entrena.

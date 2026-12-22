@@ -143,7 +143,7 @@ Cada control tiene un identificador en los [requisitos](#security-requirements) 
 | ID | Amenaza | Adversario | Controles | Residual |
 |---|---|---|---|---|
 | T20 | Un crate o artefacto de release malicioso o vulnerable | V8 | SR-16, SR-32 | Un fallo que ningún escáner conoce todavía |
-| T21 | Un modelo alterado, o un archivo de modelo que explota el loader | V8, V4 | SR-33 | Un bug del loader explotado por un archivo con un hash válido que era malicioso desde el principio |
+| T21 | Un modelo alterado, o un archivo de modelo que explota el cargador | V8, V4 | SR-33 | Un bug del cargador explotado por un archivo con un hash válido que era malicioso desde el principio |
 | T22 | Un servidor MCP malicioso o comprometido, o que gana herramientas después de la aprobación | V4 | SR-13, SR-20, SR-34 | Igual que T3 |
 | T23 | Una dependencia descargada en un sandbox es hostil (confusión, typosquatting) | V3, V4 | SR-11, SR-35 | Un paquete hostil en un registro incluido en la lista de permitidos |
 
@@ -153,7 +153,7 @@ Cada control tiene un identificador en los [requisitos](#security-requirements) 
 |---|---|---|---|---|
 | T24 | Un bucle o un atacante quema tokens, tiempo o dinero | V2, V3, V7 | SR-14, SR-36 | El propio presupuesto, que es la pérdida que se acepta |
 | T25 | Una caída del proveedor hace que se recurra a un proveedor de respaldo más débil que nunca debía ver los datos | V4, V7 | SR-17, SR-37 | Ninguno, si la lista de respaldo es explícita |
-| T26 | Una tormenta de incidentes se convierte en una tormenta de inferencia | V2 | SR-14, SR-38 | Demora en la cola |
+| T26 | Una tormenta de incidentes se convierte en una tormenta de inferencia | V2 | SR-14, SR-38 | Retraso en la cola |
 | T27 | Un host hostil o defectuoso inunda el Hub | V5, V2 | SR-39 | Agotamiento de la parte de cuota del propio host |
 
 ### Plano del host y datos {#host-plane-and-data}
@@ -174,14 +174,14 @@ Cada control tiene un identificador en los [requisitos](#security-requirements) 
 
 ## Requisitos de seguridad {#security-requirements}
 
-Cada requisito es algo que una prueba puede reprobar. Las pruebas se enumeran después de la tabla.
+Cada requisito es algo cuyo incumplimiento puede hacer fallar una prueba. Las pruebas se enumeran después de la tabla.
 
 | ID | Requisito |
 |---|---|
 | SR-1 | Denegar por defecto. Una herramienta se ejecuta solo con una concesión explícita emitida para la tarea, y una concesión expira |
 | SR-2 | Los argumentos de un modelo se analizan según un esquema tipado antes de cualquier autorización o ejecución. El texto del modelo nunca se pasa a un intérprete |
 | SR-3 | Todo acceso a archivos pasa por un handle de capacidad asociado a una raíz y no puede salir de ella |
-| SR-4 | Una concesión que tiene una tarea solo puede restringirse cuando se delega trabajo, nunca ampliarse |
+| SR-4 | Una concesión asignada a una tarea solo puede restringirse cuando se delega trabajo, nunca ampliarse |
 | SR-5 | El contenido no confiable nunca se coloca en el canal de instrucciones del sistema o del desarrollador. Viaja en campos de datos, marcado como no confiable |
 | SR-6 | Una credencial es una referencia. No está en el contexto del modelo, en los valores de configuración, en los logs ni en los registros de auditoría |
 | SR-7 | El motor de políticas y el ejecutor deciden sin leer el texto del modelo. Validan parámetros tipados contra catálogos cerrados |
@@ -203,7 +203,7 @@ Cada requisito es algo que una prueba puede reprobar. Las pruebas se enumeran de
 | SR-23 | Los parámetros de acción son enumeraciones, rangos e identificadores. No son cadenas libres que se concatenan en comandos |
 | SR-24 | El ejecutor opera como un usuario dedicado, con las capacidades que necesita su catálogo de acciones y ninguna otra. No ofrece shell |
 | SR-25 | El backend del sandbox se elige según el riesgo de la tarea, y cada backend tiene una suite de pruebas de escape publicada |
-| SR-26 | El contenido se escanea en busca de secretos y datos personales, que se ocultan antes de que entre en el contexto de un modelo, en un registro o en una entrada de auditoría |
+| SR-26 | El contenido se escanea en busca de secretos y datos personales, que se enmascaran antes de que entre en el contexto de un modelo, en un registro o en una entrada de auditoría |
 | SR-27 | Cada proveedor tiene una clase de datos. El contenido por encima de la clase de un proveedor no se le envía |
 | SR-28 | El acceso a la red de las herramientas está desactivado por defecto y, cuando se concede, pasa por una lista de permitidos |
 | SR-29 | Los procesos que guardan credenciales desactivan los core dumps, ponen a cero los secretos tras usarlos y se niegan a iniciar con archivos de credenciales que otros pueden leer |
@@ -246,7 +246,7 @@ Un cambio que agrega una herramienta, un proveedor, un backend de sandbox o una 
 ## Supuestos y cuestiones abiertas {#assumptions-and-open-issues}
 
 - Se confía en el kernel, en el hardware y en la propia estación de trabajo del operador. Root en un host monitoreado burla el agente de ese host, y el diseño limita a ese host lo que un atacante gana con ello.
-- Un proveedor de modelos puede leer lo que se le envía. Las clases de datos y la ocultación reducen lo que se envía. No cambian lo que puede leer.
+- Un proveedor de modelos puede leer lo que se le envía. Las clases de datos y el enmascaramiento reducen lo que se envía. No cambian lo que puede leer.
 - La inyección de prompts no tiene hoy una defensa completa. El diseño apuesta por límites de capacidad, validación en código, aprobaciones y verificación, y el corpus de inyección mide hasta qué punto eso se sostiene.
 - Landlock, seccomp y los namespaces de usuario dependen del kernel y de su configuración. Un host sin ellos recibe un sandbox más débil, y ese estado más débil se informa, nunca se oculta.
 - Abierto: la elección de los backends de sandbox y de sus suites de escape, el lenguaje de políticas, la forma de la procedencia de los argumentos de SR-18, la custodia de la clave de auditoría, y si un segundo aprobador es obligatorio para algunas acciones. Cada uno necesita un ADR antes del código que depende de él.

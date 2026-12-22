@@ -10,11 +10,11 @@ El agente de la v0.1 es de solo lectura, y no hay nada en él que autorizar.
 
 - Tiene el comportamiento de L0 Observar y, con el detector de previsión, de L1 Predecir. No puede recomendar ni ejecutar nada, así que no tiene ningún ajuste de autonomía.
 - No abre ningún puerto, no hace ninguna llamada de red y no necesita ninguna capacidad. La unit de systemd y la imagen del contenedor lo ejecutan como un usuario sin privilegios. Escribe su archivo de estado, sus registros y sus logs, y nada más.
-- Un ajuste opcional agrega un permiso. `collectors.cgroup.names`, desactivado por defecto, hace que el agente envíe una solicitud de lectura al socket Unix de un runtime de contenedores. El acceso al socket de Docker equivale a root en el host, así que actívalo solo donde aceptes eso, y prefiere un proxy de filtrado de solo lectura. Los nombres devueltos son entrada no confiable: solo se acepta `[A-Za-z0-9][A-Za-z0-9_.-]{0,127}`, la respuesta se limita a 4 MiB y la consulta tiene un límite de tiempo. Consulta [Nombres de contenedor](deployment.md#container-names).
+- Un ajuste opcional agrega un permiso. `collectors.cgroup.names`, desactivado por defecto, hace que el agente envíe una solicitud de lectura al socket Unix de un runtime de contenedores. El acceso al socket de Docker equivale a root en el host, así que actívalo solo donde aceptes eso, y prefiere un proxy de filtrado de solo lectura. Los nombres devueltos son entrada no confiable: solo se acepta `[A-Za-z0-9][A-Za-z0-9_.-]{0,127}`, la respuesta se limita a 4 MiB y la consulta tiene un límite de tiempo. Consulta [Nombres de contenedores](deployment.md#container-names).
 - La unit de systemd y el DaemonSet de Kubernetes lo refuerzan aún más. [Despliegue](deployment.md) lista los ajustes, y [Trade-offs de seguridad de los mounts del host](deployment.md#security-trade-offs-of-host-mounts) describe la exposición que exige observar un nodo desde un pod.
 - Un paquete de modelos se comprueba antes de usarse. El agente verifica el digest SHA-256 de cada archivo de pesos antes de leer un peso, aplica un presupuesto de memoria y rechaza un modelo que no supere una de las dos comprobaciones, sin dejar de funcionar. Consulta [El paquete de modelos](observers.md#the-model-pack).
 - La configuración rechaza las claves que no conoce, así que una clave relevante para la seguridad escrita mal falla al arrancar en lugar de ignorarse ([ADR 0009](adr/0009-toml-configuration.md)).
-- Recolecta números de procfs, sysfs y cgroup v2. No lee cuerpos de solicitud, logs ni líneas de comandos de procesos. Con los nombres de contenedores activados, la respuesta del runtime sí contiene el comando y las etiquetas de cada contenedor: el agente la lee en memoria, conserva el identificador y los nombres, y no escribe el resto en los logs ni lo graba. Las etiquetas de las series llevan nombres tomados del host, como puntos de montaje, nombres de dispositivos y de interfaces, rutas de cgroup, nombres de contenedores cuando los activas y el nombre del host, y los registros también los llevan. No hay ocultación. Si esos nombres son sensibles en tus hosts, trata los registros como sensibles.
+- Recolecta números de procfs, sysfs y cgroup v2. No lee cuerpos de solicitud, logs ni líneas de comandos de procesos. Con los nombres de contenedores activados, la respuesta del runtime sí contiene el comando y las etiquetas de cada contenedor: el agente la lee en memoria, conserva el identificador y los nombres, y no escribe el resto en los logs ni lo graba. Las etiquetas de las series llevan nombres tomados del host, como puntos de montaje, nombres de dispositivos y de interfaces, rutas de cgroup, nombres de contenedores cuando los activas y el nombre del host, y los registros también los llevan. No hay enmascaramiento. Si esos nombres son sensibles en tus hosts, trata los registros como sensibles.
 
 El resto de esta página es el diseño de las partes que no existen.
 
@@ -56,7 +56,7 @@ El ejecutor es un componente separado, con privilegios mínimos. Hace cumplir:
 - validación de identidad,
 - precondiciones,
 - idempotencia,
-- límites de frecuencia,
+- límites de tasa,
 - bloqueos por servicio,
 - límites de radio de impacto,
 - ventanas de cambio,
@@ -120,7 +120,7 @@ Sysora puede ayudar con las regresiones, pero nunca edita producción directamen
 5. Generar un parche; ejecutar pruebas unitarias, de integración y de carga, además de análisis estático; comparar los resultados.
 6. Abrir un pull request con las evidencias.
 
-La revisión humana y el CI/CD existente gobiernan el merge y el deploy. Restringe la red y los permisos del sandbox, y trata los scripts de build como no confiables. Si un LLM compacto es insuficiente para un bug complejo, permite una escalada configurable o abstente.
+La revisión humana y el CI/CD existente controlan el merge y el deploy. Restringe la red y los permisos del sandbox, y trata los scripts de build como no confiables. Si un LLM compacto es insuficiente para un bug complejo, permite una escalada configurable o abstente.
 
 ## Seguridad del Hub y del transporte {#hub-and-transport-security}
 
@@ -128,16 +128,16 @@ La revisión humana y el CI/CD existente gobiernan el merge y el deploy. Restrin
 - Identidad, revocación y autenticación por host.
 - **Aislamiento de tenants.**
 - Reintentos idempotentes y colas acotadas para limitar el abuso del pipeline.
-- Los webhooks, Slack, Teams y el correo electrónico son opcionales y exigen autenticación, reintentos y ocultación.
+- Los webhooks, Slack, Teams y el correo electrónico son opcionales y exigen autenticación, reintentos y enmascaramiento.
 
 ## Privacidad {#privacy}
 
-Conceptual. El agente no tiene una tabla `[privacy]` y rechaza una. No envía nada porque no hace ninguna llamada de red, y no oculta nada porque no recolecta texto libre.
+Conceptual. El agente no tiene una tabla `[privacy]` y rechaza una. No envía nada porque no hace ninguna llamada de red, y no enmascara nada porque no recolecta texto libre.
 
 - **Sin envío externo por defecto** (`privacy.external_upload = false`).
-- Ocultación de secretos activada por defecto (`privacy.redact_secrets = true`).
+- Enmascaramiento de secretos activado por defecto (`privacy.redact_secrets = true`).
 - No se capturan cuerpos de solicitud ni payloads sensibles por defecto.
-- El Reasoner se configura en el Hub. Un endpoint fuera de la red del propio usuario es un opt-in explícito, y la evidencia del incidente pasa por una ocultación antes de enviarse. Una API de LLM externa se usa solo cuando se configura de forma explícita.
+- El Reasoner se configura en el Hub. Un endpoint fuera de la red del propio usuario es un opt-in explícito, y la evidencia del incidente se enmascara antes de enviarse. Una API de LLM externa se usa solo cuando se configura de forma explícita.
 
 ## Seguridad de la distribución {#distribution-security}
 
@@ -153,7 +153,7 @@ Implementado en la v0.1: el manifiesto de hashes y su comprobación, y un agente
 
 ## Configuración por defecto Illustrative {#illustrative-default-configuration}
 
-Conceptual. Esto es una ilustración de los valores seguros por defecto que se pretenden, no un esquema definitivo. El esbozo anterior usaba YAML. El agente lee TOML, así que se muestra en TOML:
+Conceptual. Esto es una ilustración de los valores seguros por defecto previstos, no un esquema definitivo. El esbozo anterior usaba YAML. El agente lee TOML, así que se muestra en TOML:
 
 ```toml conceptual
 [agent]
@@ -203,4 +203,4 @@ La referencia completa es [Configuración](configuration.md).
 - Escape del sandbox al compilar o probar código no confiable.
 - Denegación de servicio por tormentas de incidentes o por agotamiento de la inferencia.
 
-Estos deben ampliarse en un modelo de amenazas dedicado y cubrirse con pruebas de seguridad antes de que se distribuya cualquier capacidad L3/L4.
+Estos deberían ampliarse en un modelo de amenazas dedicado y cubrirse con pruebas de seguridad antes de que se distribuya cualquier capacidad L3/L4.

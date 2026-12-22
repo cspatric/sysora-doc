@@ -87,7 +87,7 @@ Desde Rust, `sysora_agent::replay(config, reader, sink)` hace lo mismo, y `Agent
 
 ### Qué se garantiza {#what-is-guaranteed}
 
-Un trace reproducido con la configuración con la que se grabó da los registros que produjo el agente en ejecución: los mismos hallazgos, los mismos incidentes, el mismo identificador de arranque y los mismos números de secuencia. Hacer el replay de un trace tres veces da una salida idéntica byte a byte. Ambas garantías son pruebas: `replaying_a_recorded_run_reproduces_its_records_exactly` y `replaying_three_times_gives_byte_identical_output` en `crates/agent/tests/recording.rs`.
+Un trace reproducido con la configuración con la que se grabó da los registros que produjo el agente en ejecución: los mismos hallazgos, los mismos incidentes, el mismo identificador de arranque y los mismos números de secuencia. Hacer el replay de un trace tres veces da una salida idéntica byte a byte. Ambas están cubiertas por pruebas: `replaying_a_recorded_run_reproduces_its_records_exactly` y `replaying_three_times_gives_byte_identical_output` en `crates/agent/tests/recording.rs`.
 
 La garantía se sostiene porque el análisis depende solo de las muestras, los tiempos y la configuración. Se rompería si un observador leyera el reloj o una fuente aleatoria, y son las pruebas las que lo detectarían.
 
@@ -109,7 +109,7 @@ Un trace está formado por líneas JSON. Hay tres tipos de línea, que se distin
 
 Unas pocas reglas sostienen el formato:
 
-- Un archivo es un **segmento**: las rondas de una ejecución, que empieza con un encabezado. Cuando un archivo pasaría de `max_bytes`, el grabador lo rota y empieza el siguiente con un nuevo encabezado y declaraciones de series nuevas, de modo que cualquier archivo se pueda reproducir por sí solo, desde un almacén vacío. Una ejecución nueva siempre empieza un archivo nuevo.
+- Un archivo es un **segmento**: las rondas de una ejecución, que empieza con un encabezado. Cuando un archivo fuera a pasar de `max_bytes`, el grabador lo rota y empieza el siguiente con un nuevo encabezado y declaraciones de series nuevas, de modo que cualquier archivo se pueda reproducir por sí solo, desde un almacén vacío. Una ejecución nueva siempre empieza un archivo nuevo.
 - Un valor que no es finito no se escribe. El número de valores omitidos está en el estado. El almacén también lo habría rechazado.
 - Un diccionario de más de 65.536 series se declara de nuevo desde el número 0. Un lector trata una línea de serie con un número ya conocido como una redefinición.
 - Los valores de punto flotante se escriben en su forma exacta más corta, de modo que un valor se lee de vuelta con los mismos 64 bits.

@@ -58,13 +58,13 @@ Ordenados por valor diagnóstico por costo, que es el criterio de la [hoja de ru
 - **Los bugs de detección se esconden en los detalles.** Una detección de solo lectura que pasó por alto las opciones del superbloque, gauges de memoria que quedaban un 2,3% por debajo porque los kilobytes se leían como 1000 bytes (issue 19726 de Vector). Cada métrica necesita una fórmula documentada y una prueba contra la documentación del kernel, que es lo que hizo la [auditoría de corrección](gap-analysis.md#metric-correctness).
 - **Los buffers sin límite fallan despacio.** El buffer en disco de Telegraf hizo crecer la memoria residente de 140 MB a 17,8 GB mientras un output rechazaba puntos (issue 17946). Cada cola de Sysora tiene un límite y una política de descarte.
 - **Una recarga no debe cambiar disponibilidad por actualidad.** Alloy conserva la última configuración válida cuando falla una recarga.
-- **La cardinalidad pasa factura tarde.** Fluent Bit siguió reportando interfaces de red que ya habían desaparecido hasta la versión 5.1.2. Sysora ya elimina las series obsoletas y limita su número, y los [presupuestos](budgets.md#the-governor) agregan cuotas.
+- **La cardinalidad pasa factura tarde.** Fluent Bit siguió reportando interfaces de red que ya habían desaparecido hasta la versión 5.1.2. Sysora ya elimina las series desactualizadas y limita su número, y los [presupuestos](budgets.md#the-governor) agregan cuotas.
 
 ## Productos de monitoreo con agente {#monitoring-products-with-an-agent}
 
 | Proyecto | Licencia | Qué importa para Sysora |
 |---|---|---|
-| Netdata | Agente bajo GPL-3.0 o posterior, dashboards bajo una licencia que prohíbe modificaciones, Cloud cerrado | Recolección por segundo con descubrimiento automático. Aprendizaje automático por métrica con k-means (k=2), 18 modelos, cada uno entrenado a lo largo de 6 horas, con un modelo nuevo cada 3 horas. El bit de anomalía solo se activa si todos los modelos coinciden, se almacena con cada muestra, y las tasas de anomalía alimentan un evento a nivel de nodo. Según la propia documentación del proyecto, el aprendizaje automático no cambia las transiciones de alerta. Las afirmaciones de costo son cifras del proveedor (unos 18 KB por métrica, unos pocos por ciento de un núcleo con 10.000 métricas), y los usuarios reportan más |
+| Netdata | Agente bajo GPL-3.0 o posterior, dashboards bajo una licencia que prohíbe modificaciones, Cloud cerrado | Recolección por segundo con descubrimiento automático. Aprendizaje automático por métrica con k-means (k=2), 18 modelos, cada uno entrenado a lo largo de 6 horas, con un modelo nuevo cada 3 horas. El bit de anomalía solo se activa si todos los modelos coinciden, se almacena con cada muestra, y las tasas de anomalía alimentan un evento de nodo. Según la propia documentación del proyecto, el aprendizaje automático no cambia las transiciones de alerta. Las afirmaciones de costo son cifras del proveedor (unos 18 KB por métrica, unos pocos puntos porcentuales de un núcleo con 10.000 métricas), y los usuarios reportan más |
 | Beszel | MIT | Un hub y un agente pequeño en Go, con un comando para inscribir. Doce tipos de alertas de host. El agente no usa buffer, así que aparecen huecos cuando el hub no es alcanzable. Los identificadores de máquina compartidos causaron colisiones de huellas |
 | Glances | LGPL-3.0 | Python, unas 19 estadísticas monitoreadas. Un informe de modelo de lenguaje opt-in, con límite de tasa e instruido para no recomendar acciones. Un servidor MCP de solo lectura que está abierto, sin contraseña, y avisos de seguridad repetidos en 2026 |
 | Elastic Agent y Beats | Beats bajo Apache-2.0 fuera de x-pack, Agent bajo Elastic License 2.0 | El módulo system de Metricbeat tiene 19 metricsets. Los agentes se conectan a un servidor fleet con una clave de inscripción. Cifras de prueba del proveedor de 220 a 280 MB residentes |
@@ -85,7 +85,7 @@ Qué significa esto para el diseño:
 |---|---|---|
 | Pixie | Apache-2.0, C++ | Agente eBPF por nodo con almacenamiento dentro del clúster. Privilegiado, mínimo de 1 GiB por nodo, sin soporte en tipos de nodo serverless. Un fallo de inicialización de BPF en un kernel reciente de GKE (issue 2344) |
 | Coroot | Apache-2.0, Go | Análisis de causa raíz determinista sobre un grafo de dependencias, y el modelo de lenguaje ve solo hallazgos, no telemetría en bruto. Toma PSI, throttling y delay accounting de procfs y de los cgroups, sin eBPF. Limita las etiquetas de FQDN a 50 y agrupa el resto en un bucket `~other` |
-| Beyla (instrumentación eBPF de OpenTelemetry) | Apache-2.0, Go | Métricas de aplicación y spans sin cambios de código. Las capacidades ausentes generan un aviso y el agente continúa. Cifras del proveedor de unos 75 MB y 0,05% de CPU en condiciones básicas |
+| Beyla (instrumentación eBPF de OpenTelemetry) | Apache-2.0, Go | Métricas de aplicación y spans sin cambios de código. Las capacidades ausentes generan un aviso y el agente continúa. Cifras del proveedor de unos 75 MB y 0,05% de CPU en el baseline |
 | Falco | Apache-2.0, C++, graduado de la CNCF | Un motor de reglas sobre syscalls. Documenta que los eventos descartados son normales con tasas altas y trata los contadores de descarte como indicadores de salud |
 | Inspektor Gadget | Apache-2.0 | Unos 46 gadgets como artefactos OCI, un gadget de autocontabilidad para sus propios programas, un modo de solo lectura para su servidor MCP. Una auditoría de seguridad de 2026 descubrió que una inundación podía llenar un buffer circular fijo y descartar eventos de otros contenedores |
 | Parca Agent | Apache-2.0, Go | Profiling de CPU siempre activo. No se carga cuando `kptr_restrict=2`, y se reportó un kernel panic en una distribución |
@@ -104,7 +104,7 @@ Qué significa esto para el diseño:
 
 | Proyecto | Licencia | Diseño que importa |
 |---|---|---|
-| k8sgpt | Apache-2.0, CNCF Sandbox | 14 analizadores deterministas, y el modelo solo se llama con una opción de explicación. Una opción de anonimización enmascara solo algunos tipos de recurso. En la autorremediación alfa de su operator, el modelo nunca recibe autoridad de escritura: el operator calcula el parche, lo ejecuta en dry-run y rechaza los obsoletos. Una revisión de terceros de una versión temprana encontró que las recomendaciones cambiaban entre ejecuciones y que se pasaban por alto errores intermitentes |
+| k8sgpt | Apache-2.0, CNCF Sandbox | 14 analizadores deterministas, y el modelo solo se llama con una opción de explicación. Una opción de anonimización enmascara solo algunos tipos de recurso. En la autorremediación alfa de su operator, el modelo nunca recibe autoridad de escritura: el operator calcula el parche, lo ejecuta en dry-run y rechaza los desactualizados. Una revisión de terceros de una versión temprana encontró que las recomendaciones cambiaban entre ejecuciones y que se pasaban por alto errores intermitentes |
 | HolmesGPT | Apache-2.0, CNCF Sandbox | Un bucle de agente sobre datos en vivo de Prometheus, Loki y Kubernetes, de 40 a 50 toolsets y herramientas personalizadas, runbooks como "skills" seleccionados por su descripción. Su toolset de shell usa prefijos de permitidos y denegados más aprobación, y su propia documentación señala que un prefijo no es un control de egress. Existen evaluaciones públicas. Un caso de estudio de la CNCF informa que un modelo local de 7B no pudo emitir llamadas a herramientas válidas |
 | Robusta | MIT | Enriquecimiento y enrutamiento basados en reglas |
 | kagent | Apache-2.0, CNCF Sandbox | Se puede exigir aprobación para las herramientas MCP enumeradas, y las que no están enumeradas se ejecutan de inmediato |
@@ -131,7 +131,7 @@ La literatura sobre detección es franca acerca de cómo se inflan los resultado
 - Un metaanálisis de detectores de anomalías en línea compara métodos de streaming bajo un protocolo común ([arXiv 2209.05899](https://arxiv.org/abs/2209.05899)).
 - Grandes estudios de benchmark como TimeEval y TSB-AD informan que los métodos estadísticos simples suelen ser competitivos. Esto lo informó la ronda de investigación y no se ha vuelto a comprobar aquí.
 
-Para el análisis de causa raíz y los agentes existen benchmarks públicos: RCAEval ([arXiv 2412.17015](https://arxiv.org/abs/2412.17015)), SREGym ([arXiv 2605.07161](https://arxiv.org/abs/2605.07161)), y OpenRCA, AIOpsLab e ITBench, cuyos mejores resultados publicados eran bajos cuando aparecieron (el mejor de OpenRCA fue 11,34% en su artículo). Ninguno apunta a fallos de recursos a nivel de host, y por eso existe el Lab.
+Para el análisis de causa raíz y los agentes existen benchmarks públicos: RCAEval ([arXiv 2412.17015](https://arxiv.org/abs/2412.17015)), SREGym ([arXiv 2605.07161](https://arxiv.org/abs/2605.07161)), y OpenRCA, AIOpsLab e ITBench, cuyos mejores resultados publicados eran bajos cuando aparecieron (el mejor de OpenRCA fue 11,34% en su artículo). Ninguno apunta a fallos de recursos del host, y por eso existe el Lab.
 
 ## Patrones en todo el sector {#patterns-across-the-field}
 
@@ -175,10 +175,10 @@ Son las afirmaciones para las que el sector no ofrece evidencia, y cada una se c
 
 | Afirmación | Por qué sigue abierta | Experimento |
 |---|---|---|
-| Un agente de 5 MiB con juicio en el host supera al monitoreo basado solo en umbrales en fallos reales | No se encontró ningún benchmark público a nivel de host con incidentes de recursos etiquetados | E0, E2 |
+| Un agente de 5 MiB con juicio en el host supera al monitoreo basado solo en umbrales en fallos reales | No se encontró ningún benchmark público de host con incidentes de recursos etiquetados | E0, E2 |
 | Prever el agotamiento en el host da una antelación útil | La previsión comercial se hace del lado del servidor | E5 |
-| Un encoder compacto generaliza a cargas de trabajo que nunca vio | La literatura sobre la personalización por host de la predicción de fallos es escasa | E6, E7 |
-| Elegir evidencias por ganancia de información por costo resuelve casos más barato que un playbook fijo | No se encontró ningún sistema comparable a nivel de host | E9 |
+| Un codificador compacto generaliza a cargas de trabajo que nunca vio | La literatura sobre la personalización por host de la predicción de fallos es escasa | E6, E7 |
+| Elegir evidencias por ganancia de información por costo resuelve casos más barato que un playbook fijo | No se encontró ningún sistema comparable que funcione en el host | E9 |
 | Un enfoque local-first reduce el uso del modelo sin perder diagnósticos | Solo afirmaciones de proveedores | E10 |
 | Un agente de código pequeño puede corregir defectos vinculados al runtime con pruebas verificadas | Consulta abajo | E13 a E15 |
 
@@ -209,7 +209,7 @@ La evidencia se inclina hacia adaptadores delgados detrás del trait de proveedo
 ### El Model Context Protocol {#the-model-context-protocol}
 
 - **El SDK oficial de Rust.** `rmcp`, en `modelcontextprotocol/rust-sdk`, está en la 3.13.0 (2026-12-09). Su README declara compatibilidad con la revisión estable 2026-07-28 de la especificación y con la 2025-11-25 y anteriores, con los transportes stdio y streamable HTTP y compatibilidad con OAuth. crates.io indica Apache-2.0. El archivo de licencia describe una transición de MIT a Apache-2.0: las nuevas contribuciones son Apache-2.0, y las contribuciones cuyos autores no han aceptado relicenciar siguen siendo MIT. Ambas son compatibles con Apache-2.0, y ambas exigen conservar sus avisos.
-- **La revisión 2026-07-28.** Su changelog elimina las sesiones a nivel de protocolo y el encabezado `Mcp-Session-Id`, de modo que el protocolo no tiene estado, y elimina `ping`, `logging/setLevel` y `notifications/roots/list_changed`. Un cliente escrito para la 2025-11-25 necesita cambios.
+- **La revisión 2026-07-28.** Su changelog elimina las sesiones del protocolo y el encabezado `Mcp-Session-Id`, de modo que el protocolo no tiene estado, y elimina `ping`, `logging/setLevel` y `notifications/roots/list_changed`. Un cliente escrito para la 2025-11-25 necesita cambios.
 - **Lo que dice la especificación sobre la confianza.** Los clientes deben tratar las anotaciones de herramientas como no confiables a menos que provengan de servidores confiables, y un servidor debe comprobar que un token de acceso se emitió para él como audiencia (RFC 8707).
 
 El registro público de ataques a clientes y servidores MCP, con cada entrada releída en su fuente:
@@ -234,7 +234,7 @@ Los insumos de diseño para un proveedor de herramientas se desprenden de ese re
 | OpenHands | MIT, Python y TypeScript | Conversaciones persistidas y un condensador de contexto que resume los turnos más antiguos | Un log de eventos y un condensador |
 | Goose | Apache-2.0, Rust | Modos de aprobación autónomo, manual e inteligente, y compactación automática al 80% del límite de tokens o a los 225.000 tokens, lo que ocurra primero | Componentes en Rust |
 | Aider | Apache-2.0, Python | Un mapa del repositorio y un commit de git por cada cambio. Último push el 2026-05-22 | El mapa del repositorio y la facilidad para deshacer cambios |
-| Claude Code | Propietario | Reglas de permisos evaluadas en el orden denegar, preguntar, permitir, hooks que se ejecutan alrededor de las llamadas a herramientas, y un sandbox opcional para comandos de shell en Linux construido sobre bubblewrap | Precedencia de denegar primero |
+| Claude Code | Propietaria | Reglas de permisos evaluadas en el orden denegar, preguntar, permitir, hooks que se ejecutan alrededor de las llamadas a herramientas, y un sandbox opcional para comandos de shell en Linux construido sobre bubblewrap | Precedencia de denegar primero |
 
 OpenCode (MIT) y Cline (Apache-2.0), ambos en TypeScript, están activos y no se estudiaron más allá de sus licencias y su actividad. Roo Code se archivó el 2026-05-15 y no es una fuente de diseño.
 
@@ -281,7 +281,7 @@ Sysora detecta la ABI de Landlock y la disponibilidad de namespaces de usuario a
 | Patrones de diseño que impiden que una entrada no confiable desencadene acciones con consecuencias, como planificar y luego ejecutar | Beurer-Kellner et al., [arXiv 2506.08837](https://arxiv.org/abs/2506.08837) (2025-06-10) | Planificar y luego ejecutar en las investigaciones: el plan se fija antes de leer evidencia no confiable |
 | Rastrear el flujo de datos y aplicar la política en las llamadas a herramientas | CaMeL, [arXiv 2503.18813](https://arxiv.org/abs/2503.18813): 77% de las tareas de AgentDojo resueltas con seguridad demostrable, frente al 84% de un sistema sin defensa | Un insumo de diseño: etiquetas y política en el punto de llamada. El diseño completo, en el que un modelo escribe un programa que ejecuta un intérprete, es un sistema de investigación |
 | Detectar texto inyectado | OWASP LLM01:2025: no está claro si existen métodos de prevención infalibles | Solo telemetría, nunca una barrera |
-| Limitar la funcionalidad, los permisos y la autonomía | OWASP LLM06:2025, Agencia Excesiva | Herramientas tipadas y concesiones, como en el [motor de herramientas](agent-runtime.md#tool-engine) |
+| Limitar la funcionalidad, los permisos y la autonomía | OWASP LLM06:2025, Agencia excesiva | Herramientas tipadas y concesiones, como en el [motor de herramientas](agent-runtime.md#tool-engine) |
 
 La evidencia se inclina primero hacia reglas tipadas en Rust, con reglas de prefijo de comando en un archivo de datos al estilo de Codex, y hacia un lenguaje existente como Cedar solo si los operadores tienen que escribir y analizar las políticas ellos mismos. También se inclina hacia etiquetas de procedencia, una barrera para la trifecta y la Regla de los Dos, y planificar y luego ejecutar en las investigaciones. CaMeL aporta ideas al diseño y no es una dependencia. El ADR sobre el lenguaje de políticas toma la decisión.
 

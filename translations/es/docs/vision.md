@@ -12,7 +12,7 @@ Crear una plataforma de código abierto, local-first e independiente de la nube,
 6. Comunicar los incidentes con claridad a las personas responsables.
 7. Conectar las señales de infraestructura con el código fuente, sin modificar nunca la producción de forma arbitraria.
 
-El proyecto también debe demostrar ingeniería de sistemas, ML aplicado, entrenamiento de modelos, manejo de big data, inferencia local, seguridad, sistemas distribuidos e investigación reproducible. No puede ser solo un wrapper alrededor de un LLM.
+El proyecto también debe demostrar ingeniería de sistemas, ML aplicado, entrenamiento de modelos, manejo de big data, inferencia local, seguridad, sistemas distribuidos e investigación reproducible. No debe ser solo un wrapper alrededor de un LLM.
 
 ## Principios {#principles}
 
@@ -41,10 +41,10 @@ El proyecto también debe demostrar ingeniería de sistemas, ML aplicado, entren
 ## No objetivos {#non-goals}
 
 - Implementar toda la hoja de ruta de una vez.
-- Afirmar que un modelo pequeño resuelve todos los incidentes. Abstenerse y escalar son resultados de primera clase.
+- Afirmar que un modelo pequeño puede resolver todos los incidentes. Abstenerse y escalar son resultados de primera clase.
 - Visibilidad total de la lógica de negocio sin instrumentación ni integración. No es posible; Sysora es explícito sobre los límites de lo que puede observar.
 - Inyectar fallos en producción. La inyección de fallos ocurre solo en el laboratorio aislado.
-- Preentrenar un modelo de fundación desde cero. El Reasoner es un derivado de un modelo existente y con licencia, y nunca debe describirse de otro modo.
+- Preentrenar un modelo fundacional desde cero. El Reasoner es un derivado de un modelo existente y con licencia, y nunca debe describirse de otro modo.
 - Exigir Kafka, Flink o cualquier plataforma de datos pesada para el MVP.
 
 ## Pregunta central de investigación {#central-research-question}

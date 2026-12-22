@@ -124,7 +124,7 @@ Sus propias dependencias no se revisaron.
 
 ### Descargar bajo demanda (la opción por defecto) {#pull-on-demand-the-default}
 
-Conceptual: `sysora models pull` todavía no existe. `sysora models pull <name>` debe descargar los pesos del **repositorio original**, en una **revisión fijada**, y verificar su hash (consulta [distribution.md](distribution.md)). El repositorio propio de Sysora contiene entonces solo el identificador del modelo, la revisión, los hashes esperados y los metadatos de licencia, y nunca los pesos.
+Conceptual: `sysora models pull` todavía no existe. `sysora models pull <name>` descargará los pesos del **repositorio original**, en una **revisión fijada**, y verificará su hash (consulta [distribution.md](distribution.md)). El repositorio propio de Sysora contiene entonces solo el identificador del modelo, la revisión, los hashes esperados y los metadatos de licencia, y nunca los pesos.
 
 - Sysora no redistribuye los pesos, así que las obligaciones del §4 de Apache-2.0 quedan con quien los redistribuya.
 - `sysora models list` debería mostrar la licencia y el origen de cada modelo para que los usuarios sepan qué están ejecutando.

@@ -40,7 +40,7 @@ La línea de releases v0.1 construye la parte por host del primer diagrama, hast
 | Modelos compactos en el host | El formato del paquete de modelos, el cargador, las comprobaciones y la inferencia están implementados y probados con pesos sintéticos. Se distribuye un primer paquete de tres modelos Nano, `sysora-trained`, solo con evidencias del Lab | `crates/models`, `ml/`, `models/` |
 | Incidente estructurado | Implementado como registros | `crates/observers`, `crates/agent` |
 | Detección sin conexión del entorno | Implementada | `crates/cloud`, `crates/host` |
-| La línea de comandos `sysora` | `init`, `agent`, `stop`, `run`, `snapshot`, `status`, `incidents`, `diagnose`, `health`, `doctor`, `config`, `models`, `replay`, `trace`, `completions` y `version`, y un menú en la primera ejecución. `init` solo pregunta por las configuraciones que el agente lee hoy. `agent start` y `stop` inician y detienen un agente en segundo plano, que encuentran a través del archivo de estado. `incidents` lee lo que escribió el agente, y `diagnose` ejecuta una comprobación rápida del host | `crates/cli`, `crates/prompt` |
+| La línea de comandos `sysora` | `init`, `agent`, `stop`, `run`, `snapshot`, `status`, `incidents`, `diagnose`, `health`, `doctor`, `config`, `models`, `replay`, `trace`, `completions` y `version`, y un menú en la primera ejecución. `init` solo pregunta por los ajustes que el agente lee hoy. `agent start` y `stop` inician y detienen un agente en segundo plano, que encuentran a través del archivo de estado. `incidents` lee lo que escribió el agente, y `diagnose` ejecuta una comprobación rápida del host | `crates/cli`, `crates/prompt` |
 | Recolectores de eBPF, journald, systemd y runtime | Conceptual | |
 | Enmascaramiento, fingerprints de logs, muestreo adaptativo | Conceptual | |
 | Hub, gRPC sobre mTLS, spool acotado, almacén embebido | Conceptual | |
@@ -81,12 +81,12 @@ flowchart TD
 1. **Recolectar.** Los recolectores se ejecutan en un orden fijo sobre las rutas de `[paths]`. Un recolector que falla se registra en el log con nivel `warn` y se cuenta en `agent.collector_errors`, y los demás siguen ejecutándose. Tras un fallo, se omite durante 1 ronda, luego 2, luego 4, hasta 32. Un recolector cuya fuente de datos no existe o no se puede leer, y que nunca ha funcionado, queda `unavailable` y no se cuenta como error.
 2. **Agregar los signos vitales.** El agente agrega series sobre sí mismo, como `agent.tick_duration_seconds` y `agent.open_incidents`. Contienen los valores de la ronda anterior. Consulta [los signos vitales del agente](observability.md#agent-vitals).
 3. **Ingerir.** Todas las muestras van al almacén de series. El almacén rechaza y cuenta una muestra que no es finita, cuyo timestamp es anterior al último punto de su serie, o que agregaría una serie por encima de `store.max_series`.
-4. **Observar.** El pipeline entrega a cada observador un `Update`: las muestras de esta ronda y una vista de solo lectura del almacén. El orden es umbral, previsión, anomalía y cambio, cada uno solo cuando tiene reglas, luego los modelos en el orden del manifiesto, y luego cualquier observador que haya agregado un programa que incorpora el agente. Un panic en un observador se captura. Tras tres seguidos, el observador se desactiva y sus hallazgos se cierran. Consulta [observers.md](observers.md#fault-isolation).
+4. **Observar.** El pipeline entrega a cada observador un `Update`: las muestras de esta ronda y una vista de solo lectura del almacén. El orden es umbral, previsión, anomalía y cambio, cada uno solo cuando tiene reglas, luego los modelos en el orden del manifiesto, y luego cualquier observador que haya agregado un programa que incorpora el agente. Un pánico en un observador se captura. Tras tres seguidos, el observador se desactiva y sus hallazgos se cierran. Consulta [observers.md](observers.md#fault-isolation).
 5. **Ingerir lo que produjeron los observadores.** Las muestras que publican los observadores, como `model.score`, entran en el almacén. Las reglas las ven en la ronda siguiente.
 6. **Dar seguimiento a los incidentes.** Los hallazgos que se generan, se actualizan o se cierran se agrupan en incidentes, un incidente abierto por dominio. Consulta [incidentes y cooldown](observers.md#incidents-and-cooldown).
 7. **Publicar.** Los hallazgos y los eventos de incidente se convierten en registros con las etiquetas de recurso del host. Cada sink los recibe. Un sink que falla se cuenta en `agent.sink_errors_total` y no detiene a los demás.
 8. **Eliminar.** Una serie que no ha reportado durante `store.stale_after` se descarta. Un hallazgo sobre ella se cierra en la ronda siguiente, con el resumen "stopped reporting".
-9. **Escribir el archivo de estado.** El archivo se escribe de forma atómica y nombra el proceso del agente en `pid`. `sysora status` y `sysora health` lo leen, y `sysora agent start` y `sysora stop` encuentran el agente a través de él, consulta [`agent stop` y `stop`](cli.md#agent-stop-and-stop).
+9. **Escribir el archivo de estado.** El archivo se escribe de forma atómica y nombra el proceso del agente en `pid`. `sysora status` y `sysora health` lo leen, y `sysora agent start` y `sysora stop` encuentran el agente a través de él; consulta [`agent stop` y `stop`](cli.md#agent-stop-and-stop).
 
 El siguiente plazo es el plazo anterior más `agent.interval`, así que una ronda lenta no desplaza el calendario. Una ronda que supera el intervalo registra una advertencia en el log, y las rondas que dejó pasar se omiten, no se ejecutan de golpe. Con SIGINT o SIGTERM, el agente hace flush de los sinks, escribe un estado final con `running` en false y termina con código de salida 0.
 
@@ -102,9 +102,9 @@ Sysora debe funcionar de extremo a extremo **sin Grafana, Prometheus, un OpenTel
 | Transporte | OTLP, remote_write, Kafka | Protocolo gRPC/Protobuf propio de Sysora sobre mTLS, con un spool en disco acotado |
 | Almacenamiento | Prometheus TSDB, Loki, Elasticsearch | Agente: buffer circular en memoria + spool acotado. Hub: almacén embebido (SQLite para incidentes y metadatos, Parquet para evidencias y rollups) |
 | Detección y alertas | Reglas de Alertmanager, alertas de Grafana | Microagentes y detectores estadísticos en el host; deduplicación y correlación en el Hub |
-| Paneles | Grafana | La **Sysora Console**, servida por el Hub, y la CLI (`sysora status`, `sysora incidents`) |
+| Dashboards | Grafana | La **Sysora Console**, servida por el Hub, y la CLI (`sysora status`, `sysora incidents`) |
 | Notificaciones | Alertmanager | Webhooks, Slack, Teams, correo electrónico (todos opcionales) |
-| Diagnóstico | Una persona leyendo paneles | Orquestador de investigación con herramientas tipadas de solo lectura, más un LLM opcional |
+| Diagnóstico | Una persona leyendo dashboards | Orquestador de investigación con herramientas tipadas de solo lectura, más un LLM opcional |
 
 Notas:
 
@@ -226,7 +226,7 @@ Conceptual a partir del paso 3. El agente v0.1 implementa los pasos 1 y 2 y escr
 4. El orquestador arma un **paquete de contexto pequeño** y le pide al LLM que investigue usando herramientas tipadas y de solo lectura.
 5. El LLM devuelve hipótesis con evidencias verificables, incertidumbre y próximos pasos — y, si corresponde, un **plan de acción tipado**.
 6. El **motor de políticas** (independiente del LLM) valida el plan según el nivel de autonomía configurado.
-7. Un **ejecutor restringido** realiza la acción aprobada con el mínimo privilegio.
+7. Un **ejecutor restringido** ejecuta la acción aprobada con el mínimo privilegio.
 8. El sistema **verifica** el resultado (salud, tasa de errores, p95, memoria, disponibilidad), lo audita, notifica y guarda el episodio para futuros datasets.
 
 ```mermaid
@@ -322,7 +322,7 @@ La escala depende de la tasa de incidentes, del tamaño del contexto, de los tok
 |---|---|
 | Hub inaccesible | La recolección local y las alertas locales continúan. Las acciones que necesitan autorización remota **fallan de forma segura** (no se ejecutan). No se intentan correcciones peligrosas. |
 | El agente se cae o se detiene | Las aplicaciones no se ven afectadas; nunca deben depender del agente. |
-| Spool o cola llenos | Descartar con contabilización; la pérdida de datos se cuenta y se reporta. |
+| Spool o cola llenos | Descartar y contabilizar; la pérdida de datos se cuenta y se reporta. |
 | Desbordamiento del buffer circular de eBPF | Se pueden perder eventos; las pérdidas se miden. |
 | LLM no disponible | Recurrir a la detección estadística/de ML y a recomendaciones sin razonamiento del LLM. |
 | La verificación falla después de una acción | Detenerse y escalar; no seguir actuando. |
@@ -333,7 +333,7 @@ La tabla anterior es el diseño. Lo que hace hoy el agente v0.1:
 |---|---|
 | Un recolector falla | Los demás recolectores se ejecutan. El que falló entra en backoff, y `agent.collector_errors` lo cuenta. |
 | Una fuente de datos no existe o no se puede leer | Si el recolector nunca ha funcionado, queda `unavailable` y no se cuenta como error. Si ya funcionó antes, queda `degraded`. |
-| Un observador sufre un panic | El panic se captura. Tras tres seguidos, el observador se desactiva y sus hallazgos se cierran. |
+| Un observador sufre un pánico | El pánico se captura. Tras tres seguidos, el observador se desactiva y sus hallazgos se cierran. |
 | Falta un modelo, fue alterado, no está admitido o supera el presupuesto | El modelo se rechaza y se cuenta en `agent.models_rejected`. El agente sigue ejecutándose. |
 | Un sink falla | Los registros de esa ronda se descartan para ese sink y se cuentan en `agent.sink_errors_total`. La entrega se reintenta en la ronda siguiente. |
 | El almacén alcanza `store.max_series` | Las series nuevas se rechazan y se cuentan en `agent.samples_rejected_total`. |

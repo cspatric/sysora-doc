@@ -2,7 +2,7 @@
 
 Los recolectores leen interfaces del kernel de Linux y las convierten en muestras (`sysora_telemetry::Sample`).
 
-No necesitan root, ni red, ni comandos externos, ni eBPF: solo archivos bajo `/proc`, `/sys` y el árbol de cgroup v2, más una llamada `statvfs` en cada punto de montaje que mide el recolector `filesystem`. La única excepción opcional es la consulta de nombres de contenedor del recolector `cgroup`, que está desactivada por defecto y lee del socket Unix de un runtime de contenedores, consulta [Nombres de contenedor](#container-names). El agente no abre ningún socket para `statvfs`, pero `nfs`, `nfs4` y `cifs` están en el `include_fstypes` por defecto, así que la llamada puede llegar a un sistema de archivos de red, y entonces el kernel puede contactar con el servidor de archivos para responderla. **Verify** en un host que tenga un mount así. Toda ruta pasa por `sysora_host::HostPaths`, así que el mismo código observa un host bare-metal, una máquina virtual, un contenedor o un nodo de Kubernetes entero desde un `DaemonSet`, y las pruebas se ejecutan contra árboles de directorios falsos.
+No necesitan root, ni red, ni comandos externos, ni eBPF: solo archivos bajo `/proc`, `/sys` y el árbol de cgroup v2, más una llamada `statvfs` en cada punto de montaje que mide el recolector `filesystem`. La única excepción opcional es la consulta de nombres de contenedores del recolector `cgroup`, que está desactivada por defecto y lee del socket Unix de un runtime de contenedores; consulta [Nombres de contenedores](#container-names). El agente no abre ningún socket para `statvfs`, pero `nfs`, `nfs4` y `cifs` están en el `include_fstypes` por defecto, así que la llamada puede llegar a un sistema de archivos de red, y entonces el kernel puede contactar con el servidor de archivos para responderla. **Verify** en un host que tenga un mount así. Toda ruta pasa por `sysora_host::HostPaths`, así que el mismo código observa un host bare-metal, una máquina virtual, un contenedor o un nodo de Kubernetes entero desde un `DaemonSet`, y las pruebas se ejecutan contra árboles de directorios falsos.
 
 ```rust
 use sysora_collectors::{CollectorKind, CollectorsSettings};
@@ -39,11 +39,11 @@ assert_eq!(collectors.status().len(), collectors.len());
 
 `sysora_collectors::catalog()` lista cada métrica con su nombre, su unidad y su tipo. Los nombres usan snake case en minúsculas con puntos, la unidad sigue al sufijo (`_bytes`, `_percent`, `_seconds`, `_per_second`), y solo los contadores terminan en `_total`.
 
-Las tasas y los porcentajes que necesitan dos lecturas se producen a partir de la segunda ronda. El intervalo de una tasa se mide con un reloj monotónico que cada recolector lee en su turno, así que un salto del reloj de pared, hacia delante o hacia atrás, no puede distorsionar una tasa. El reloj de pared solo marca la hora de las muestras.
+Las tasas y los porcentajes que necesitan dos lecturas se producen a partir de la segunda ronda. El intervalo de una tasa se mide con un reloj monotónico que cada recolector lee en su turno, así que un salto del reloj de pared, hacia adelante o hacia atrás, no puede distorsionar una tasa. El reloj de pared solo marca la hora de las muestras.
 
-Un contador que retrocede (un reinicio o un desbordamiento) no produce ningún valor en esa ronda y nunca se sustituye por un cero. El recolector registra la interrupción, y `CollectionReport::discontinuities` la lista para que la serie pueda empezar un nuevo segmento en lugar de empalmar el hueco.
+Un contador que retrocede (un reinicio o un desbordamiento) no produce ningún valor en esa ronda y nunca se sustituye por un cero. El recolector registra la interrupción, y `CollectionReport::discontinuities` la lista para que la serie pueda empezar un nuevo segmento en lugar de salvar el hueco.
 
-## Tratamiento de fallos y capacidades {#failure-handling-and-capabilities}
+## Manejo de fallos y capacidades {#failure-handling-and-capabilities}
 
 `CollectorSet` ejecuta los recolectores en orden y los aísla: un error, o incluso un pánico, en un recolector nunca afecta a los demás. Tras `n` fallos consecutivos, un recolector se omite durante `min(2^(n-1), 32)` rondas, después se reintenta, y un éxito reinicia el backoff.
 
@@ -127,7 +127,7 @@ Toda clave es opcional y las claves desconocidas se rechazan. El valor por defec
 
 Los topes `max_*` mantienen acotado el número de series en nodos con mucha actividad. Cuando se alcanza un tope, se conservan las primeras entradas en un orden estable y nada falla. El tope del sistema de archivos cuenta los mounts medidos, así que los mounts que no se pueden leer no ocupan sus huecos, y un tope que deja mounts sin examinar marca el recolector como degradado. El tope de cgroup hace lo mismo y nombra los cgroups que dejó fuera, y una ruta configurada que no existe se reporta en la misma nota.
 
-## Nombres de contenedor {#container-names}
+## Nombres de contenedores {#container-names}
 
 Una ruta en `paths` puede contener `*`, que coincide con cualquier secuencia de caracteres dentro de un componente de la ruta, así que `system.slice/docker-*.scope` sigue a los contenedores que existen. Se expande contra el árbol actual en cada ronda, coincide solo con directorios, ordena las coincidencias por nombre y examina como máximo 4096 entradas por directorio. Un patrón que no coincide con nada no es un error.
 
@@ -149,9 +149,9 @@ Los puntos de montaje se resuelven por debajo de la raíz del host, así que el 
 ## Límites {#limits}
 
 - Solo se admite cgroup v2. En un host con cgroup v1, el recolector `cgroup` se reporta como `Unavailable`.
-- Los nombres de contenedor necesitan un socket compatible con Docker o Podman. Los runtimes CRI como containerd y CRI-O no se admiten, y sus scopes conservan la ruta del cgroup como única etiqueta.
+- Los nombres de contenedores necesitan un socket compatible con Docker o Podman. Los runtimes CRI como containerd y CRI-O no se admiten, y sus scopes conservan la ruta del cgroup como única etiqueta.
 - Existe como máximo un hilo de consulta de nombres. Una conexión que ni siquiera se puede abrir puede mantenerlo bloqueado hasta que el kernel regrese, y cada ronda lo reporta como `deadline_exceeded`.
-- `statvfs` en un sistema de archivos de red colgado se bloquea hasta que el kernel se rinde, así que cada mount se sondea en un hilo de un pool, bajo `probe_deadline`. El pool conserva sus hilos entre rondas, con como máximo `max_mounts` de ellos inactivos. Un mount que no cumple el plazo se reporta como atascado y retiene un hilo bloqueado hasta que el kernel devuelve la llamada, y no se vuelve a sondear hasta entonces; como máximo puede haber un hilo bloqueado por mount.
+- `statvfs` en un sistema de archivos de red colgado se bloquea hasta que el kernel se rinde, así que cada mount se sondea en un hilo de un pool, bajo `probe_deadline`. El pool conserva sus hilos entre rondas y deja inactivos como máximo `max_mounts` de ellos. Un mount que no cumple el plazo se reporta como atascado y retiene un hilo bloqueado hasta que el kernel devuelve la llamada, y no se vuelve a sondear hasta entonces; como máximo puede haber un hilo bloqueado por mount.
 - Cada archivo se lee hasta 8 MiB. Un archivo mayor marca el recolector como degradado con el motivo `limited`.
 - Un valor que no puede ser una medición se rechaza o se omite, y nunca se recorta al rango: un promedio de carga que no es finito o es negativo, un promedio de presión fuera de 0 a 100, y un recuento de `statvfs` con su bit más alto activado.
 - Las cuatro columnas de tiempo de `/proc/diskstats` son de 32 bits en la salida del kernel. Un desbordamiento solo se resuelve con una diferencia modular cuando el valor anterior estaba en la mitad superior del rango y el nuevo en la mitad inferior. Cualquier otra disminución, y cualquier disminución de un recuento de operaciones o de sectores, es un reinicio del contador.

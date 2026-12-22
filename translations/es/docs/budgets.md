@@ -1,8 +1,8 @@
 # Presupuestos de recursos {#resource-budgets}
 
-> Metas. Cada cifra de esta página es una meta inicial que se debe validar midiendo, nunca una garantía. Las que ya existen como límites en el código están marcadas como límites. Un presupuesto es el contrato entre componentes: un componente que consume más que su presupuesto debe ser degradado por el governor, y un cambio que sube un presupuesto necesita una medición y un ADR. Cada cifra se revisa después de la primera medición en hardware de referencia ([experimento E1](research-plan.md#e1-overhead-and-budget-enforcement)).
+> Metas. Cada cifra de esta página es una meta inicial que se debe validar midiendo, nunca una garantía. Las que ya existen como límites en el código están marcadas como límites. Un presupuesto es el contrato entre componentes: un componente que excede su presupuesto debe ser degradado por el governor, y un cambio que sube un presupuesto necesita una medición y un ADR. Cada cifra se revisa después de la primera medición en hardware de referencia ([experimento E1](research-plan.md#e1-overhead-and-budget-enforcement)).
 >
-> Estado. El governor es Conceptual: la v0.1 no tiene ninguno, y nada degrada a un agente que consume más que un presupuesto. Lo que existe son los límites del código, que esta página marca, y los topes que fija el supervisor: `MemoryMax=256M` y `TasksMax=64` en la unit de systemd, y un límite de memoria de 256Mi en el DaemonSet. El CI no ejecuta ninguna prueba de consumo ni ningún benchmark, y el workflow nocturno solo ejecuta la prueba de robustez de los recolectores. `scripts/footprint.sh`, que se inicia a mano con `make footprint`, mide la CPU y la memoria de un binario, y la prueba de tiempos `recorder_cost` se ignora salvo que se pida. Toda parte de esta página que no sea un límite del código ni una medición es Conceptual.
+> Estado. El governor es Conceptual: la v0.1 no tiene ninguno, y nada degrada a un agente que excede un presupuesto. Lo que existe son los límites del código, que esta página marca, y los topes que fija el supervisor: `MemoryMax=256M` y `TasksMax=64` en la unit de systemd, y un límite de memoria de 256Mi en el DaemonSet. El CI no ejecuta ninguna prueba de consumo ni ningún benchmark, y el workflow nocturno solo ejecuta la prueba de robustez de los recolectores. `scripts/footprint.sh`, que se inicia a mano con `make footprint`, mide la CPU y la memoria de un binario, y la prueba de tiempos `recorder_cost` se ignora salvo que se pida. Toda parte de esta página que no sea un límite del código ni una medición es Conceptual.
 
 ## La envolvente {#the-envelope}
 
@@ -16,7 +16,7 @@ Los límites exteriores vienen de [Observabilidad](observability.md#initial-targ
 | Latencia de la aplicación | Aumento del p95 por debajo del 1% | Metas de observabilidad |
 | Hosts | Máquinas de 2 GB y de 4 GB | Dirección del 2026-12-11 |
 
-El agente hoy, según la [medición del pool de probes](observability.md#the-probe-pool): 6,1 MiB a 6,3 MiB residentes y 0,03% a 0,04% de un núcleo con el intervalo por defecto de 10 s, y 6,0 MiB a 6,4 MiB y 0,35% a 0,38% con 1 s, con 10 hilos en un host con 8 mounts, que son los dos del agente y uno por cada mount que se sondea. La v0.1 midió 4,9 MiB y 0,03% con 10 s, y 5,1 MiB y 0,30% a 0,32% con 1 s, en las mismas ejecuciones. Eso es en una máquina de desarrollo de 19 GiB sin carga de trabajo, así que todavía no dice nada sobre un host de 2 GB. El binario de release pesa 4,5 MB (4.479.288 bytes) en el build de release con glibc, frente a 3,0 MB de la v0.1. Los hilos están listados en [Observabilidad](observability.md#performance-and-isolation).
+El agente hoy, según la [medición del pool de probes](observability.md#the-probe-pool): 6,1 MiB a 6,3 MiB residentes y 0,03% a 0,04% de un núcleo con el intervalo por defecto de 10 s, y 6,0 MiB a 6,4 MiB y 0,35% a 0,38% con 1 s, en un host con 8 mounts y 10 hilos: los dos del agente y uno por cada mount que se sondea. La v0.1 midió 4,9 MiB y 0,03% con 10 s, y 5,1 MiB y 0,30% a 0,32% con 1 s, en las mismas ejecuciones. Eso es en una máquina de desarrollo de 19 GiB sin carga de trabajo, así que todavía no dice nada sobre un host de 2 GB. El binario de release pesa 4,5 MB (4.479.288 bytes) en el build de release con glibc, frente a 3,0 MB de la v0.1. Los hilos están listados en [Observabilidad](observability.md#performance-and-isolation).
 
 ## Asignación de memoria {#memory-allocation}
 
@@ -48,7 +48,7 @@ Conceptual. Estas porciones son un plan: nada en el código las mide ni las hace
 | Agencia | 0,1% en promedio, con ráfagas | Investigaciones y herramientas |
 | Margen | 0,1% | |
 
-Las investigaciones son ráfagas, así que también llevan un tope estricto. Una llamada a una herramienta puede usar como máximo 250 ms de CPU. Una investigación puede usar como máximo 2 s de CPU en total y ejecutarse durante como máximo 60 s. Como máximo se ejecutan dos investigaciones a la vez. Una investigación nunca lleva al agente por encima del 10% de un núcleo.
+Las investigaciones son ráfagas, así que también llevan un tope estricto. Una llamada a una herramienta puede usar como máximo 250 ms de CPU. Una investigación puede usar como máximo 2 s de CPU en total y ejecutarse durante un máximo de 60 s. Como máximo se ejecutan dos investigaciones a la vez. Una investigación nunca lleva al agente por encima del 10% de un núcleo.
 
 ## Clases de costo de una fuente {#cost-classes-of-a-source}
 
@@ -71,7 +71,7 @@ Conceptual, salvo las filas marcadas v0.1. El agente v0.1 ejecuta cada recolecto
 |---|---|---|
 | Memoria, carga, CPU, presión, vmstat | 10 s (v0.1) | Clase C0 |
 | Disco, red, TCP | 10 s (v0.1) | Clase C0 o C1 |
-| Capacidad del sistema de archivos | 30 s | Necesita un plazo por llamada, consulta [S2](gap-analysis.md#scheduling-and-resource-control) |
+| Capacidad del sistema de archivos | 30 s | Necesita un plazo por llamada (consulta [S2](gap-analysis.md#scheduling-and-resource-control)) |
 | Recorrido de la tabla de procesos | 30 s, adaptativa | Clase C1 por proceso, acotado por un tope de procesos leídos |
 | Detalle de procesos, solo los mayores consumidores | 30 s, adaptativa | Como máximo 16 entidades |
 | Recorrido del árbol de cgroups | 60 s | Cgroups con seguimiento a 10 s |
@@ -94,7 +94,7 @@ La v0.1 solo tiene ese tipo de límite. `store.max_series` es un tope global, a 
 
 | Mecanismo | Regla |
 |---|---|
-| Tope de series por métrica | Una métrica no puede ocupar más que su tope, así que un solo conjunto de etiquetas ruidoso no puede dejar sin espacio a las demás |
+| Tope de series por métrica | Una métrica no puede superar su tope, así que un solo conjunto de etiquetas ruidoso no puede dejar sin espacio a las demás |
 | Tope por fuente | Una fuente tiene un tope total entre todas sus métricas |
 | Atribución Top-K | Solo existen series por proceso para los K mayores consumidores de cada recurso, con histéresis para que una entidad no entre y salga en cada ronda. Todo lo demás se agrupa en un único agregado `other` |
 | Topes de entidades | Los nodos, aristas y entidades por tipo tienen tope. Los procesos de vida corta se agrupan en un nodo de resumen por proceso padre |
@@ -102,7 +102,7 @@ La v0.1 solo tiene ese tipo de límite. `store.max_series` es un tope global, a 
 
 ## El governor {#the-governor}
 
-Conceptual, previsto para [M1](roadmap.md#m1-governor-schedules-and-bounded-flow). En la v0.1 no existe ningún governor: nada en el código vigila los presupuestos, mueve al agente entre niveles ni hace que termine cuando la memoria supera un tope. Un agente que está por encima de un presupuesto sigue ejecutándose tal como está, y lo que lo protege son los límites del código y los topes de su supervisor. Lo que hace hoy el agente es reportar su propio uso como series, `agent.memory_rss_bytes`, `agent.cpu_percent` y `agent.tick_duration_seconds`, y las reglas por defecto `agent.memory`, `agent.cpu` y `agent.slow_rounds` generan un hallazgo cuando una de ellas supera un umbral fijo. El resto de esta sección es el diseño.
+Conceptual, previsto para [M1](roadmap.md#m1-governor-schedules-and-bounded-flow). En la v0.1 no existe ningún governor: nada en el código vigila los presupuestos, mueve al agente entre niveles ni hace que termine cuando la memoria supera un tope. Un agente que está por encima de un presupuesto sigue ejecutándose tal como está, y lo que lo protege son los límites del código y los topes de su supervisor. Lo que hace hoy el agente es reportar su propio uso como series, `agent.memory_rss_bytes`, `agent.cpu_percent` y `agent.tick_duration_seconds`, y las reglas por defecto `agent.memory`, `agent.cpu` y `agent.slow_rounds` generan un hallazgo cuando una de esas series supera un umbral fijo. El resto de esta sección es el diseño.
 
 El governor vigila el uso que hace el propio agente de cada presupuesto y la profundidad de las colas, y mueve al agente entre niveles. Cada movimiento es un registro y un campo de estado, así que la degradación es observable.
 
@@ -113,7 +113,7 @@ El governor vigila el uso que hace el propio agente de cada presupuesto y la pro
 | Minimal | Por encima del presupuesto durante tres ventanas más | Las fuentes opcionales se detienen. Los modelos se detienen y los evaluadores estadísticos permanecen. Las herramientas se detienen. Los niveles de largo horizonte se descartan |
 | Safe | Se alcanza un tope estricto | Solo se ejecutan los recolectores esenciales y un heartbeat. Si la memoria sigue por encima del tope, el agente termina de forma limpia, con el motivo en su archivo de estado, para que su supervisor lo reinicie |
 
-Los niveles se recuperan de un paso en un paso, con histéresis. Cuando el propio host está bajo mucha presión, el governor descarta primero las fuentes que son pesadas para el host, y conserva las señales esenciales baratas y las orientadas a eventos, porque un host en apuros es el que más necesita datos.
+Los niveles se recuperan un paso a la vez, con histéresis. Cuando el propio host está bajo mucha presión, el governor descarta primero las fuentes que son pesadas para el host, y conserva las señales esenciales baratas y las orientadas a eventos, porque un host en apuros es el que más necesita datos.
 
 ## Cómo se mide un presupuesto {#how-a-budget-is-measured}
 
@@ -126,7 +126,7 @@ Los niveles se recuperan de un paso en un paso, con histéresis. Cuando el propi
 
 El diseño es que el agente reporte todo esto sobre sí mismo como series, de modo que los presupuestos se puedan comprobar en un host en ejecución sin herramientas adicionales.
 
-Conceptual. El plan es que el CI mantenga una prueba de consumo con umbrales fijos, y que un benchmark nocturno en los hosts de referencia rechace un cambio que aumente un costo medido en más de un 10% sin una actualización de esta página. Ninguno de los dos existe. El CI no ejecuta ninguna prueba de consumo, y el workflow nocturno solo ejecuta la prueba de robustez de los recolectores. El consumo se mide a mano con `scripts/footprint.sh`, o `make footprint`, consulta [Observabilidad](observability.md#first-measurement), y la prueba ignorada `recorder_cost` mide el tiempo del grabador, consulta [Grabación y replay](recording.md#what-it-costs).
+Conceptual. El plan es que el CI mantenga una prueba de consumo con umbrales fijos, y que un benchmark nocturno en los hosts de referencia rechace un cambio que aumente un costo medido en más de un 10% sin una actualización de esta página. Ninguno de los dos existe. El CI no ejecuta ninguna prueba de consumo, y el workflow nocturno solo ejecuta la prueba de robustez de los recolectores. El consumo se mide a mano con `scripts/footprint.sh`, o `make footprint` (consulta [Observabilidad](observability.md#first-measurement)), y la prueba ignorada `recorder_cost` mide el tiempo del grabador (consulta [Grabación y replay](recording.md#what-it-costs)).
 
 ## Hosts de referencia {#reference-hosts}
 

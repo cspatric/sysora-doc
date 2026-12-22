@@ -48,7 +48,7 @@ Todos los dominios comunes están registrados. Se obtuvo una página de cada uno
 
 | Dominio | Qué sirve |
 |---|---|
-| sysora.io | Una consultora de soluciones empresariales, en español. El servicio habitual de consulta de registro lo informó por error como no registrado, y el sistema de nombres de dominio y el servicio del propio registro muestran que está registrado |
+| sysora.io | Una consultora de soluciones empresariales, en español. El servicio habitual de consulta de registro lo reportó por error como no registrado, y el sistema de nombres de dominio y el servicio del propio registro muestran que está registrado |
 | sysora.app | Un producto llamado Sysora Office Kit, anunciado para Windows, Ubuntu y Linux, y macOS |
 | sysora.com.br | Un producto brasileño de clientes, agenda y mensajería |
 | sysora.dev | Un sitio no relacionado |
@@ -65,7 +65,7 @@ La misma palabra la usan un producto de software para Windows, Linux y macOS, un
 
 No se hizo ninguna búsqueda de marcas. Una búsqueda adecuada abarca las clases de software y de software como servicio (9 y 42), las jurisdicciones donde se distribuirá el proyecto, y nombres y grafías similares, al menos en estas bases de datos:
 
-- el registro brasileño (INPI), si el proyecto se distribuirá en Brasil;
+- el registro brasileño (INPI), si el proyecto se va a distribuir en Brasil;
 - el registro de Estados Unidos (USPTO);
 - el registro de la Unión Europea (EUIPO);
 - la base de datos global de marcas de la OMPI.

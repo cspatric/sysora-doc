@@ -22,7 +22,7 @@ Estos hechos definen la superficie de ataque con la que se evalúa un reporte.
 
 ## Cómo reportar una vulnerabilidad {#reporting-a-vulnerability}
 
-No abras una issue, un pull request ni una discusión públicos ante una posible vulnerabilidad.
+No abras un issue, un pull request ni una discusión públicos ante una posible vulnerabilidad.
 
 Repórtala de forma privada con la función de reporte privado de vulnerabilidades de GitHub:
 
@@ -36,7 +36,7 @@ Detalles útiles:
 - los pasos o la prueba de concepto que reproducen el problema
 - el impacto tal como lo entiendes y, si tienes alguna, una corrección sugerida
 
-Si el formulario no está disponible para ti, abre una issue pública que diga solo que necesitas un canal privado para un reporte de seguridad, sin ningún detalle técnico, y un mantenedor te responderá ahí.
+Si el formulario no está disponible para ti, abre un issue público que diga solo que necesitas un canal privado para un reporte de seguridad, sin ningún detalle técnico, y un mantenedor te responderá ahí.
 
 ## Alcance {#scope}
 
@@ -48,7 +48,7 @@ Dentro del alcance:
 - la imagen de contenedor, los manifiestos de Kubernetes y la unit de systemd, incluido el refuerzo de seguridad que no surte efecto o las configuraciones que otorgan más acceso del necesario
 - los workflows de `.github`, por ejemplo la inyección de scripts, los permisos de token demasiado amplios o cualquier cosa que pueda manipular un artefacto de release
 
-El DaemonSet comparte los namespaces de PID y de red del nodo y monta el sistema de archivos del nodo en solo lectura para poder observarlo. Es intencional: un reporte debe mostrar un acceso que vaya más allá de ese.
+El DaemonSet comparte los namespaces de PID y de red del nodo y monta el sistema de archivos del nodo en solo lectura para poder observarlo. Es intencional: un reporte debería mostrar un acceso que vaya más allá de ese.
 
 Fuera del alcance:
 
@@ -70,7 +70,7 @@ Son metas, no promesas. Sysora es un proyecto pequeño y los tiempos de respuest
 | --- | --- |
 | Acusar recibo del reporte | 5 días hábiles |
 | Confirmar o rechazar el reporte y calificar su gravedad | 10 días hábiles |
-| Corregir o mitigar un problema confirmado | 90 días, menos en los problemas graves |
+| Corregir o mitigar un problema confirmado | 90 días, antes en los problemas graves |
 
 Te mantendremos al tanto mientras trabajamos en ello, te daremos crédito en el aviso de seguridad, salvo que prefieras que no se mencione tu nombre, y publicaremos el aviso cuando haya una corrección disponible. Te pedimos que mantengas los detalles en privado hasta entonces, y como máximo durante 90 días después del reporte. Si una corrección necesita más tiempo, lo diremos y acordaremos una fecha contigo.
 

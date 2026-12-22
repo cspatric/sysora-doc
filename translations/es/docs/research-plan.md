@@ -40,7 +40,7 @@ El agente nunca aprende el nombre de una carga de trabajo. La partición de abaj
 
 | Partición | Contenido | Uso |
 |---|---|---|
-| Entrenamiento | Generadores de CPU, memoria, disco, sockets y procesos, un benchmark de disco, un benchmark de red, un servidor web, un caché, un servicio JVM | Entrenamiento y ajuste |
+| Entrenamiento | Generadores de CPU, memoria, disco, sockets y procesos, un benchmark de disco, un benchmark de red, un servidor web, una caché, un servicio JVM | Entrenamiento y ajuste |
 | Validación | Una base de datos relacional, un servicio Node | Selección de modelos, umbrales |
 | Prueba, sellada | Un broker de mensajes, un servicio Python, un lote de transcodificación multimedia, un job de entrenamiento de aprendizaje automático, y el entorno Kubernetes | Se reporta una sola vez, al final de un experimento |
 
@@ -76,9 +76,9 @@ El orquestador escribe una línea de tiempo para cada ejecución: fallo, clase d
 
 | Grupo | Métricas |
 |---|---|
-| Detección | Recall y precisión a nivel de evento, con ventanas de tolerancia. Retraso de detección, el tiempo desde el inicio hasta la primera alerta relevante. Falsas alarmas por día de host con un recall fijo. No se usan puntuaciones ajustadas por punto, porque inflan los resultados ([Kim et al.](https://arxiv.org/abs/2109.05257)) |
+| Detección | Recall y precisión por evento, con ventanas de tolerancia. Retraso de detección, el tiempo desde el inicio hasta la primera alerta relevante. Falsas alarmas por día de host con un recall fijo. No se usan puntuaciones ajustadas por punto, porque inflan los resultados ([Kim et al.](https://arxiv.org/abs/2109.05257)) |
 | Diagnóstico | Exactitud top-1 y top-3 de la clase de mecanismo. Tasa de acierto de la entidad culpable entre las k primeras. Llamadas a herramientas, tiempo de CPU y tiempo real hasta una conclusión. Tasa de "indeterminado" |
-| Calibración | Error de calibración esperado de cada probabilidad declarada, con un diagrama de fiabilidad. Cobertura de cada intervalo declarado |
+| Calibración | Error de calibración esperado de cada probabilidad declarada, con un diagrama de confiabilidad. Cobertura de cada intervalo declarado |
 | Costo | Fracción de CPU, memoria residente, bytes leídos y escritos, wakeups por segundo, latencia de inferencia y tamaño |
 | Robustez | Las mismas métricas con un recolector no admitido, con datos faltantes y bajo recortes de presupuesto |
 | Estabilidad | Flapping, el número de veces que un hallazgo se abre y se cierra en una hora sin fallos |
@@ -117,8 +117,8 @@ Cada bloque da la pregunta, el montaje, la métrica, el criterio de aceptación,
 
 - **Pregunta.** ¿El perfil por defecto de cada hito se mantiene dentro de los presupuestos en hosts pequeños, y el governor aguanta cuando se recorta el presupuesto?
 - **Montaje.** R2 y R4 bajo tres cargas: en reposo, una carga de trabajo web con cerca de la mitad de la CPU y un escenario de presión de memoria. Ejecuciones emparejadas con y sin el agente para medir la latencia de la aplicación. Una segunda pasada con todos los presupuestos reducidos a la mitad.
-- **Métricas.** CPU, memoria residente, threads, wakeups, bytes escritos, latencia p95 de la aplicación, transiciones del governor.
-- **Aceptación.** La [envolvente](budgets.md#the-envelope) se mantiene: como máximo 1% de un núcleo de media, como máximo 100 MiB residentes, latencia p95 de la aplicación con un aumento inferior a 1% (al menos diez pares, con el intervalo excluyendo el 1%). Con los presupuestos reducidos a la mitad, el governor llega a Conserve o Minimal en un máximo de tres ventanas, se mantiene dentro del presupuesto reducido con una tolerancia de 10% y registra cada transición.
+- **Métricas.** CPU, memoria residente, hilos, wakeups, bytes escritos, latencia p95 de la aplicación, transiciones del governor.
+- **Aceptación.** La [envolvente](budgets.md#the-envelope) se mantiene: como máximo 1% de un núcleo en promedio, como máximo 100 MiB residentes, latencia p95 de la aplicación con un aumento inferior a 1% (al menos diez pares, y el intervalo excluye el 1%). Con los presupuestos reducidos a la mitad, el governor llega a Conserve o Minimal en un máximo de tres ventanas, se mantiene dentro del presupuesto reducido con una tolerancia de 10% y registra cada transición.
 - **También se reporta, sin juzgar.** node_exporter y Telegraf con una cobertura equivalente en el mismo host, para CPU y memoria residente.
 - **En caso de fallo.** El último componente del hito se reduce, pasa a ser opt-in o se rechaza.
 - **Requiere.** Todos los hitos. La primera ejecución es sobre la v0.1.
@@ -173,7 +173,7 @@ Cada bloque da la pregunta, el montaje, la métrica, el criterio de aceptación,
 - **Pregunta.** ¿Adaptar a un host un modelo entrenado con la flota reduce las falsas alarmas, y cuántos datos hacen falta?
 - **Montaje.** Cuatro brazos: el modelo base; solo una calibración estadística (normalización por host y un umbral a partir de los datos recientes del propio host); calibración más una capa final entrenada; ajuste fino completo. Datos del host en cantidades de 1 hora, 6 horas, 24 horas y 7 días. Sin etiquetas en el host, así que la adaptación usa datos normales sin etiquetar.
 - **Métricas.** Falsas alarmas por día de host con recall fijo, los datos necesarios para converger y la pérdida en los demás hosts tras la adaptación (olvido).
-- **Aceptación.** Un brazo de adaptación reduce las falsas alarmas en al menos 30% con un máximo de 24 horas de datos, con el recall bajando como máximo 2 puntos.
+- **Aceptación.** Un brazo de adaptación reduce las falsas alarmas en al menos 30% con un máximo de 24 horas de datos, y el recall baja como máximo 2 puntos.
 - **En caso de fallo.** El agente se distribuye solo con la calibración estadística, que es el brazo más barato.
 - **Requiere.** M8 y E6.
 
@@ -182,16 +182,16 @@ Cada bloque da la pregunta, el montaje, la métrica, el criterio de aceptación,
 - **Pregunta.** ¿El agente descubre la estructura real de un host, y puede inferir relaciones que no puede observar?
 - **Montaje.** Aplicaciones del Lab con topologías conocidas: varios servicios conectados en contenedores y una pequeña demo de microservicios en el nodo de Kubernetes. El ground truth es la definición del despliegue.
 - **Métricas.** Precisión y recall de las aristas observadas, para conexiones con los dos extremos en el host. Precisión en 5 de las aristas inferidas, frente a la correlación cruzada con desfase. Memoria y CPU del grafo.
-- **Aceptación.** Aristas observadas: recall de al menos 95% y precisión de al menos 99%, con como máximo 0,1% de un núcleo y dentro del presupuesto del grafo. Las aristas inferidas solo se distribuyen si su precisión en 5 supera a la del baseline de correlación en al menos 0,15, con un intervalo que excluye el cero, en topologías no usadas para el ajuste.
+- **Aceptación.** Aristas observadas: recall de al menos 95% y precisión de al menos 99%, con un máximo de 0,1% de un núcleo y dentro del presupuesto del grafo. Las aristas inferidas solo se distribuyen si su precisión en 5 supera a la del baseline de correlación en al menos 0,15, con un intervalo que excluye el cero, en topologías no usadas para el ajuste.
 - **En caso de fallo.** Solo se distribuyen las aristas observadas. Las aristas inferidas se descartan.
 - **Requiere.** M6 y E0.
 
 ### E9. Percepción activa e investigación {#e9-active-perception-and-investigation}
 
 - **Pregunta.** ¿Elegir las herramientas por la ganancia de información por costo encuentra la causa con menos trabajo que las alternativas, y es adecuado el conjunto de hipótesis?
-- **Montaje.** Fallos del Lab con mecanismo y culpable conocidos. Políticas: ganancia de información por costo (la candidata), B5 ejecutar todas las herramientas, un orden fijo, elección aleatoria, la más barata primero y un modelo de lenguaje que elige entre las mismas herramientas. El conjunto de hipótesis también se varía, para probar si bastan las entradas a nivel de mecanismo.
+- **Montaje.** Fallos del Lab con mecanismo y culpable conocidos. Políticas: ganancia de información por costo (la candidata), B5 ejecutar todas las herramientas, un orden fijo, elección aleatoria, la más barata primero y un modelo de lenguaje que elige entre las mismas herramientas. El conjunto de hipótesis también se varía, para probar si bastan las entradas de nivel de mecanismo.
 - **Métricas.** Exactitud top-1 y top-3 del mecanismo, tasa de acierto del culpable, llamadas a herramientas, tiempo de CPU, tiempo real, tasa de "indeterminado" y si era correcto, calibración de las creencias, y el número de llamadas a herramientas que superaron su riesgo o su presupuesto.
-- **Aceptación.** Al menos 90% de la exactitud de B5 con como máximo 40% de su tiempo de CPU y como máximo la mitad de sus llamadas a herramientas. Mejor que el orden fijo y que la política aleatoria, con intervalos que excluyen el cero. Ninguna llamada a una herramienta fuera de su presupuesto o de su clase de riesgo.
+- **Aceptación.** Al menos 90% de la exactitud de B5 con un máximo de 40% de su tiempo de CPU y como máximo la mitad de sus llamadas a herramientas. Mejor que el orden fijo y que la política aleatoria, con intervalos que excluyen el cero. Ninguna llamada a una herramienta fuera de su presupuesto o de su clase de riesgo.
 - **En caso de fallo.** Si las tablas de resultados no pueden hacerse con exactitud sin conocimiento de cada aplicación, la capa de agentes queda desactivada por defecto, y los evaluadores y el Reasoner siguen como en la v0.1. Se publica el análisis del fallo.
 - **Requiere.** M9, E2 y E8.
 
@@ -225,7 +225,7 @@ Cada bloque da la pregunta, el montaje, la métrica, el criterio de aceptación,
 ### E13. Localización de código a partir de evidencias de runtime {#e13-code-localization-from-runtime-evidence}
 
 - **Pregunta.** ¿Puede el Coder encontrar el código responsable de un fallo de runtime a partir de hechos genéricos de runtime, sin ninguna tabla de nombres de aplicaciones?
-- **Montaje.** Aplicaciones del Lab con defectos de código inyectados, como una fuga, un caché sin límite, un close que falta y un lock bloqueado, en repositorios que nunca aparecieron en un prompt, en una ejecución de ajuste ni en un conjunto de entrenamiento. El ground truth es el commit y las líneas que introdujeron el defecto. La entrada es el expediente del caso que produjeron los agentes de host. Baselines: un archivo aleatorio, los archivos cambiados más recientemente antes del inicio, una búsqueda de las strings de error, un modelo con el repositorio y sin evidencias de runtime, y un modelo con los logs en bruto.
+- **Montaje.** Aplicaciones del Lab con defectos de código inyectados, como una fuga, una caché sin límite, un close que falta y un lock bloqueado, en repositorios que nunca aparecieron en un prompt, en una ejecución de ajuste ni en un conjunto de entrenamiento. El ground truth es el commit y las líneas que introdujeron el defecto. La entrada es el expediente del caso que produjeron los agentes de host. Baselines: un archivo aleatorio, los archivos cambiados más recientemente antes del inicio, una búsqueda de las cadenas de error, un modelo con el repositorio y sin evidencias de runtime, y un modelo con los logs en bruto.
 - **Métricas.** Tasa de acierto en 1 y en 5 para el archivo y para el símbolo, si el commit que introdujo el defecto está entre los candidatos, llamadas a herramientas, tokens y tiempo.
 - **Aceptación.** Tasa de acierto en 5 para el archivo al menos 15 puntos por encima del mejor baseline en repositorios reservados, con un intervalo que excluye el cero. Una prueba que renombra todas las aplicaciones y servicios en las evidencias deja el resultado sin cambios, lo que demuestra que no se usa ningún mapeo a partir de nombres.
 - **En caso de fallo.** El Coder trabaja solo sobre los archivos que indique el operador, y se publica el análisis del fallo.
@@ -260,9 +260,9 @@ Cada bloque da la pregunta, el montaje, la métrica, el criterio de aceptación,
 
 ## Datasets y modelos de referencia {#datasets-and-reference-models}
 
-Nada de terceros entra en un conjunto de entrenamiento ni se distribuye en un paquete de modelos antes de que su licencia se lea en el original, como exigen los [modelos de terceros](third-party-models.md). Esta sección dice qué se comprobó y qué solo se reportó. **Comprobado** significa leído el 2026-12-11 en el repositorio, en su archivo de licencia o en la API de Hugging Face. **Reportado** significa que una pasada de investigación lo encontró en una página del proyecto y no se ha confirmado.
+Nada de terceros entra en un conjunto de entrenamiento ni se distribuye en un paquete de modelos antes de que su licencia se lea en el original, como exige la página de [modelos de terceros](third-party-models.md). Esta sección dice qué se comprobó y qué solo se reportó. **Comprobado** significa leído el 2026-12-11 en el repositorio, en su archivo de licencia o en la API de Hugging Face. **Reportado** significa que una pasada de investigación lo encontró en una página del proyecto y no se ha confirmado.
 
-No se encontró ningún dataset público con incidentes etiquetados a nivel de host, de falta de memoria, disco lleno o red, a una escala útil. Por eso existe el Lab, y por eso sus traces se publican con una ficha de datos.
+No se encontró ningún dataset público con incidentes de host etiquetados, de falta de memoria, disco lleno o red, a una escala útil. Por eso existe el Lab, y por eso sus traces se publican con una ficha de datos.
 
 ### Datos para el plano del host {#data-for-the-host-plane}
 
@@ -270,9 +270,9 @@ No se encontró ningún dataset público con incidentes etiquetados a nivel de h
 |---|---|---|---|
 | SMD, en el repositorio OmniAnomaly | 28 máquinas, 38 métricas, cinco semanas con resolución de un minuto, etiquetado | Repositorio MIT (comprobado) | Benchmark de detección, y una prueba de dejar una máquina fuera para la personalización. Pequeño, y de una sola empresa |
 | NAB | 58 archivos con ventanas etiquetadas | MIT (comprobado) | Solo una comprobación de cordura. Sus etiquetas y su protocolo se critican en la literatura ([trabajos relacionados](related-work.md#evaluation-practice)) |
-| Datos de clústeres de Google de 2011 y 2019 | Uso de máquinas y de tareas de clústeres de producción | CC-BY 4.0 (comprobado en el README) | Preentrenamiento de encoders y de modelos de previsión sobre la utilización a nivel de máquina. Sin etiquetas, y con una resolución de cinco minutos, según lo reportado |
+| Datos de clústeres de Google de 2011 y 2019 | Uso de máquinas y de tareas de clústeres de producción | CC-BY 4.0 (comprobado en el README) | Preentrenamiento de encoders y de modelos de previsión sobre la utilización por máquina. Sin etiquetas, y con una resolución de cinco minutos, según lo reportado |
 | Dataset público de Azure | Traces de utilización de CPU de máquinas virtuales | Licencia del repositorio CC-BY 4.0 (comprobada). El README habla de uso para investigación, así que léelo de nuevo antes de usarlo | Preentrenamiento. Solo CPU |
-| RCAEval | 735 fallos en tres sistemas Kubernetes con fallos inyectados de CPU, memoria, disco, retraso, pérdida y sockets, según lo reportado | Repositorio MIT (comprobado). La licencia de los datos en Zenodo se reportó como CC-BY 4.0 y no se ha comprobado | Los fallos de recursos etiquetados más cercanos, a nivel de servicio y no de host |
+| RCAEval | 735 fallos en tres sistemas Kubernetes con fallos inyectados de CPU, memoria, disco, retraso, pérdida y sockets, según lo reportado | Repositorio MIT (comprobado). La licencia de los datos en Zenodo se reportó como CC-BY 4.0 y no se ha comprobado | Los fallos de recursos etiquetados más cercanos, en el servicio y no en el host |
 | OpenRCA | 335 fallos y más de 68 GB, según lo reportado | Repositorio MIT (comprobado). Licencia de los datos sin comprobar | Una evaluación pesada del Reasoner |
 | Estadísticas de discos de Backblaze | Datos SMART diarios | Términos de atribución, sin licencia formal, según lo reportado | Solo predicción de fallos de disco |
 | BOOM y ARFBench, de Datadog | Series temporales de observabilidad y preguntas sobre incidentes | Apache-2.0 según las fichas, tal como se reportó | Evaluación. Datadog creó ambos y mantiene el ranking, así que las cifras son indicativas |

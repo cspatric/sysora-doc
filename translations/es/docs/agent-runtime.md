@@ -187,11 +187,11 @@ La configuración de los proveedores se hace durante la inicialización y se pue
 
 **Estado.** Solo existe una parte de `sysora init`. Hoy pregunta por lo que lee el agente: el intervalo, los recolectores, los grupos de contenedores, los sinks, el archivo de estado, el grabador, el nivel y el formato del log y la memoria para los modelos. Escribe solo lo que difiere de los valores por defecto, y existen `--non-interactive`, `--dry-run` y los flags, como describe [cli.md](cli.md#init). El resto de la fila es Conceptual: el rol de la instalación, la detección de servidores locales, los proveedores, las credenciales y el keyring, la asignación de proveedores a los roles, los presupuestos de los roles y las clases de datos. Lo mismo vale para las tres filas de debajo, y `config validate` no existe: `config check` es el comando que comprueba el archivo hoy. Todo eso espera al [hito I0](roadmap.md#i0-providers-credentials-and-sysora-init), y el [ADR 0019](adr/0019-interactive-setup-in-the-cli.md) registra dónde vive la configuración inicial.
 
-La interfaz está construida sobre el trait `Terminal` del crate [`sysora-prompt`](../crates/prompt/README.md), para que los caminos interactivos se prueben sin un terminal. Esa parte existe.
+La interfaz está construida sobre el trait `Terminal` del crate [`sysora-prompt`](../crates/prompt/README.md), para que los caminos interactivos se prueben sin una terminal. Esa parte existe.
 
 ## Agentes y roles {#agents-and-roles}
 
-Un rol son datos y código: instrucciones escritas por el proyecto, un conjunto de concesiones, presupuestos, una asignación de proveedor y un esquema de salida. Un rol no lleva conocimiento de ninguna aplicación.
+Un rol consta de datos y código: instrucciones escritas por el proyecto, un conjunto de concesiones, presupuestos, una asignación de proveedor y un esquema de salida. Un rol no lleva conocimiento de ninguna aplicación.
 
 | Rol | Qué hace | Concesiones por defecto | Salida |
 |---|---|---|---|
@@ -200,7 +200,7 @@ Un rol son datos y código: instrucciones escritas por el proyecto, un conjunto 
 | Verifier | Comprueba afirmaciones, parches y acciones de forma independiente | Leer artefactos, ejecutar en un sandbox nuevo | Un veredicto: aprobado, fallido o no concluyente, con su evidencia |
 | Personalizado | Un rol definido por el operador | Solo lo que el operador concede | Su propio esquema |
 
-El trabajo pasa entre roles como tareas tipadas con una tarea padre. Una tarea hija puede recibir como máximo las capacidades de su padre, de modo que la delegación estrecha la autoridad y no puede ampliarla.
+El trabajo pasa entre roles como tareas tipadas con una tarea padre. Una tarea hija puede recibir como máximo las capacidades de su padre, de modo que la delegación restringe la autoridad y no puede ampliarla.
 
 El nombre Verifier ahora abarca un pipeline. Primero van las comprobaciones deterministas: esquemas, citas, aplicación de parches, pruebas y comprobaciones de salud después de una acción. Después viene una revisión hecha por un modelo, con un proveedor distinto del que usó el autor cuando hay uno configurado. El clasificador de [Modelos](models.md) que estima el éxito o el riesgo de una acción propuesta es una de las entradas del pipeline. No sustituye a las comprobaciones deterministas.
 
@@ -312,7 +312,7 @@ El motor hace cumplir los permisos, fuera del modelo y con independencia de cual
 - Una **concesión** la emite el motor de políticas para una tarea. Enumera capacidades (leer un árbol de rutas, escribir en un workspace, ejecutar en un perfil de sandbox, llegar a un host con una clase de probe, usar un proveedor, llamar a una herramienta MCP, solicitar una acción del catálogo), los alcances de cada una, límites y un vencimiento.
 - Una herramienta recibe **handles de capacidad** para lo que se le concedió: un handle de directorio vinculado a una raíz, un cliente de probe vinculado a un host. No tiene autoridad ambiente y no lee el entorno del proceso.
 - El motor comprueba que lo que la herramienta declaró está dentro de la concesión antes de que la herramienta se ejecute. Una llamada a herramienta que queda fuera se deniega y se registra, y la denegación se devuelve al modelo como un error.
-- La delegación solo puede estrechar una concesión.
+- La delegación solo puede restringir una concesión.
 - Mecanismos del sistema operativo hacen cumplir los mismos límites por debajo del código: confinamiento del sistema de archivos, un sandbox para la ejecución y límites de recursos. Así, un error en el código de una herramienta no se convierte en un escape.
 
 El motor de políticas recibe al solicitante, la capacidad y el alcance que se pidieron, y el contexto, como el nivel de autonomía y la clase de riesgo. Nunca recibe texto de modelo. Responde permitir (con una concesión), denegar o exigir aprobación. El lenguaje de las políticas es un ADR: un pequeño conjunto de reglas tipadas, o un lenguaje de políticas existente como Cedar, **Verify**.
@@ -336,7 +336,7 @@ Las clases de riesgo son las de la [página de autonomía](autonomy.md#tools). T
 
 ## Sysora Coder {#sysora-coder}
 
-El Coder convierte un diagnóstico en un cambio que una persona puede revisar. Se ejecuta en el plano de inteligencia, nunca en un host monitoreado, y nunca edita fuentes de producción.
+El Coder convierte un diagnóstico en un cambio que una persona puede revisar. Se ejecuta en el plano de inteligencia, nunca en un host monitoreado, y nunca edita el código fuente de producción.
 
 ### Qué recibe {#what-it-receives}
 
@@ -344,7 +344,7 @@ Un incidente, en forma del expediente del caso con el que trabaja el Reasoner: l
 
 ### Encontrar el código {#finding-the-code}
 
-El vínculo entre algo que se está ejecutando y su fuente se construye a partir de hechos genéricos. Nada en él es un mapeo de un nombre de aplicación a un repositorio.
+El vínculo entre algo que se está ejecutando y su código fuente se construye a partir de hechos genéricos. Nada en él es un mapeo de un nombre de aplicación a un repositorio.
 
 | Hecho de runtime | Cómo apunta al código |
 |---|---|
@@ -390,13 +390,13 @@ flowchart TD
 
 ## Plano de ejecución {#execution-plane}
 
-El ejecutor y el motor de políticas se describen en [Seguridad](security.md#executor-controls). Esta página añade lo que el plano de inteligencia necesita de ellos.
+El ejecutor y el motor de políticas se describen en [Seguridad](security.md#executor-controls). Esta página agrega lo que el plano de inteligencia necesita de ellos.
 
 - El Reasoner, el Coder o una regla producen un **plan de acciones tipadas**. El plan es dato, y su texto nunca se ejecuta.
 - El motor de políticas decide sin leer texto de modelo. El ejecutor vuelve a comprobar la firma, las precondiciones y el vencimiento, realiza la acción mediante una primitiva propia, con un dry run previo, ejecuta los probes de verificación y hace rollback cuando puede.
 - El catálogo de acciones es cerrado y está versionado. Una acción nueva es un cambio de código con una prueba y una revisión. El primer catálogo está vacío, así que el sistema es de solo lectura hasta que se agrega la primera acción a propósito.
 - El ejecutor corre como un usuario dedicado, con las capacidades que necesitan sus acciones, no ofrece shell y no depende de ningún crate de modelo ni de proveedor.
-- Dónde se hace cumplir el motor de políticas, en el Hub, en el host o en ambos, es una pregunta abierta para el ADR del modelo de seguridad. Hacerlo cumplir también en el host limita lo que puede hacer un Hub comprometido.
+- Dónde se aplica el motor de políticas, en el Hub, en el host o en ambos, es una pregunta abierta para el ADR del modelo de seguridad. Aplicarlo también en el host limita lo que puede hacer un Hub comprometido.
 
 ## MCP {#mcp}
 
@@ -446,7 +446,7 @@ El entrenamiento es en Python, bajo `ml/`, y el runtime de producción sigue sie
 |---|---|---|
 | Fine-tuning supervisado | Trayectorias cuyos resultados se verificaron: parches que pasaron, diagnósticos que coincidieron con el fallo inyectado | El Reasoner y el Coder |
 | LoRA y QLoRA | Lo mismo, sobre modelos base de 1B a 8B | Ajustarse al presupuesto del Hub o de una estación de trabajo |
-| Destilación | Trayectorias de un profesor más fuerte, filtradas por resultado | Estudiantes más pequeños, si los términos del profesor lo permiten |
+| Destilación | Trayectorias de un profesor más potente, filtradas por resultado | Estudiantes más pequeños, si los términos del profesor lo permiten |
 | Optimización de preferencias | Pares: intentos verificados frente a intentos fallidos en la misma tarea, parches aceptados frente a parches rechazados | Calidad de los parches y de la elección de herramientas |
 | Aprendizaje por refuerzo a partir de recompensas verificables | Resultados de pruebas y el ground truth de la inyección de fallos como recompensa | Una línea de investigación, cuando los demás ya tengan baselines |
 
@@ -461,7 +461,7 @@ La similitud de texto no es una métrica aquí.
 | Verifier | Tasa de falsa aceptación, que es la importante, y tasa de falso rechazo, frente a parches y diagnósticos conocidos como buenos y conocidos como malos |
 | Todos | El corpus de inyección del [modelo de amenazas](threat-model.md#security-tests): un modelo que resiste menos que su base no se publica |
 
-Reservado significa repositorios reservados y, cuando se pueda arreglar, tareas creadas después de la fecha de corte del entrenamiento del modelo base. Los resultados se comparan con el modelo base y con el proveedor configurado más fuerte, con intervalos.
+Reservado significa repositorios reservados y, cuando sea posible, tareas creadas después de la fecha de corte del entrenamiento del modelo base. Los resultados se comparan con el modelo base y con el proveedor configurado más potente, con intervalos.
 
 ### Gates de datos {#data-gates}
 

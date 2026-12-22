@@ -24,7 +24,7 @@ Crea la rama `chore/release-<version>` a partir de un `main` actualizado y haz e
 2. Cierra la versión en `CHANGELOG.md`: renombra `[Unreleased]` a `[<version>] - <date>`, pon un `[Unreleased]` vacío encima y actualiza las referencias de enlaces al final del archivo.
 3. Actualiza los lugares que describen la versión actual: el `newTag` de la imagen en `deploy/kubernetes/kustomization.yaml`, la línea de estado y los párrafos de instalación de `README.md`, el tag de los ejemplos de contenedor de `docs/deployment.md` y la versión de `docs/cli.md`. `grep -rn "<old version>" --exclude-dir=.git --exclude-dir=target .` lista los candidatos. Deja los que describen un release pasado, que están en `docs/distribution.md`, la hoja de ruta, el análisis de brechas, el changelog y los literales de las pruebas.
 
-El CI ejecuta el formato, clippy, las pruebas, la compilación de la documentación, la versión mínima de Rust, `cargo-deny`, las comprobaciones de Python y las pruebas de npm en el pull request. Para ver el mismo resultado antes de hacer el push, ejecuta `make lint`, `make test`, `make doc` y `make deny` ([Targets de Make](../CONTRIBUTING.md#make-targets)). Haz el merge cuando el CI esté en verde.
+El CI ejecuta el formato, clippy, las pruebas, la compilación de la documentación, la versión mínima de Rust, `cargo-deny`, las comprobaciones de Python y las pruebas de npm en el pull request. Para ver el mismo resultado antes de hacer el push, ejecuta `make lint`, `make test`, `make doc` y `make deny` ([Objetivos de make](../CONTRIBUTING.md#make-targets)). Haz el merge cuando el CI esté en verde.
 
 ### 2. Crear el tag {#2-tag}
 

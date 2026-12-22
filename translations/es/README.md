@@ -24,7 +24,7 @@ El agente no ha pasado por un benchmark. Una primera medición rápida en una m�
 
 ## Qué todavía no existe {#what-does-not-exist-yet}
 
-Todo esto es Conceptual: el Hub, el transporte gRPC y mTLS, el Reasoner y cualquier LLM, la remediación, el motor de políticas y el ejecutor, la recolección con eBPF y journald, la recarga de configuración con SIGHUP, los releases firmados, la Console y el SDK, y un runner del Lab para todo el catálogo de fallos. El agente no trata SIGHUP: la señal lo termina de inmediato, así que reinicia el agente para aplicar un cambio de configuración. [docs/roadmap.md](docs/roadmap.md) tiene la checklist de la v0.1 y los hitos posteriores.
+Todo esto es Conceptual: el Hub, el transporte gRPC y mTLS, el Reasoner y cualquier LLM, la remediación, el motor de políticas y el ejecutor, la recolección con eBPF y journald, la recarga de configuración con SIGHUP, los releases firmados, la Console y el SDK, y un runner del Lab para todo el catálogo de fallos. El agente no maneja SIGHUP: la señal lo termina de inmediato, así que reinicia el agente para aplicar un cambio de configuración. [docs/roadmap.md](docs/roadmap.md) tiene la checklist de la v0.1 y los hitos posteriores.
 
 ## Inicio rápido {#quick-start}
 
@@ -53,7 +53,7 @@ $ target/release/sysora run
 - `sysora init` escribe el archivo de configuración: `~/.config/sysora/sysora.toml` para un usuario normal, `/etc/sysora/sysora.toml` para root. Todos los comandos encuentran ese archivo sin `--config`.
 - `sysora snapshot` recolecta dos veces, con un segundo de diferencia, e imprime lo que ven los recolectores. `--match` conserva las métricas cuyo nombre empieza por un prefijo.
 - `sysora doctor` comprueba la configuración, detecta el entorno, ejecuta cada recolector una vez y revisa el paquete de modelos, el archivo de estado y los sinks. No hace ninguna llamada de red.
-- `sysora run` inicia el agente y funciona hasta que pulses Ctrl-C. Los registros van a stdout y los logs a stderr. Un host sano no imprime ningún registro.
+- `sysora run` inicia el agente y funciona hasta que presiones Ctrl-C. Los registros van a stdout y los logs a stderr. Un host sano no imprime ningún registro.
 - `sysora agent start` inicia el agente en segundo plano y vuelve cuando ha reportado su estado. Se niega, y no inicia nada, cuando el usuario no puede escribir el archivo de estado. `sysora status` muestra lo que reporta el agente, y `sysora stop` lo detiene. La salida del agente va a un archivo de log en el directorio de estado.
 - `sysora diagnose` ejecuta una comprobación corta del host sin un agente en ejecución e imprime lo que encontraron los observadores. No escribe nada.
 
@@ -143,7 +143,7 @@ sysora hub start
 sysora predict
 ```
 
-- `sysora models pull reasoner-4b` no existe porque el proyecto todavía no tiene un registro de modelos ni una pila de descarga. `sysora models install` copia un paquete que ya tienes.
+- `sysora models pull reasoner-4b` no existe porque el proyecto todavía no tiene un registro de modelos ni un stack de descarga. `sysora models install` copia un paquete que ya tienes.
 - `sysora hub start` no existe porque no hay Hub.
 - `sysora predict` no existe porque una previsión necesita un historial del host, y un comando que inicia un proceso nuevo no tiene ninguno. El detector de previsión se ejecuta dentro del agente, que conserva ese historial.
 
@@ -206,6 +206,6 @@ La especificación original (en portugués) de la que derivan estos documentos s
 
 ## Puntos abiertos {#open-items}
 
-- El nombre **Sysora** se buscó en registries, en GitHub y en dominios el 2026-12-11 ([nombres](docs/naming.md)). Los nombres de los registries estaban libres entonces, y el proyecto ahora publica los paquetes de npm `sysora`, `@sysora/cli-linux-x64` y `@sysora/cli-linux-arm64` y la imagen `ghcr.io/cspatric/sysora`. El nombre de cuenta de GitHub y los dominios comunes están ocupados, otros productos usan el nombre, y no se ha hecho ninguna búsqueda de marca.
+- El nombre **Sysora** se buscó en registries, en GitHub y en dominios el 2026-12-11 ([nombre del proyecto](docs/naming.md)). Los nombres de los registries estaban libres entonces, y el proyecto ahora publica los paquetes de npm `sysora`, `@sysora/cli-linux-x64` y `@sysora/cli-linux-arm64` y la imagen `ghcr.io/cspatric/sysora`. El nombre de cuenta de GitHub y los dominios comunes están ocupados, otros productos usan el nombre, y no se ha hecho ninguna búsqueda de marca.
 - El código y la documentación del propio Sysora tienen licencia Apache-2.0 ([LICENSE](LICENSE), [ADR 0005](docs/adr/0005-single-monorepo-under-apache-2-0.md)). Los pesos de `sysora-trained` también son Apache-2.0. `deny.toml` comprueba en el CI las licencias de las dependencias de Rust, los paquetes de npm dependen solo unos de otros, y las dependencias directas de las herramientas de entrenamiento están registradas en [modelos de terceros](docs/third-party-models.md#used-for-training). Los datasets y las dependencias de esas dependencias no se han revisado.
 - Los modelos candidatos y los datasets externos deben tener sus licencias y revisiones actuales verificadas antes de usarse. Una primera comprobación de metadatos está en [modelos de terceros](docs/third-party-models.md#additions-of-2026-12-11) y en el [plan de investigación](docs/research-plan.md#datasets-and-reference-models).

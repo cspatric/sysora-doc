@@ -21,7 +21,7 @@ sysora [--config <PATH>] <COMMAND>
 | Código de salida | Significado |
 | --- | --- |
 | `0` | Éxito. |
-| `1` | Fallo: una comprobación fallida, un agente no saludable, una configuración inválida, un archivo de estado ilegible, un asistente que no pudo escribir su archivo, un agente que no se pudo iniciar o detener, un incidente que no existe, un paquete de modelos que no se pudo instalar. |
+| `1` | Fallo: una comprobación fallida, un agente en mal estado, una configuración inválida, un archivo de estado ilegible, un asistente que no pudo escribir su archivo, un agente que no se pudo iniciar o detener, un incidente que no existe, un paquete de modelos que no se pudo instalar. |
 | `2` | Error de uso: una opción desconocida, un valor incorrecto o ningún comando. |
 | `130` | Interrumpido: el asistente de `init`, o el menú de bienvenida, se canceló con Esc o Ctrl-C o terminó por SIGINT, SIGTERM o SIGHUP. No se escribió nada. [`diagnose`](#diagnose) también sale con 130 cuando SIGINT o SIGTERM lo detienen antes de tiempo, después de imprimir el informe de las rondas que se ejecutaron. |
 
@@ -92,7 +92,7 @@ El archivo de registros, el archivo de estado y el archivo de trace dependen de 
 
 ### Qué pregunta {#what-it-asks}
 
-Las preguntas llegan en este orden, y se omite la pregunta que no corresponde.
+Las preguntas se hacen en este orden, y se omite la que no corresponde.
 
 1. **Este host.** Una nota con lo que encontró la inspección: el entorno, cuántos recolectores pueden ejecutarse aquí y cuáles no, el estado del paquete de modelos y si la configuración es para root o para tu usuario. No pregunta nada.
 2. **Intervalo.** Cada 2 segundos, cada 10 segundos (recomendado y valor por defecto), cada 30 segundos, cada minuto, u otro valor de al menos 1 segundo, escrito como `45s`, `5m` o `1h`.
@@ -198,7 +198,7 @@ enabled = false
 
 `--dry-run` imprime el archivo en stdout y no escribe nada. Un valor incorrecto de una opción de respuesta se rechaza antes de escribir nada. Un recolector desconocido, un nivel o formato de log que no está en la lista, `--no-status` con `--status-path` y `--record-path` sin `--record` son errores de uso con salida 2. `--sink-path` sin un sink de archivo, una ruta relativa y un intervalo menor de 1 segundo salen con 1 y un mensaje que nombra la causa.
 
-`init` sale con 0 cuando escribió el archivo o terminó una simulación, y con 1 cuando no pudo: un archivo existente sin `--force`, ninguna terminal, un valor rechazado, una ruta en la que no puede escribir o una entrada que terminó antes de tiempo. Sale con 2 por un error de uso y con 130 cuando se canceló.
+`init` sale con 0 cuando escribió el archivo o terminó una simulación, y con 1 cuando no pudo: un archivo existente sin `--force`, la falta de una terminal, un valor rechazado, una ruta en la que no puede escribir o una entrada que terminó antes de tiempo. Sale con 2 por un error de uso y con 130 cuando se canceló.
 
 ### El menú de bienvenida {#the-welcome-menu}
 
@@ -227,7 +227,7 @@ El comando no tiene opciones propias. `--config` y `SYSORA_CONFIG` eligen la con
 
 1. **El archivo de estado está activado.** `[status] enabled` debe ser `true`, que es el valor por defecto. Sysora vuelve a encontrar el agente a través del archivo de estado, así que un agente iniciado sin él se ejecutaría donde `sysora stop`, `sysora status` y `sysora health` no pueden verlo. En ese caso no se crea nada.
 2. **Todavía no hay ningún agente en ejecución.** Lee el archivo de estado en `status.path` y busca el proceso que lo escribió, igual que [`stop`](#how-the-agent-is-found). No inicia un segundo agente junto a uno que ya está en ejecución, y no inicia cuando no puede saber si hay uno en ejecución.
-3. **Se puede escribir el archivo de estado.** Crea el directorio de `status.path` cuando falta, como hace el agente, crea en él un archivo de probe llamado `.sysora-probe-<pid>`, con el pid del comando, y vuelve a borrar el archivo. Si algo de eso falla, termina aquí: no imprime nada en stdout, no crea ningún log y no inicia ningún agente. El agente escribe su archivo de estado en ese directorio en cada ronda, así que un agente que no pudiera hacerlo se ejecutaría donde nada puede encontrarlo.
+3. **Se puede escribir el archivo de estado.** Crea el directorio de `status.path` cuando falta, como hace el agente, crea en él un archivo de probe llamado `.sysora-probe-<pid>`, con el pid del comando, y luego borra el archivo. Si algo de eso falla, termina aquí: no imprime nada en stdout, no crea ningún log y no inicia ningún agente. El agente escribe su archivo de estado en ese directorio en cada ronda, así que un agente que no pudiera hacerlo se ejecutaría donde nada puede encontrarlo.
 4. **El log.** Abre el archivo de log, consulta [El log](#the-log).
 5. **El proceso.** Inicia `sysora run`, con `--config <file>` cuando la configuración vino de un archivo. El nuevo proceso no lee nada de la terminal, porque su entrada estándar es `/dev/null`, y escribe su salida en el log. Está en su propio grupo de procesos, así que un Ctrl-C en la terminal no se le envía.
 6. **La espera.** Espera hasta 10 segundos a que el archivo de estado diga `running` y nombre el nuevo proceso en `pid`, comprobando cada 100 milisegundos.
@@ -375,7 +375,7 @@ error: the agent (pid 1521173) was asked to stop and still runs after 2s, it was
 - **Repetirlo es seguro.** Sin agente, `stop` lo indica y sale con 0, así que un script puede ejecutarlo sin una comprobación previa.
 - **Proceso de otro usuario.** Cuando se rechaza la señal porque el proceso pertenece a otro usuario, `stop` sale con 1 y el mensaje `error: not allowed to stop process <pid>: it belongs to another user, run this command as that user or as root`. **Verify.** El rechazo se deriva del error que devuelve `kill`. Ninguna prueba ni ejecución a mano envió una señal a un proceso de otro usuario.
 - **El archivo de estado está desactivado.** Con `[status] enabled = false`, `stop` sale con 1 y el mensaje `error: the status file is turned off in the configuration, so a running agent cannot be found: stop it with its service manager or with kill`.
-- **Un gestor de servicios.** La unit de [Despliegue](deployment.md#bare-metal-or-vm-with-systemd) ejecuta el agente con `DynamicUser=yes`, así que el proceso pertenece a otro usuario distinto del tuyo, y un usuario normal no puede enviarle señales. Detén ese agente con `systemctl stop sysora`. **Verify.** `stop` no se ejecutó contra un servicio de systemd.
+- **Un gestor de servicios.** La unit de [Despliegue](deployment.md#bare-metal-or-vm-with-systemd) ejecuta el agente con `DynamicUser=yes`, así que el proceso pertenece a un usuario distinto del tuyo, y un usuario normal no puede enviarle señales. Detén ese agente con `systemctl stop sysora`. **Verify.** `stop` no se ejecutó contra un servicio de systemd.
 - **Otra ruta de estado.** `stop` lee `status.path` de su propia configuración. Pasa el mismo `--config` que el agente, o mirará otro archivo.
 
 ### Lo que no hace {#what-it-does-not-do-1}
@@ -394,7 +394,7 @@ Lista los incidentes que ha abierto el agente o, cuando se le da un id, muestra 
 
 Lee dos tipos de fuente:
 
-- **Archivos de registros.** Los archivos de los sinks de archivo en `[[sinks]]`, o los archivos que nombra `--records`, que los reemplazan. Cada archivo se lee junto con los archivos rotados a partir de él, `<path>.1`, `<path>.2` y así sucesivamente, del más antiguo al más reciente, hasta que falta un número, con un límite de 64. Solo se usan los registros `incident` y `finding`. Una línea que no se puede leer, que supera los 4 MiB o que tiene un schema más nuevo del que lee esta compilación se omite y se cuenta.
+- **Archivos de registros.** Los archivos de los sinks de archivo en `[[sinks]]`, o los archivos que nombra `--records`, que los reemplazan. Cada archivo se lee junto con los archivos rotados a partir de él, `<path>.1`, `<path>.2` y así sucesivamente, del más antiguo al más reciente, hasta que falta un número, con un límite de 64. Solo se usan los registros `incident` y `finding`. Una línea que no se puede leer, que supera los 4 MiB o que tiene un esquema más nuevo del que lee esta compilación se omite y se cuenta.
 - **El archivo de estado.** Cuando `[status] enabled` es `true` y el archivo existe, se añaden los incidentes abiertos que contiene. Sin sink de archivo, es la única fuente.
 
 Un incidente tiene el estado de su evento más reciente, así que uno que se abrió en un archivo de registros y se resolvió después es `resolved`. Cuando el mismo id está en las dos fuentes, gana la actualización más reciente.
@@ -684,7 +684,7 @@ Un recolector que falla se reporta en stderr como `collector <name> failed: <rea
 $ sysora status [--format text|json]
 ```
 
-Lee el archivo de estado escrito por un agente en ejecución, en `status.path`, y lo imprime. Un agente escribe el archivo solo cuando `[status] enabled` es `true`, que es el valor por defecto. Con `--format json`, imprime el informe completo como JSON, que incluye `pid`, el id de proceso del agente que escribió el archivo. [`stop`](#agent-stop-and-stop) lo usa para encontrar al agente. El formato de texto no lo muestra, y un archivo escrito por una versión anterior no lo tiene. El comando sale con 1 cuando el archivo falta o no se puede leer, con un mensaje como `error: cannot read /run/sysora/status.json: No such file or directory (os error 2)`, y cuando no es un archivo de estado válido, con `error: <path> is not a valid status file: <cause>`.
+Lee el archivo de estado escrito por un agente en ejecución, en `status.path`, y lo imprime. Un agente escribe el archivo solo cuando `[status] enabled` es `true`, que es el valor por defecto. Con `--format json`, imprime el informe completo como JSON, que incluye `pid`, el id de proceso del agente que escribió el archivo. [`stop`](#agent-stop-and-stop) lo usa para encontrar el agente. El formato de texto no lo muestra, y un archivo escrito por una versión anterior no lo tiene. El comando sale con 1 cuando el archivo falta o no se puede leer, con un mensaje como `error: cannot read /run/sysora/status.json: No such file or directory (os error 2)`, y cuando no es un archivo de estado válido, con `error: <path> is not a valid status file: <cause>`.
 
 ### Cómo leer el estado {#reading-the-status}
 
@@ -802,7 +802,7 @@ Los valores de aquí son ejemplos.
 | --- | --- |
 | `[ ok ]` | La comprobación pasó. |
 | `[info]` | Un dato, no un problema. Por ejemplo, un recolector cuya fuente de datos no existe aquí, como `cgroup` en un host sin cgroup v2, muestra su motivo como `info`. Lo mismo ocurre con un paquete de modelos ausente, como en una compilación desde el código fuente antes de `models install`: el agente pasa entonces a ejecutarse solo con sus observadores estadísticos. Lo mismo ocurre con la línea `configuration` cuando no existe ningún archivo de configuración: el agente pasa entonces a ejecutarse con sus valores por defecto integrados, y la línea apunta a [`sysora init`](#init). |
-| `[warn]` | Algo que revisar: un recolector degradado, un modelo que rechazó el cargador, un archivo de estado desactualizado o ilegible, ningún sink configurado. |
+| `[warn]` | Algo que revisar: un recolector degradado, un modelo que rechazó el loader, un archivo de estado desactualizado o ilegible, ningún sink configurado. |
 | `[FAIL]` | El agente no puede hacer su trabajo: ningún recolector tiene fuente de datos (normalmente `/proc` no está montado donde apunta `paths.proc`), o el paquete de modelos está presente, pero su manifiesto es inválido. |
 
 Cuando se encontró un archivo de configuración, la primera línea es `[ ok ]` y lo nombra, como en `valid (/home/me/.config/sysora/sysora.toml)`. Un archivo que existe y es inválido hace fallar el comando antes del informe. Los recolectores se ejecutan una vez, así que las métricas de tasa todavía no tienen valor y `disk` lo dice. La línea `environment` es lo que encontró la detección. [deployment.md](deployment.md#cloud-notes) la explica para AWS, GCP y Azure.
@@ -860,7 +860,7 @@ Verifica el paquete de modelos de `<DIR>` y lo copia a `models.dir`. Un paquete 
 
 El comando funciona en este orden, y un paso que falla lo termina con salida 1 antes de que cambie `models.dir`:
 
-1. **Verificar el paquete.** Comprueba el digest SHA-256 de cada archivo de modelo contra el manifiesto. Un paquete que no se verifica no se instala. Un directorio sin `manifest.toml` no es un paquete.
+1. **Verificar el paquete.** Comprueba el digest SHA-256 de cada archivo de modelo contra el manifiesto. Un paquete que no pasa la verificación no se instala. Un directorio sin `manifest.toml` no es un paquete.
 2. **Comprobar el destino.** Se niega cuando `<DIR>` es el propio `models.dir`, cuando `models.dir` es un archivo y cuando `models.dir` contiene archivos y no se indicó `--force`. Un directorio vacío se rellena sin `--force`.
 3. **Copiar.** Copia `manifest.toml` y los archivos que lista el manifiesto, y nada más de `<DIR>`, a un directorio de staging junto a `models.dir`, llamado `.<name>.installing-<pid>`. Crea el directorio padre cuando falta. Los archivos reciben el modo 0644 y el directorio 0755, sea cual sea el modo del origen, y cada archivo se sincroniza.
 4. **Verificar la copia.** Vuelve a comprobar los digests, en la copia.
@@ -891,12 +891,12 @@ error: the pack does not verify, so nothing was installed: nano-contract: the di
 
 **Casos límite.**
 
-- La instalación verifica el paquete y no lo carga. Un modelo que rechaza el cargador, por ejemplo porque no cabe en `models.memory_budget_mb`, se instala igualmente, y la tabla muestra `rejected: <reason>` para él.
+- La instalación verifica el paquete y no lo carga. Un modelo que rechaza el loader, por ejemplo porque no cabe en `models.memory_budget_mb`, se instala igualmente, y la tabla muestra `rejected: <reason>` para él.
 - Un directorio en el que el usuario no puede escribir termina con `error: cannot write in <dir>, run the command as a user who can or set models.dir to a directory you own: <cause>`.
 - Un origen sin manifiesto termina con `error: cannot open the model pack: cannot read <DIR>/manifest.toml: No such file or directory (os error 2)`.
 - El agente lee el paquete una vez, cuando arranca. Reinícialo para usar el nuevo paquete, consulta [Instalar un paquete de modelos](deployment.md#installing-a-model-pack).
 
-**Lo que no hace.** No muestra quién creó un paquete. Los digests están en el manifiesto del propio paquete, así que un paquete cuyos archivos y manifiesto se cambiaron ambos aún se verifica. La comprobación encuentra una copia dañada, y nada está firmado. No descarga nada: un paquete viene de un directorio que tú proporcionas, y `models pull` no existe. No reinicia el agente.
+**Lo que no hace.** No muestra quién creó un paquete. Los digests están en el manifiesto del propio paquete, así que un paquete cuyos archivos y manifiesto se cambiaron ambos aún pasa la verificación. La comprobación encuentra una copia dañada, y nada está firmado. No descarga nada: un paquete viene de un directorio que tú proporcionas, y `models pull` no existe. No reinicia el agente.
 
 ## `replay` y `trace` {#replay-and-trace}
 
@@ -909,7 +909,7 @@ $ sysora trace TRACE [--format text|json]
 
 `trace` imprime el encabezado de un trace y cuenta sus rondas, series, valores e interrupciones. Con `--format json`, imprime lo mismo como un único objeto JSON.
 
-Ambos salen con 1 y `error: <message>`. El mensaje nombra el archivo solo cuando no se puede leer, como en `cannot read <path>: <cause>`. Un registro dañado, un segundo encabezado y una referencia a una serie que el trace nunca declaró se reportan con su número de línea, como en `line 3 is not a valid trace line: <cause>`. Un trace vacío, una primera línea que no es un encabezado y un schema que esta compilación no lee se reportan sin el nombre del archivo ni la línea. Una última línea cortada, que es lo que deja un crash, no es un error: se usan las rondas anteriores y la salida lo dice.
+Ambos salen con 1 y `error: <message>`. El mensaje nombra el archivo solo cuando no se puede leer, como en `cannot read <path>: <cause>`. Un registro dañado, un segundo encabezado y una referencia a una serie que el trace nunca declaró se reportan con su número de línea, como en `line 3 is not a valid trace line: <cause>`. Un trace vacío, una primera línea que no es un encabezado y un esquema que esta compilación no lee se reportan sin el nombre del archivo ni la línea. Una última línea cortada, que es lo que deja un crash, no es un error: se usan las rondas anteriores y la salida lo dice.
 
 ## `completions` {#completions}
 

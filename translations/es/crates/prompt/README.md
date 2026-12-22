@@ -26,7 +26,7 @@ assert_eq!(
 | `Prompter` | Dibuja la sesión: `intro`, `outro`, `cancelled`, los mensajes `info`, `success`, `warning` y `failure`, la `note` enmarcada, los prompts y `task`. |
 | `Select`, `MultiSelect`, `Confirm`, `Input` | Los prompts. `Input` recibe un validador que puede rechazar el texto y decir por qué. |
 | `Prompter::task` | Ejecuta una closure en un hilo de trabajo mientras gira un spinner, y devuelve su resultado. |
-| `Prompter::banner` | El logotipo, revelado fila a fila con una luz que lo recorre. Pulsar una tecla omite la animación. |
+| `Prompter::banner` | El logotipo, revelado fila a fila con una luz que lo recorre. Presionar una tecla omite la animación. |
 | `SystemTerminal` | La terminal real, en la entrada y la salida estándar. |
 | `testing::ScriptedTerminal`, `testing::Screen` | Una terminal para pruebas. |
 

@@ -43,7 +43,7 @@ assert_eq!(agent.ticks(), 1);
 
 `run` mantiene un calendario de plazos, así que una ronda lenta no desplaza la cadencia. Una ronda que supera el intervalo se salta las rondas perdidas en lugar de lanzarlas en ráfaga.
 
-Nada de lo que ocurre en una ronda puede detener al agente. Un recolector que falla queda aislado y espera antes de reintentar, un observador que entra en pánico se desactiva tras tres fallos seguidos, un sink que falla se cuenta y se omite, y un archivo de estado que no se puede escribir se registra en el log una sola vez. El agente informa de cada uno de estos casos sobre sí mismo.
+Nada de lo que ocurre en una ronda puede detener el agente. Un recolector que falla queda aislado y espera antes de reintentar, un observador que entra en pánico se desactiva tras tres fallos seguidos, un sink que falla se cuenta y se omite, y un archivo de estado que no se puede escribir se registra en el log una sola vez. El agente informa de cada uno de estos casos sobre sí mismo.
 
 ## Grabación y replay {#recording-and-replay}
 
@@ -51,7 +51,7 @@ Con `recorder.enabled`, el agente escribe en un trace las muestras y las interru
 
 ## Registros {#records}
 
-Los registros son un objeto JSON por línea. `record` dice qué es, y `resource` identifica de dónde viene, así que un pipeline de logs puede enrutar por proveedor de nube, nodo o pod sin interpretar nada más. `schema`, `boot_id` y `seq` forman una cabecera que permite a un consumidor detectar huecos y reinicios, consulta [Registros](../../docs/observers.md#records).
+Los registros son un objeto JSON por línea. `record` dice qué es, y `resource` identifica de dónde viene, así que un pipeline de logs puede enrutar por proveedor de nube, nodo o pod sin interpretar nada más. `schema`, `boot_id` y `seq` forman un encabezado que permite a un consumidor detectar huecos y reinicios, consulta [Registros](../../docs/observers.md#records).
 
 ```json
 {"record":"finding","schema":2,"boot_id":"19b2f0c8a40-3a7f-0","seq":41,"resource":{"cloud.provider":"aws","host.name":"ip-10-0-3-17","k8s.namespace":"sysora","k8s.pod":"sysora-agent-x7k2p","service.name":"sysora-agent","service.version":"0.1.0-dev"},"at":1760000000000,"observer":"threshold","rule":"memory.high_usage","domain":"memory","severity":"warning","phase":"raised","metric":"mem.used_percent","labels":{},"summary":"Memory usage is high: mem.used_percent is 93 (above 90)","evidence":{"threshold":90.0,"value":93.0},"windows":[{"metric":"mem.used_percent","labels":{},"from":1760000000000,"to":1760000000000,"points":1}]}
@@ -77,15 +77,15 @@ En cada ronda el agente publica lo que sabe de sí mismo como series normales, p
 | `agent.open_incidents` | incidentes abiertos en este momento |
 | `agent.models_loaded`, `agent.models_rejected` | modelos del paquete instalado que se ejecutan y que fueron rechazados |
 
-Los recolectores añaden las cifras a nivel de proceso `agent.memory_rss_bytes`, `agent.cpu_percent`, `agent.open_files` y `agent.threads`. Las reglas por defecto generan hallazgos en el dominio `agent` cuando estos valores se salen de sus presupuestos. `sysora_agent::metric::catalog()` lista los signos vitales anteriores.
+Los recolectores añaden las cifras del proceso `agent.memory_rss_bytes`, `agent.cpu_percent`, `agent.open_files` y `agent.threads`. Las reglas por defecto generan hallazgos en el dominio `agent` cuando estos valores se salen de sus presupuestos. `sysora_agent::metric::catalog()` lista los signos vitales anteriores.
 
 ## Modelos {#models}
 
-El agente abre el paquete en `models.dir`, verifica cada digest, carga lo que cabe en `models.memory_budget_mb` y añade un observador por modelo. Nunca falla por culpa de los modelos: un ajuste desactivado, un directorio ausente, un manifiesto ilegible, un archivo manipulado o un modelo por encima del presupuesto, cualquiera de estos casos deja al agente funcionando con los observadores estadísticos, y el resultado se ve como `ModelsStatus` y en el archivo de estado.
+El agente abre el paquete en `models.dir`, verifica cada digest, carga lo que cabe en `models.memory_budget_mb` y añade un observador por modelo. Nunca falla a causa de los modelos: un ajuste desactivado, un directorio ausente, un manifiesto ilegible, un archivo manipulado o un modelo por encima del presupuesto, cualquiera de estos casos deja el agente funcionando con los observadores estadísticos, y el resultado se ve como `ModelsStatus` y en el archivo de estado.
 
 ## Extender el agente {#extending-the-agent}
 
-`AgentBuilder::sink` y `AgentBuilder::observer` añaden tus propios sinks y observadores junto a los integrados. Un observador personalizado se programa, se aísla y se reporta como cualquier otro: aparece en el archivo de estado, sus hallazgos abren incidentes, y tres pánicos seguidos lo desactivan sin detener al agente.
+`AgentBuilder::sink` y `AgentBuilder::observer` añaden tus propios sinks y observadores junto a los integrados. Un observador personalizado se programa, se aísla y se reporta como cualquier otro: aparece en el archivo de estado, sus hallazgos abren incidentes, y tres pánicos seguidos lo desactivan sin detener el agente.
 
 `examples/custom_observer.rs` es un programa completo con un observador y un sink. Ejecuta tres rondas contra el host en el que se inicia:
 
@@ -95,7 +95,7 @@ $ cargo run -p sysora-agent --example custom_observer -- 80
 
 ## Archivo de estado {#status-file}
 
-Cuando `status.enabled` está activado, el agente reescribe `status.path` después de cada ronda, de forma atómica, con un `StatusReport` en JSON: versión, estado, el id del proceso (`pid`), la salud de los recolectores, estadísticas de los observadores, modelos, sinks, contadores del almacén y los incidentes abiertos. `StatusReport::liveness` considera obsoleto al agente cuando el archivo tiene más de tres intervalos de antigüedad, y un agente detenido escribe `running: false`. Esto es lo que lee `sysora health`, así que sirve como probe de contenedor o de Kubernetes sin abrir un puerto. `pid` es opcional, así que un archivo de una versión anterior todavía se carga, y `sysora agent start` y `sysora stop` lo usan para encontrar al agente.
+Cuando `status.enabled` está activado, el agente reescribe `status.path` después de cada ronda, de forma atómica, con un `StatusReport` en JSON: versión, estado, el id del proceso (`pid`), la salud de los recolectores, estadísticas de los observadores, modelos, sinks, contadores del almacén y los incidentes abiertos. `StatusReport::liveness` considera obsoleto el agente cuando el archivo tiene más de tres intervalos de antigüedad, y un agente detenido escribe `running: false`. Esto es lo que lee `sysora health`, así que sirve como probe de contenedor o de Kubernetes sin abrir un puerto. `pid` es opcional, así que un archivo de una versión anterior todavía se carga, y `sysora agent start` y `sysora stop` lo usan para encontrar el agente.
 
 ## Configuración {#configuration}
 
@@ -176,4 +176,4 @@ let mut agent = Agent::builder(Config::load("/etc/sysora/sysora.toml")?)
 agent.run(&shutdown);
 ```
 
-`Shutdown::listen` convierte `SIGINT` y `SIGTERM` en una parada ordenada. `Shutdown::new` da un handle que puedes activar tú mismo. Recargar la configuración sin reiniciar todavía no está implementado, y el agente no trata `SIGHUP`, así que esa señal lo termina de inmediato.
+`Shutdown::listen` convierte `SIGINT` y `SIGTERM` en una parada ordenada. `Shutdown::new` da un handle que puedes activar tú mismo. Recargar la configuración sin reiniciar todavía no está implementado, y el agente no maneja `SIGHUP`, así que esa señal lo termina de inmediato.

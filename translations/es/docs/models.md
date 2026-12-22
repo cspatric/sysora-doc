@@ -2,7 +2,7 @@
 
 > Propuesta. Los números de parámetros, las arquitecturas y los modelos base candidatos son ilustrativos o están por verificar. Ninguno es una elección final sin experimentación.
 >
-> Estado. La v0.1 tiene el runtime para modelos pequeños del host y un primer paquete, `sysora-trained`, con tres perceptrones Nano entrenados con ejecuciones del Lab. El formato del paquete, el loader con sus comprobaciones de integridad y su presupuesto de memoria, un perceptrón multicapa en Rust puro y el observador que convierte una puntuación en hallazgos están implementados y probados con pesos sintéticos. En un host del Lab reservado, `nano-memory` cumple el experimento E6, y `nano-cpu` y `nano-io` solo mejoran en la demora. Todavía nada muestra cómo se comportan en hosts de producción ([la ficha del modelo](../models/sysora-trained/README.md)). [Lo que existe hoy](#what-exists-today) recorre cada nivel.
+> Estado. La v0.1 tiene el runtime para modelos pequeños del host y un primer paquete, `sysora-trained`, con tres perceptrones Nano entrenados con ejecuciones del Lab. El formato del paquete, el cargador con sus comprobaciones de integridad y su presupuesto de memoria, un perceptrón multicapa en Rust puro y el observador que convierte una puntuación en hallazgos están implementados y probados con pesos sintéticos. En un host del Lab reservado, `nano-memory` cumple el experimento E6, y `nano-cpu` y `nano-io` solo mejoran en el retraso. Todavía nada muestra cómo se comportan en hosts de producción ([la ficha del modelo](../models/sysora-trained/README.md)). [Lo que existe hoy](#what-exists-today) recorre cada nivel.
 >
 > Terminología. Esta página llama "microagentes" a los modelos pequeños del host. El [diseño de autonomía](autonomy.md#what-is-an-agent) reserva la palabra agente para componentes con objetivos, memoria y acciones acotadas, y llama a estos modelos modelos Nano. Son los mismos modelos, y las páginas pasan a usar el término nuevo a medida que se actualizan ([ADR 0010](adr/0010-principles-for-autonomous-operation.md)).
 
@@ -43,7 +43,7 @@ El tamaño de los pesos es parámetros × bytes por parámetro (4 para FP32, 1 p
 | Nivel | En la v0.1 |
 |---|---|
 | 0 | Implementado como código en el agente: los detectores de umbral, previsión, anomalía y cambio, todos [observadores](observers.md). El detector de previsión extrapola una tendencia de mínimos cuadrados, el detector de anomalía usa la mediana y el MAD, y el detector de cambio es un CUSUM. EWMA no está implementado. |
-| 1 y 2 | El runtime está implementado. Un paquete de perceptrones multicapa que devuelven cada uno una puntuación se verifica, se carga dentro del presupuesto y se ejecuta como observadores. El loader solo acepta la arquitectura `mlp`, así que los modelos GRU, TCN y autoencoder son Conceptual. Tres modelos Nano entrenados se distribuyen en [`sysora-trained`](../models/sysora-trained/README.md), solo con evidencia del Lab, y no existe ningún Predictor. Una instalación desde npm, un tarball de release o la imagen de contenedor trae el paquete desde la `0.1.0-alpha.3`, y un build desde el código fuente solo tiene el nivel 0 hasta que se instale un paquete. |
+| 1 y 2 | El runtime está implementado. Un paquete de perceptrones multicapa que devuelven cada uno una puntuación se verifica, se carga dentro del presupuesto y se ejecuta como observadores. El cargador solo acepta la arquitectura `mlp`, así que los modelos GRU, TCN y autoencoder son Conceptual. Tres modelos Nano entrenados se distribuyen en [`sysora-trained`](../models/sysora-trained/README.md), solo con evidencia del Lab, y no existe ningún Predictor. Una instalación desde npm, un tarball de release o la imagen de contenedor trae el paquete desde la `0.1.0-alpha.3`, y un build desde el código fuente solo tiene el nivel 0 hasta que se instale un paquete. |
 | 3 | Conceptual. Embed y Verifier se ejecutan en el Hub, que no existe. |
 | 4 | Conceptual. |
 
@@ -73,7 +73,7 @@ Qué cambia el presupuesto:
 
 - El Predictor ya no tiene el tope de ~1M de parámetros si los benchmarks justifican más.
 - Los modelos de terceros de series temporales y de embeddings pasan a ser posibles en los hosts (consulta la tabla de abajo). Un embedder del lado del host podría ayudar a agrupar líneas de log semánticamente, lo cual es una **hipótesis** que hay que contrastar con el fingerprinting simple, no una suposición.
-- **Los LLMs todavía no caben.** Los modelos instruct prácticos más pequeños ya están en el límite del presupuesto o por encima de él (ver abajo), y es poco probable que modelos de ese tamaño hagan un diagnóstico o una llamada a herramientas fiables sin evaluación. El Reasoner sigue siendo central.
+- **Los LLMs todavía no caben.** Los modelos instruct prácticos más pequeños ya están en el límite del presupuesto o por encima de él (consulta abajo), y es poco probable que modelos de ese tamaño hagan un diagnóstico o una llamada a herramientas confiables sin evaluación. El Reasoner sigue siendo central.
 
 ### ¿Necesito el modelo grande? {#do-i-need-the-large-model}
 
@@ -84,7 +84,7 @@ Qué cambia el presupuesto:
 | Notificar con evidencia y una recomendación a partir de reglas | No |
 | Diagnóstico en lenguaje natural con evidencia y llamada a herramientas | **Sí** (nivel 4) |
 | Proponer acciones tipadas para situaciones que las reglas no cubren | **Sí** (nivel 4), aún sujeto al motor de políticas |
-| Análisis de bugs y patches a nivel de código | **Sí**, y puede que un modelo compacto no baste: permitir la escalada a un modelo mayor configurado, o abstenerse |
+| Análisis de bugs y patches de nivel de código | **Sí**, y puede que un modelo compacto no baste: permitir la escalada a un modelo mayor configurado, o abstenerse |
 
 Sin el nivel 4, Sysora sigue funcionando en los niveles L0–L2 (consulta [security.md](security.md)). El modelo grande es una mejora, no un requisito previo.
 
@@ -102,7 +102,7 @@ Todo, excepto el Reasoner. Instalas una vez y obtienes todos los modelos pequeñ
 - Los pesos incluidos son archivos dentro de los paquetes, con un manifiesto de hashes, y `npm install` nunca ejecuta una descarga. Todo lo que se descarga usa una **revisión fijada y verificación de hash y de firma**. Consulta [distribution.md](distribution.md). El manifiesto de hashes está implementado: cada modelo de un paquete lleva un digest SHA-256 que el agente comprueba antes de leer un peso ([el paquete de modelos](observers.md#the-model-pack)). La descarga y las firmas son Conceptual.
 - Los únicos pesos entrenados son los tres modelos Nano de `sysora-trained`, que una instalación desde npm, un tarball de release o la imagen de contenedor trae desde la `0.1.0-alpha.3`. Un build desde el código fuente contiene solo el nivel 0 hasta que se instale un paquete.
 
-Por qué modelos propios de Sysora en el host, por defecto: no existe ningún modelo preentrenado para "predecir el agotamiento de memoria en esta clase de host", los modelos son diminutos, no traen obligaciones de licencia de terceros y su paridad con el framework de entrenamiento se puede probar. Los paquetes de la v0.1 prueban esa paridad con pesos `safetensors`, no ONNX: una red de referencia en Python y el loader de Rust deben coincidir dentro de 1e-5 en un paquete fixture versionado (`crates/models/tests/python_contract.rs`).
+Por qué modelos propios de Sysora en el host, por defecto: no existe ningún modelo preentrenado para "predecir el agotamiento de memoria en esta clase de host", los modelos son diminutos, no traen obligaciones de licencia de terceros y su paridad con el framework de entrenamiento se puede probar. Los paquetes de la v0.1 prueban esa paridad con pesos `safetensors`, no ONNX: una red de referencia en Python y el cargador de Rust deben coincidir dentro de 1e-5 en un paquete fixture versionado (`crates/models/tests/python_contract.rs`).
 
 ### Candidatos de terceros {#third-party-candidates}
 
@@ -135,7 +135,7 @@ En la v0.1, un microagente es un observador de modelo. Comparte la ronda, el alm
 | Memoria | RSS, pendiente, PSI, fallos, GC cuando está disponible | Riesgo de OOM, probable fuga, horizonte de tiempo |
 | Almacenamiento | Espacio libre, inodes, tasa de escritura, latencia de I/O | Riesgo de agotamiento y cuello de botella |
 | Red | Retransmisiones, conexiones, latencia, errores | Anomalía de red |
-| Proceso | Salidas, tasa de reinicios, FDs, CPU, threads | Inestabilidad y presión |
+| Proceso | Salidas, tasa de reinicios, FDs, CPU, hilos | Inestabilidad y presión |
 | Aplicación | Salud, errores, latencia, throughput | Degradación del servicio |
 
 ### Tipos de modelo candidatos {#candidate-model-types}
@@ -152,7 +152,7 @@ En la v0.1, un microagente es un observador de modelo. Comparte la ronda, el alm
 
 - Empieza con 10k–100k parámetros; hasta 1M si hace falta.
 - 1M de parámetros ≈ 4 MB de pesos en FP32 o ≈ 1 MB en INT8. El runtime, las activaciones y los buffers son adicionales.
-- La inferencia se ejecuta en la CPU, de forma periódica, ante eventos o bajo demanda; los threads son limitados y la inferencia se mantiene **fuera de la ruta de las solicitudes de la aplicación**.
+- La inferencia se ejecuta en la CPU, de forma periódica, ante eventos o bajo demanda; los hilos son limitados y la inferencia se mantiene **fuera de la ruta de las solicitudes de la aplicación**.
 
 ### Ejemplos ilustrativos {#illustrative-examples}
 
@@ -183,7 +183,7 @@ Técnicas que explorar **solo cuando haya una hipótesis medible**: preentrenami
 
 ## Entrenar el Reasoner {#training-the-reasoner}
 
-Conceptual. Ningún código entrena un modelo de lenguaje y no existe ningún dataset en el repositorio. `ml/` contiene las herramientas en Python que construyen y verifican paquetes de modelos, definen el contrato con el loader de Rust y entrenan los perceptrones pequeños de los observadores ([ml/README.md](../ml/README.md), [entrenar un modelo](training.md)). Los scripts del Lab inyectan algunos fallos en un host. El entrenamiento del Reasoner se apoya en esto en hitos posteriores.
+Conceptual. Ningún código entrena un modelo de lenguaje y no existe ningún dataset en el repositorio. `ml/` contiene las herramientas en Python que construyen y verifican paquetes de modelos, definen el contrato con el cargador de Rust y entrenan los perceptrones pequeños de los observadores ([ml/README.md](../ml/README.md), [entrenar un modelo](training.md)). Los scripts del Lab inyectan algunos fallos en un host. El entrenamiento del Reasoner se apoya en esto en hitos posteriores.
 
 ### Modelos base candidatos (licencia revisada, consulta [third-party-models.md](third-party-models.md)) {#base-model-candidates-license-reviewed-see-third-party-modelsmd}
 

@@ -4,7 +4,7 @@ Sysora es una propuesta con una parte construida: el agente observador v0.1. El 
 
 ## Idioma {#language}
 
-Toda la documentación, los mensajes de commit y los issues se escriben en **inglés**. El código no tiene comentarios, consulta [Desarrollo](#development). La especificación original, [Sysora.md](Sysora.md), está en portugués y se conserva como material de origen.
+Toda la documentación, los mensajes de commit y los issues se escriben en **inglés**. El código no tiene comentarios; consulta [Desarrollo](#development). La especificación original, [Sysora.md](Sysora.md), está en portugués y se conserva como material de origen.
 
 ## Desarrollo {#development}
 
@@ -29,8 +29,8 @@ Toda la documentación, los mensajes de commit y los issues se escriben en **ing
 | `make doc` | `cargo doc` con los avisos de rustdoc tratados como errores |
 | `make deny` | `cargo deny check`: licencias, avisos de seguridad, prohibiciones y fuentes |
 | `make run`, `make snapshot` | `sysora run` y `sysora snapshot` a través de cargo |
-| `make footprint` | Compila el binario de release y mide su CPU y su memoria con `scripts/footprint.sh`, consulta [Observabilidad](docs/observability.md#first-measurement) |
-| `make cross-check` | Compila el binario de release y compara sus métricas con `free`, `df`, `vmstat`, `ss` y `/proc`, y con `iostat` cuando está instalado, en este host, con `scripts/cross-check.sh`, consulta [Observabilidad](docs/observability.md#cross-checking-the-values) |
+| `make footprint` | Compila el binario de release y mide su CPU y su memoria con `scripts/footprint.sh`; consulta [Observabilidad](docs/observability.md#first-measurement) |
+| `make cross-check` | Compila el binario de release y compara sus métricas con `free`, `df`, `vmstat`, `ss` y `/proc`, y con `iostat` cuando está instalado, en este host, con `scripts/cross-check.sh`; consulta [Observabilidad](docs/observability.md#cross-checking-the-values) |
 | `make docker` | Construye la imagen de contenedor como `ghcr.io/cspatric/sysora:dev` |
 | `make clean` | `cargo clean` |
 
@@ -46,7 +46,7 @@ Esto es una prueba de mutación aleatoria de los parsers. No es fuzzing guiado p
 
 ### La ejecución nocturna {#the-nightly-run}
 
-`.github/workflows/nightly.yml` ejecuta la prueba de robustez en modo release con 150.000 semillas todos los días, y bajo demanda desde la pestaña Actions, con una cantidad de semillas y una primera semilla que tú eliges. Nunca se ejecuta en un pull request, solo puede leer el repositorio (`contents: read`), no conserva credenciales después del checkout y no usa secretos. El paso que lee los dos números acepta solo un entero de 1 a 999999999 para la cantidad y de 0 a 9999999999999999 para la primera semilla, de modo que un error de tipeo sea un error y no una ejecución silenciosa con los valores por defecto.
+`.github/workflows/nightly.yml` ejecuta la prueba de robustez en modo release con 150.000 semillas todos los días, y bajo demanda desde la pestaña Actions, con una cantidad de semillas y una primera semilla que eliges. Nunca se ejecuta en un pull request, solo puede leer el repositorio (`contents: read`), no conserva credenciales después del checkout y no usa secretos. El paso que lee los dos números acepta solo un entero de 1 a 999999999 para la cantidad y de 0 a 9999999999999999 para la primera semilla, de modo que un error de tipeo sea un error y no una ejecución silenciosa con los valores por defecto.
 
 Si no indicas una primera semilla, la ejecución nocturna empieza en el número de días transcurridos desde 1970-01-01 multiplicado por la cantidad de semillas. Así, cada noche toma un rango nuevo de semillas, y dos noches solo se solapan si la cantidad cambia entre ellas. Eso explora daños nuevos de una noche a otra, con los mismos tipos de mutación. Sigue siendo mutación aleatoria con semilla, y no es el fuzzing guiado por cobertura que pide la hoja de ruta.
 
@@ -80,7 +80,7 @@ Usa el modo release, como hace la ejecución nocturna. Un build de debug comprue
 Ningún lint comprueba estas reglas, así que lo hará un revisor.
 
 - **Ningún comentario en el código.** Los nombres y los tipos dicen qué hace el código. Una razón va en el mensaje del commit, en el README del crate o en un ADR. Lo mismo vale para el código de Python, donde `ruff` también señala el código comentado.
-- **Estructura de nivel de biblioteca.** Cada crate tiene un README que lo explica, con un ejemplo que se ejecuta. Los elementos públicos son pequeños y tipados. Los errores son enums con `thiserror`.
+- **Estructura con calidad de biblioteca.** Cada crate tiene un README que lo explica, con un ejemplo que se ejecuta. Los elementos públicos son pequeños y tipados. Los errores son enums con `thiserror`.
 - **Las pruebas construyen árboles de directorios falsos** con `HostPaths::under`, como hace `FakeHost` en `crates/collectors/src/testing.rs`, para que den el mismo resultado en cualquier host. No hagas que una prueba dependa del `/proc` de la propia máquina.
 - **La configuración es estricta.** Una clave nueva tiene un valor por defecto, una regla de validación cuando puede ser incorrecta y una entrada en [docs/configuration.md](docs/configuration.md). Las claves desconocidas siguen siendo errores ([ADR 0009](docs/adr/0009-toml-configuration.md)).
 - **El agente solo lee.** Un cambio que escriba fuera del archivo de estado, los sinks y los logs, o que abra una conexión de red o un socket hacia otro proceso, necesita antes un ADR ([ADR 0008](docs/adr/0008-cloud-native-agent-contract.md), [ADR 0017](docs/adr/0017-container-names-from-the-runtime-socket.md)).
@@ -154,7 +154,7 @@ docs(adr): propose collection strategy
 - Un bloque TOML que se presenta como funcional tiene que poder parsearse y pasar `sysora config check`. Marca con `toml conceptual` un bloque que muestra un diseño que no existe.
 - Mantén al día el changelog de [CHANGELOG.md](CHANGELOG.md): un ítem en Unreleased por cada capacidad que agregues.
 
-## Registros de decisión de arquitectura {#architecture-decision-records}
+## Registros de decisiones de arquitectura {#architecture-decision-records}
 
 Copia [docs/adr/template.md](docs/adr/template.md), numéralo de forma secuencial y agrégalo al índice de ADRs. No edites un ADR aceptado para cambiar su decisión; sustitúyelo por uno nuevo.
 

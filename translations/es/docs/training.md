@@ -23,9 +23,9 @@ $ uv run sysora-ml train --runs runs --out model \
     --label future-level --target mem.used_percent --level 90 --horizon 60s
 ```
 
-`--runs` nombra un directorio cuyos subdirectorios son las ejecuciones, y puede darse más de una vez. `--out` recibe `pack/`, que `sysora models install` acepta, y `report.json`. Un error en la entrada es una línea en el error estándar y el código de salida 2. Un archivo ausente, una ejecución desconocida, una opción en conflicto y una feature que nunca varía son todos de ese tipo.
+`--runs` indica un directorio cuyos subdirectorios son las ejecuciones, y puede darse más de una vez. `--out` recibe `pack/`, que `sysora models install` acepta, y `report.json`. Un error en la entrada es una línea en el error estándar y el código de salida 2. Un archivo ausente, una ejecución desconocida, una opción en conflicto y una feature que nunca varía son todos de ese tipo.
 
-| Flag | Por defecto | Significado |
+| Opción | Por defecto | Significado |
 | --- | --- | --- |
 | `--runs DIR` | obligatorio | Un directorio de ejecuciones. Se puede repetir. |
 | `--out DIR` | obligatorio | Recibe `DIR/pack` y `DIR/report.json`. |
@@ -97,7 +97,7 @@ $ uv run sysora-ml train --runs runs ... --teacher-weight 0.3
 
 `--teacher-weight` es la parte de la pérdida que sigue al profesor. Cada ventana de entrenamiento recibe el objetivo `s² / (s² + 9)` de su puntuación `s`, de modo que una sorpresa de tres dispersiones vale 0,5, y la entropía cruzada frente a ese objetivo se mezcla con la entropía cruzada ponderada por clase frente a la etiqueta. Como la entropía cruzada es lineal en su objetivo, la mezcla es un solo objetivo y un solo peso por ventana, y la red y su archivo no cambian. La parada temprana y los umbrales siguen usando solo las etiquetas de las ejecuciones de validación, así que el profesor puede cambiar lo que aprende el modelo, y no cómo se lo juzga. Con un peso del profesor, cada ventana de entrenamiento necesita una puntuación, y el comando nombra las ejecuciones a las que les falta. El informe y el `source` del manifiesto registran el profesor, su revisión, su contexto y el peso.
 
-El profesor ve una serie cada vez y no sabe nada de fallos, así que un modelo que lo siga solo es un detector de anomalías y no un detector de fallos. Que la mezcla ayude es una medición, hecha como cualquier otra con ejecuciones de prueba y frente al agente.
+El profesor ve una serie a la vez y no sabe nada de fallos, así que un modelo que lo siga solo es un detector de anomalías y no un detector de fallos. Que la mezcla ayude es una medición, hecha como cualquier otra con ejecuciones de prueba y frente al agente.
 
 ## Particiones {#splits}
 
@@ -115,7 +115,7 @@ El modelo es un perceptrón multicapa del tipo que ejecuta el agente: capas dens
 
 Los pesos se redondean a `f32` antes de medir nada, porque esa es la precisión del archivo y del agente. Las cifras del informe son las del modelo redondeado.
 
-La puntuación es un ranking de ventanas. No es una probabilidad y no está calibrada: bastaría con los pesos de las clases para desplazarla. El agente la compara con los dos umbrales y la publica como la serie `model.score`, y en ningún sitio la llama probabilidad.
+La puntuación es un ranking de ventanas. No es una probabilidad y no está calibrada: bastaría con los pesos de las clases para desplazarla. El agente la compara con los dos umbrales y la publica como la serie `model.score`, y en ningún lugar la llama probabilidad.
 
 ## Umbrales {#thresholds}
 
@@ -131,7 +131,7 @@ Esto convierte una tolerancia a las ventanas falsas en un número. No la convier
 | --- | --- |
 | AUC y precisión media | Qué tan bien las puntuaciones colocan las ventanas positivas por encima de las demás. No está disponible cuando una partición tiene ventanas de una sola clase. |
 | Recall, tasa de falsos positivos y precisión, en el umbral de aviso y en el crítico | Recuentos de ventanas, en una matriz de confusión. |
-| Episodios falsos por hora | La histéresis del agente aplicada en orden a las puntuaciones de cada ejecución: una alarma empieza tras dos ventanas consecutivas en el umbral de aviso o por encima, y termina tras tres por debajo. Un episodio sin ninguna ventana positiva es falso, y el recuento se divide entre las horas de ventanas no positivas. |
+| Episodios falsos por hora | La histéresis del agente aplicada a las puntuaciones de cada ejecución, en orden: una alarma empieza tras dos ventanas consecutivas en el umbral de aviso o por encima, y termina tras tres por debajo. Un episodio sin ninguna ventana positiva es falso, y el recuento se divide entre las horas de ventanas no positivas. |
 | Eventos detectados | Un evento es un tramo ininterrumpido de ventanas positivas. Se detecta cuando un episodio de alarma se solapa con él. |
 | Retraso | El tiempo desde la primera ventana positiva de un evento detectado hasta el inicio de la alarma, en segundos, como mediana. Cero significa que la alarma ya estaba activa. |
 

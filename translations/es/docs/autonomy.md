@@ -170,7 +170,7 @@ Cada fuente se ejecuta bajo un plazo, en un worker que el hilo de planificación
 
 ### Almacén de series {#series-store}
 
-El nivel sin procesar sigue como está: un buffer circular acotado por serie, a 16 bytes por punto. Del análisis de brechas se desprenden dos cambios.
+El nivel en bruto sigue como está: un buffer circular acotado por serie, a 16 bytes por punto. Del análisis de brechas se desprenden dos cambios.
 
 - **Niveles de largo horizonte para algunas series.** Prever que un disco se llena en un día exige más que la media hora de historial que usa la regla por defecto. Un conjunto pequeño de series, como el espacio libre por mount, la memoria disponible y el uso de inodos, conserva agregaciones de un minuto y de cinco minutos durante 24 horas y 14 días, con mínimo, máximo, media y conteo. Unas 64 series caben en 6 MiB.
 - **Cuotas.** Cada métrica y cada fuente tiene un tope, para que un número creciente de cgroups o de interfaces no deje sin espacio a las series que se registraron primero.
@@ -226,7 +226,7 @@ Los modelos necesitan los mismos números en el entrenamiento y en el host. Una 
 | Huecos | Hueco máximo y una regla de relleno: ninguna, último valor o interpolación hasta un límite |
 | Calidad | Cobertura mínima de la ventana |
 
-El extractor devuelve la ventana con un valor de cobertura, o `Insufficient` cuando la cobertura queda por debajo del mínimo. Una prueba de paridad ejecuta las dos implementaciones sobre los mismos traces grabados y exige una salida igual dentro de 1e-5. La especificación está versionada y entra en el digest del paquete, de modo que un modelo no puede ejecutarse sobre características con las que no fue entrenado.
+El extractor devuelve la ventana con un valor de cobertura, o `Insufficient` cuando la cobertura queda por debajo del mínimo. Una prueba de paridad ejecuta las dos implementaciones sobre los mismos traces grabados y exige una salida igual con una tolerancia de 1e-5. La especificación está versionada y entra en el digest del paquete, de modo que un modelo no puede ejecutarse sobre características con las que no fue entrenado.
 
 ## Aprendizaje {#learning}
 
@@ -242,7 +242,7 @@ Todo el entrenamiento ocurre offline, en Python, y el agente nunca entrena pesos
 
 Los tres primeros se entrenan con objetivos autosupervisados, de modo que no hacen falta incidentes etiquetados para aprender qué aspecto tiene lo normal: reconstrucción enmascarada, predicción de la ventana siguiente y contraste entre ventanas de la misma entidad y de entidades distintas. Los modelos de relaciones y de acciones son líneas de investigación, y lo que se distribuye son los baselines, a menos que los modelos ganen.
 
-Runtimes. El paso hacia adelante nativo de red densa de la v0.1 se mantiene para los perceptrones multicapa pequeños. Otras arquitecturas necesitan un runtime ONNX para Rust, y la elección entre los candidatos se hace midiendo el tamaño del binario, la memoria residente, la cobertura de operadores y la latencia, y se registra en un ADR propio. El [paquete de modelos](observers.md#the-model-pack) gana un esquema con la especificación de características, varias salidas con nombre y metadatos de calibración.
+Runtimes. El paso hacia adelante nativo de red densa de la v0.1 se mantiene para los perceptrones multicapa pequeños. Otras arquitecturas necesitan un runtime ONNX para Rust, y la elección entre los candidatos se hace midiendo el tamaño del binario, la memoria residente, la cobertura de operadores y la latencia, y se registra en un ADR propio. El [paquete de modelos](observers.md#the-model-pack) incorpora un esquema con la especificación de características, varias salidas con nombre y metadatos de calibración.
 
 Salidas y honestidad. Una salida tiene un tipo: una puntuación, un cuantil, un embedding o una distribución de clases. Solo es una probabilidad si el manifiesto declara un método de calibración y el error medido con datos reservados. De lo contrario es una puntuación y se etiqueta como tal en todas partes. Un modelo nuevo se ejecuta primero en modo sombra, en el que publica su puntuación y no genera ningún hallazgo, de modo que su comportamiento se pueda comparar con el de los evaluadores antes de que pueda despertar a alguien.
 
@@ -256,7 +256,7 @@ Salidas y honestidad. Una salida tiene un tipo: una puntuación, un cuantil, un 
 | Creencias | Una distribución de probabilidad sobre las hipótesis, con incertidumbre |
 | Memoria | El blackboard compartido, más estado privado |
 | Observaciones | Hechos a los que se suscribe: hallazgos, sorpresas, cambios en el grafo, resultados de herramientas |
-| Política | Una función de las creencias y del presupuesto hacia una decisión |
+| Política | Una función que convierte las creencias y el presupuesto en una decisión |
 | Acciones | Herramientas tipadas y solicitudes al governor |
 | Presupuesto | CPU, tiempo de reloj, llamadas a herramientas y bytes, con un plazo |
 | Ciclo de vida | Lo inicia un disparador y termina con una conclusión, al agotarse el presupuesto o por un timeout |
@@ -269,7 +269,7 @@ Los roles son genéricos y no dicen nada sobre las aplicaciones.
 
 - **Centinela.** Uno por dominio de recurso. Mantiene lo que es normal para cada clase de entidad, usando el codificador y estadísticas robustas, y publica una sorpresa con su incertidumbre. Puede pedir un muestreo extra barato de su propio conjunto de vigilancia, y nada más.
 - **Investigador.** Se inicia ante un incidente o una sorpresa fuerte. Su objetivo es reducir la incertidumbre sobre la causa. Formula hipótesis, elige herramientas por valor y costo, actualiza sus creencias y termina con una conclusión.
-- **Cartógrafo.** Mantiene el grafo preciso para las entidades que importan. Reconcilia los eventos con el estado obtenido por sondeo y propone un probe para una entidad que es importante y está poco conocida.
+- **Cartógrafo.** Mantiene el grafo preciso para las entidades que importan. Reconcilia los eventos con el estado obtenido por sondeo y propone un probe para una entidad que es importante y se conoce poco.
 
 ### Hipótesis {#hypotheses}
 
@@ -281,7 +281,7 @@ Una hipótesis es un mecanismo, expresado en términos de recursos del kernel y 
 | Crecimiento de recurso | Un aumento sostenido en la memoria, los descriptores, los hilos o el uso de disco de una entidad | Historial de la entidad, resumen de descriptores, detalle de memoria |
 | Contención | El uso de una entidad sube mientras sube el throttling, la presión o la latencia de otra, con un recurso compartido | Detalle de ambas, I/O por dispositivo, límites compartidos |
 | Límite alcanzado | Uso en el límite de un cgroup o de un recurso, con el contador correspondiente en movimiento | Detalle del cgroup, límites |
-| Degradación de dependencias | Errores, resets, retransmisiones o latencia en aumento en las aristas hacia un peer, o el estado del peer cambiando | Subconjunto de sockets de la entidad, detalle del peer |
+| Degradación de dependencias | Errores, resets, retransmisiones o latencia en aumento en las aristas hacia un peer, o un cambio en el estado del peer | Subconjunto de sockets de la entidad, detalle del peer |
 | Fallo de hardware o del kernel | Eventos del log del kernel, errores de dispositivo, oscilaciones de enlace, lecturas de sensores | Ventana del log del kernel, detalle del dispositivo |
 | Cambio de entorno | Eventos de ciclo de vida, como entidades nuevas o reiniciadas antes de un cambio de comportamiento | Línea de tiempo del grafo |
 | Indeterminado | Siempre presente, nunca cero | |
@@ -358,7 +358,7 @@ Se invoca al Reasoner cuando una investigación termina sin una conclusión segu
 - las herramientas que se ejecutaron, sus resultados en resumen y su costo;
 - el presupuesto gastado.
 
-El Reasoner puede proponer llamadas adicionales a herramientas. La política local decide si se ejecutan. Su respuesta debe citar identificadores de evidencias, y un verificador rechaza una respuesta que cita un hecho que no está en el expediente del caso. El Reasoner nunca ejecuta nada. El expediente del caso reemplaza un volcado de métricas sin procesar, que es lo que prueba el experimento E10.
+El Reasoner puede proponer llamadas adicionales a herramientas. La política local decide si se ejecutan. Su respuesta debe citar identificadores de evidencias, y un verificador rechaza una respuesta que cita un hecho que no está en el expediente del caso. El Reasoner nunca ejecuta nada. El expediente del caso reemplaza un volcado en bruto de métricas, que es lo que prueba el experimento E10.
 
 ## Seguridad {#safety}
 
@@ -405,7 +405,7 @@ Los registros reciben una versión de esquema y el contexto suficiente para que 
 }
 ```
 
-Un registro de incidente gana una línea de tiempo correlacionada de hallazgos, eventos de entidades, resultados de herramientas y actualizaciones de creencias, las entidades involucradas, referencias a investigaciones y la calidad de las entradas. Un incidente deja de ser uno por dominio. Se agrupa por entidad y por tiempo, y el dominio sigue siendo una etiqueta. Un registro de investigación guarda el disparador, las hipótesis con sus creencias a lo largo del tiempo, cada paso con la herramienta, sus argumentos, su costo y su evidencia, la conclusión y el presupuesto gastado.
+Un registro de incidente incorpora una línea de tiempo correlacionada de hallazgos, eventos de entidades, resultados de herramientas y actualizaciones de creencias, las entidades involucradas, referencias a investigaciones y la calidad de las entradas. Un incidente deja de ser uno por dominio. Se agrupa por entidad y por tiempo, y el dominio sigue siendo una etiqueta. Un registro de investigación guarda el disparador, las hipótesis con sus creencias a lo largo del tiempo, cada paso con la herramienta, sus argumentos, su costo y su evidencia, la conclusión y el presupuesto gastado.
 
 El agente también informa sobre sí mismo, como series: CPU y memoria por componente, latencia de recolección por fuente, profundidad de cola, registros descartados por motivo, latencia de inferencia por modelo y el nivel del governor.
 
@@ -413,7 +413,7 @@ El agente también informa sobre sí mismo, como series: CPU y memoria por compo
 
 El diseño reutiliza las partes que funcionan y no las reescribe.
 
-- El trait `Collector` y los trece recolectores. Ganan una declaración de capacidades y de costo.
+- El trait `Collector` y los trece recolectores. Incorporan una declaración de capacidades y de costo.
 - `SeriesStore` y sus buffers circulares, con cuotas y los niveles agregados.
 - El trait `Observer`, el pipeline con su aislamiento de fallos, la histéresis y los evaluadores de umbral, previsión, anomalía y cambio.
 - El rastreador de incidentes, ampliado y no reemplazado.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { extractHeadings, leadingQuote, plainInline, sectionize, slugOf, sliceSection } from './markdown'
+import { extractHeadings, leadingQuote, paragraphs, plainInline, sectionize, slugOf, sliceSection } from './markdown'
 
 const sample = [
   '# Title',
@@ -93,5 +93,51 @@ describe('sectionize', () => {
 
   it('flattens tables into words', () => {
     expect(sections[2]?.text).toBe('Name Role agent Runs the loop')
+  })
+})
+
+describe('paragraphs', () => {
+  it('joins the wrapped lines of a paragraph and splits on blank lines', () => {
+    expect(paragraphs('First line\nsecond line.\n\nNext paragraph.')).toEqual(['First line second line.', 'Next paragraph.'])
+  })
+
+  it('skips headings, quotes, tables, lists, html, images, rules and reference definitions', () => {
+    const markdown = [
+      '# Title',
+      '> Quoted',
+      '| a | b |',
+      '- item',
+      '* item',
+      '1. item',
+      '<div>html</div>',
+      '![alt](x.png)',
+      '---',
+      '[ref]: https://example.com',
+      '',
+      'Prose.',
+    ].join('\n')
+    expect(paragraphs(markdown)).toEqual(['Prose.'])
+  })
+
+  it('skips fenced code and diagrams, whatever the fence', () => {
+    const markdown = ['Before.', '', '```mermaid', 'flowchart TD', '  A --> B', '```', '', '~~~sh', '$ sysora run', '~~~', '', 'After.'].join('\n')
+    expect(paragraphs(markdown)).toEqual(['Before.', 'After.'])
+  })
+
+  it('does not read the continuation of a list item as a paragraph', () => {
+    const markdown = ['- first item', '  continues here', '  and here', '', 'Prose.'].join('\n')
+    expect(paragraphs(markdown)).toEqual(['Prose.'])
+  })
+
+  it('does not read indented code as a paragraph', () => {
+    expect(paragraphs('Prose.\n\n    indented code\n\nMore.')).toEqual(['Prose.', 'More.'])
+  })
+
+  it('splits a paragraph at a structural line that follows it', () => {
+    expect(paragraphs('Prose\n- item\nafter')).toEqual(['Prose', 'after'])
+  })
+
+  it('returns nothing for a document without prose', () => {
+    expect(paragraphs('# Only a heading\n\n- and a list')).toEqual([])
   })
 })

@@ -125,6 +125,50 @@ export function leadingQuote(markdown: string): string | null {
   return quote.length > 0 ? quote.join('\n').trim() : null
 }
 
+const STRUCTURE = /^(?:#{1,6}\s|>|\||[-*+]\s|\d+[.)]\s|<|-{3,}$|\*{3,}$|_{3,}$|!\[|\[[^\]]+\]:\s)/
+const INDENTED = /^(?: {2,}|\t)/
+
+export function paragraphs(markdown: string): string[] {
+  const found: string[] = []
+  let current: string[] = []
+  let fence: string | null = null
+  let continuing = false
+
+  const flush = () => {
+    if (current.length > 0) found.push(current.join(' '))
+    current = []
+  }
+
+  for (const raw of markdown.split('\n')) {
+    if (fence !== null) {
+      if (closesFence(raw, fence)) fence = null
+      continue
+    }
+    const open = raw.match(FENCE_OPEN)
+    if (open) {
+      flush()
+      fence = open[1] ?? '```'
+      continue
+    }
+
+    const line = raw.trim()
+    if (line === '') {
+      flush()
+      continuing = false
+      continue
+    }
+    if (STRUCTURE.test(line) || (INDENTED.test(raw) && (continuing || current.length === 0))) {
+      flush()
+      continuing = true
+      continue
+    }
+    current.push(line)
+  }
+  flush()
+
+  return found
+}
+
 function classify(markdown: string): Line[] {
   const lines: Line[] = []
   let fence: string | null = null

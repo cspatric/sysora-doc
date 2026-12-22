@@ -39,15 +39,6 @@ export interface PitchMessages {
     caveat: string
   }
   principles: { title: string; items: readonly [PitchStep, PitchStep, PitchStep, PitchStep] }
-  roadmap: {
-    title: string
-    lead: string
-    built: string
-    builtItems: readonly string[]
-    planned: string
-    plannedItems: readonly string[]
-    link: string
-  }
   cta: { title: string; lead: string }
 }
 
@@ -229,15 +220,6 @@ const en: Messages = {
         { title: 'One static binary', text: 'A single Rust binary for x86_64 and aarch64, with Docker, systemd and Kubernetes files in the repository.' },
       ],
     },
-    roadmap: {
-      title: 'What exists, and what comes next',
-      lead: 'Sysora keeps what is built apart from what is planned. Every performance figure in the docs is a target until someone measures it.',
-      built: 'Built today',
-      builtItems: ['The observer agent: collectors, detectors and incidents', 'Small models with a verified loader', 'A strict configuration file, a command line and packaging'],
-      planned: 'Planned',
-      plannedItems: ['A Hub that connects many hosts', 'A Reasoner that explains root causes', 'Remediation that you authorize and Sysora verifies', 'Links from signals to source code'],
-      link: 'Read the roadmap',
-    },
     cta: { title: 'Set it up in two minutes', lead: 'Paste one prompt into your assistant, or read the docs and do it yourself.' },
   },
   footer: {
@@ -377,15 +359,6 @@ const pt: Messages = {
         { title: 'Sem LLM', text: 'Estatística e modelos pequenos fazem a detecção. Nenhum modelo de linguagem participa.' },
         { title: 'Um binário estático', text: 'Um único binário Rust para x86_64 e aarch64, com arquivos de Docker, systemd e Kubernetes no repositório.' },
       ],
-    },
-    roadmap: {
-      title: 'O que existe e o que vem depois',
-      lead: 'O Sysora separa o que está construído do que está planejado. Todo número de desempenho na documentação é uma meta até alguém medir.',
-      built: 'Construído hoje',
-      builtItems: ['O agente observador: coletores, detectores e incidentes', 'Modelos pequenos com um carregador verificado', 'Um arquivo de configuração estrito, uma linha de comando e empacotamento'],
-      planned: 'Planejado',
-      plannedItems: ['Um Hub que conecta vários hosts', 'Um Reasoner que explica causas raiz', 'Remediação que você autoriza e o Sysora verifica', 'Ligações entre sinais e código-fonte'],
-      link: 'Ler o roadmap',
     },
     cta: { title: 'Configure em dois minutos', lead: 'Cole um prompt no seu assistente, ou leia a documentação e faça você mesmo.' },
   },
@@ -571,15 +544,6 @@ const es: Messages = {
         { title: 'Sin LLM', text: 'La estadística y los modelos pequeños hacen la detección. Ningún modelo de lenguaje interviene.' },
         { title: 'Un binario estático', text: 'Un único binario Rust para x86_64 y aarch64, con archivos de Docker, systemd y Kubernetes en el repositorio.' },
       ],
-    },
-    roadmap: {
-      title: 'Qué existe y qué viene después',
-      lead: 'Sysora separa lo que está construido de lo que está planificado. Toda cifra de rendimiento de la documentación es un objetivo hasta que alguien la mide.',
-      built: 'Construido hoy',
-      builtItems: ['El agente observador: recolectores, detectores e incidentes', 'Modelos pequeños con un cargador verificado', 'Un archivo de configuración estricto, una línea de comandos y empaquetado'],
-      planned: 'Planificado',
-      plannedItems: ['Un Hub que conecta muchos hosts', 'Un Reasoner que explica causas raíz', 'Remediación que tú autorizas y Sysora verifica', 'Vínculos entre señales y código fuente'],
-      link: 'Leer la hoja de ruta',
     },
     cta: { title: 'Configúralo en dos minutos', lead: 'Pega un prompt en tu asistente, o lee la documentación y hazlo tú mismo.' },
   },

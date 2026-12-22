@@ -10,7 +10,7 @@ import { Connect } from './Connect'
 import { Icon } from './Icon'
 import { Lead } from './Lead'
 import { MicroAgents } from './MicroAgents'
-import { FinalCall, HowItWorks, Principles, Proof, Roadmap, SmallModels } from './Pitch'
+import { FinalCall, HowItWorks, Principles, Proof, SmallModels } from './Pitch'
 import { SetupPrompt } from './SetupPrompt'
 import { VideoSection } from './VideoSection'
 
@@ -54,7 +54,6 @@ export function Landing() {
       <HowItWorks />
       <SmallModels />
       <Principles />
-      <Roadmap />
 
       <FinalCall />
     </main>

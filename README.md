@@ -108,12 +108,11 @@ A language puts its prefix in front: `/pt`, `/pt/docs/cli`, `/es/docs/cli`. The 
 4. **How it works.** Observe, detect and explain, in three short steps.
 5. **Small models.** A chart of one signal with its normal range, two anomalies and a forecast that crosses the limit (`src/components/SignalChart.tsx`), next to the three models of the trained pack. The curve is built by `src/lib/signal.ts` from a fixed seed: a rolling median with a band of four median absolute deviations, and a least-squares fit for the forecast. It is an illustration, and the page says so.
 6. **Principles.** Local-first, read-only, no LLM and one static binary.
-7. **Roadmap.** What is built and what is planned, with a link to the roadmap page.
-8. **Closing.** The setup prompt bar again, with its preview opening upward, and the two buttons.
+7. **Closing.** The setup prompt bar again, with its preview opening upward, and the two buttons.
 
 Every page, the landing and the documentation, ends with `src/components/Footer.tsx`: the mark and one line about Sysora, then three columns of links (documentation, project and community) and the license and version. The GitHub link in the community column shows the same live star count as the header, through the same counter, so it adds no request. The text is under `footer` in `src/i18n/messages.ts`.
 
-The text of sections 3 to 8 is in `src/i18n/messages.ts` under `pitch`, in English, Portuguese and Spanish, and the sections are in `src/components/Pitch.tsx` and `src/styles/pitch.css`.
+The text of sections 3 to 7 is in `src/i18n/messages.ts` under `pitch`, in English, Portuguese and Spanish, and the sections are in `src/components/Pitch.tsx` and `src/styles/pitch.css`.
 
 The header (`src/components/Header.tsx` and `src/styles/header.css`) is one bar for both kinds of page: the mark and the name, then Docs, Command line, Roadmap and MCP, the language, the theme and the GitHub button. The documentation pages add the search and the menu button of the sidebar, and they drop the language switcher on narrow screens, because the drawer carries one.
 

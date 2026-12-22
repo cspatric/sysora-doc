@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { DOCS_ROOT } from '../content/navigation'
-import { pageBySource } from '../content/nav'
 import { facts } from '../config/facts'
 import { useLocale } from '../i18n/useLocale'
 import { Icon } from './Icon'
@@ -96,42 +95,6 @@ export function Principles() {
           </li>
         ))}
       </ul>
-    </section>
-  )
-}
-
-export function Roadmap() {
-  const { messages, localize } = useLocale()
-  const roadmap = messages.pitch.roadmap
-  const page = pageBySource.get('docs/roadmap.md')
-  return (
-    <section className="pitch" aria-labelledby="pitch-roadmap">
-      <header className="pitch-head">
-        <h2 id="pitch-roadmap">{roadmap.title}</h2>
-        <p className="pitch-lead">{roadmap.lead}</p>
-      </header>
-      <div className="roadmap">
-        <div>
-          <h3>{roadmap.built}</h3>
-          <ul className="roadmap-list is-built">
-            {roadmap.builtItems.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h3>{roadmap.planned}</h3>
-          <ul className="roadmap-list is-planned">
-            {roadmap.plannedItems.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      <Link className="pitch-link" to={localize(page?.path ?? DOCS_ROOT)}>
-        {roadmap.link}
-        <Icon name="forward" size={16} />
-      </Link>
     </section>
   )
 }

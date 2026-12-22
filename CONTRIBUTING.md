@@ -85,7 +85,7 @@ A translated page follows these rules:
 
 ## Changing the brand
 
-Edit `src/brand/mark.ts` or the layout constants in `src/brand/assets.ts`, run `npm run brand`, and commit the regenerated files together with the change. When the mark changed, run `npm run brand:png` too. The wordmark outline in `src/brand/wordmark.ts` comes from Instrument Sans SemiBold, and `npm run brand` rebuilds it from the font in `node_modules`.
+Edit `src/brand/mark.ts` or the layout constants in `src/brand/assets.ts`, run `npm run brand`, and commit the regenerated files together with the change. When the mark changed, run `npm run brand:png` too. The wordmark outline in `src/brand/wordmark.ts` comes from Geist SemiBold, and `npm run brand` rebuilds it from the font in `node_modules`.
 
 ## Commit messages
 

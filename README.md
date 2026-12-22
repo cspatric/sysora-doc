@@ -11,7 +11,7 @@
 
 The documentation site of [Sysora](https://github.com/cspatric/sysora), and an MCP server that lets AI agents in other projects read the same documentation and install Sysora correctly.
 
-- **Site.** React, Vite and TypeScript. A landing page at `/` and the documentation under `/docs`, a header with the GitHub star count, a sidebar, a table of contents that follows the scroll, full text search, a pure black theme set in Sora and JetBrains Mono, a three-dimensional figure of micro-agents, a prompt that lets an AI agent set Sysora up, a spider that walks the page, an optional presentation video, a panel that shows how to connect an AI agent to the documentation, three interface languages, Mermaid diagrams, highlighted code with copy buttons and previous and next links.
+- **Site.** React, Vite and TypeScript. A landing page at `/` and the documentation under `/docs`, a header with the GitHub star count, a sidebar, a table of contents that follows the scroll, full text search, a pure black theme set in Geist and Geist Mono, a three-dimensional figure of micro-agents, a prompt that lets an AI agent set Sysora up, a spider that walks the page, an optional presentation video, a panel that shows how to connect an AI agent to the documentation, three interface languages, Mermaid diagrams, highlighted code with copy buttons and previous and next links.
 - **MCP server.** Four read-only tools, one resource per page and one prompt, served over stdio or over streamable HTTP from the same synced content.
 
 Both are generated from the markdown that is committed in the Sysora repository. Nothing in `content/` is written by hand. Translations live apart, in `translations/`. The Sysora commit that the content comes from is in `content/manifest.json`.
@@ -61,7 +61,7 @@ After a sync, run `npm test`. A page that has no place in `src/content/navigatio
 
 Dark is the default and it is pure black, `oklch(0 0 0)`, with no wash of color behind the page. Light is white. Both share one green accent (`#00ac38`). The first visit opens the dark theme whatever the system prefers, and the header button stores the choice. All colors are tokens in `src/styles/tokens.css`.
 
-Three typefaces carry the identity, and all of them are bundled, so no font comes from a third party: Sora (`--font-display`) for the name, the headline and the headings of a page, Instrument Sans for the text, and JetBrains Mono (`--font-mono`) for code, with ligatures off so that code reads as it is typed. The two variable fonts come from `@fontsource-variable`, whose packages split every script into its own file, so a browser fetches only the files that a page uses.
+Two typefaces carry the identity, and both are bundled, so no font comes from a third party: Geist (`--font-sans`, `--font-display`) for the name, the headlines and the text, and Geist Mono (`--font-mono`) for code, with ligatures off so that code reads as it is typed. Both are variable fonts from `@fontsource-variable`, whose packages split every script into its own file, so a browser fetches only the files that a page uses. Headlines are set large and tight, with a negative letter spacing, in the manner of the Vercel landing page, and a lead sentence is split into a strong part and a muted part.
 
 Surfaces use a glass style: a translucent fill and a backdrop blur, with no borders and no shadows, so depth comes from the fill alone. The `--glass-*` tokens define the fills, and `src/styles/glass.css` applies the blur to the header, the search dialog and the mobile drawer. Buttons, chips, code, callouts, diagrams and the stripes of a table use the same fills, and the keyboard focus ring is the only outline left. The animated figure and the code blocks do not blur what is behind them, which keeps painting cheap and code legible. A browser without `backdrop-filter`, and a visitor who sets `prefers-reduced-transparency`, get the opaque `--glass-solid` fill instead.
 
@@ -77,7 +77,7 @@ The mark is a spider, the small agent that Sysora runs on every host: eight legs
 |---|---|
 | `public/favicon.svg` | The browser tab icon. It follows the system color scheme |
 | `public/brand/sysora-mark-on-light.svg`, `sysora-mark-on-dark.svg` | The mark alone, for light and for dark backgrounds |
-| `public/brand/sysora-logo-on-light.svg`, `sysora-logo-on-dark.svg` | The mark and the wordmark. The wordmark is outlined from Sora SemiBold, the typeface of the site header, so it needs no font |
+| `public/brand/sysora-logo-on-light.svg`, `sysora-logo-on-dark.svg` | The mark and the wordmark. The wordmark is outlined from Geist SemiBold, the typeface of the site header, so it needs no font |
 | `public/brand/sysora-icon.svg`, `sysora-icon-square.svg` | The mark on a black tile, rounded for avatars and square for app icons |
 | `public/apple-touch-icon.png`, `public/favicon-32.png` | The raster icons that `index.html` links |
 | `public/brand/social-preview.png` | 1280×640 on pure black, for the social preview in the repository settings |

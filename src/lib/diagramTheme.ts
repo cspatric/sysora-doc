@@ -1,6 +1,6 @@
 export type DiagramTheme = 'light' | 'dark'
 
-export const FONT = '"Instrument Sans", ui-sans-serif, system-ui, sans-serif'
+export const FONT = '"Geist Variable", ui-sans-serif, system-ui, sans-serif'
 
 const TEXT: Record<DiagramTheme, string> = { light: '#171717', dark: '#fafafa' }
 

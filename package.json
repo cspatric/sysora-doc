@@ -41,9 +41,8 @@
     "mcp:http": "node mcp/server.ts --http"
   },
   "dependencies": {
-    "@fontsource-variable/jetbrains-mono": "^5.3.1",
-    "@fontsource-variable/sora": "^5.3.1",
-    "@fontsource/instrument-sans": "^5.3.1",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "github-slugger": "^2.0.0",
     "mermaid": "^12.4.1",
@@ -59,7 +58,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@fontsource/sora": "^5.3.1",
+    "@fontsource/geist": "^5.3.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

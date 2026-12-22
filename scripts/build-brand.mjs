@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import opentype from 'opentype.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const fontFile = join(root, 'node_modules/@fontsource/sora/files/sora-latin-600-normal.woff')
+const fontFile = join(root, 'node_modules/@fontsource/geist/files/geist-latin-600-normal.woff')
 const wordmarkFile = join(root, 'src/brand/wordmark.ts')
 const publicDirectory = join(root, 'public')
 

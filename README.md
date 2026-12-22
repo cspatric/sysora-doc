@@ -104,7 +104,7 @@ A language puts its prefix in front: `/pt`, `/pt/docs/cli`, `/es/docs/cli`. The 
 
 1. **Hero.** The headline, the setup prompt bar, two buttons, *Get started* and *Read the docs*, the version and the figure. *Get started* opens the quick start at `/docs#quick-start` and *Read the docs* opens `/docs`.
 2. **Showcase.** The presentation video, when there is one, and how to connect an AI agent: one tab per client and one command to copy. Both are centered, the video above the connect panel, and neither sits in a card. The *MCP* link of the header jumps to it, at `/#connect`.
-3. **Numbers.** Collectors, metrics, default rules, the size of the model pack and the resident memory. The values are in `src/config/facts.ts`, and `facts.test.ts` fails when the synced readme stops saying the same thing.
+3. **Numbers.** Collectors, metrics, default rules, the size of the model pack and the resident memory, in one small centered row. The values are in `src/config/facts.ts`, and `facts.test.ts` fails when the synced readme stops saying the same thing.
 4. **How it works.** Observe, detect and explain, in three short steps.
 5. **Small models.** A chart of one signal with its normal range, two anomalies and a forecast that crosses the limit (`src/components/SignalChart.tsx`), next to the three models of the trained pack. The curve is built by `src/lib/signal.ts` from a fixed seed: a rolling median with a band of four median absolute deviations, and a least-squares fit for the forecast. It is an illustration, and the page says so.
 6. **Principles.** Local-first and read-only.

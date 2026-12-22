@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { DOCS_ROOT } from '../content/navigation'
 import { facts } from '../config/facts'
+import { useReveal } from '../hooks/useReveal'
 import { useLocale } from '../i18n/useLocale'
 import { Icon } from './Icon'
 import { Lead } from './Lead'
@@ -9,6 +10,7 @@ import { SignalChart } from './SignalChart'
 
 export function Proof() {
   const { messages } = useLocale()
+  const reveal = useReveal<HTMLElement>()
   const labels = messages.pitch.stats
   const items = [
     { value: String(facts.collectors), label: labels.collectors },
@@ -18,10 +20,10 @@ export function Proof() {
     { value: `${facts.residentMiB} MiB`, label: labels.memory },
   ]
   return (
-    <section className="pitch proof" aria-label={messages.pitch.how.title}>
+    <section ref={reveal} className="pitch proof reveal" aria-label={messages.pitch.how.title}>
       <dl className="proof-list">
-        {items.map((item) => (
-          <div key={item.label} className="proof-item">
+        {items.map((item, index) => (
+          <div key={item.label} className="proof-item reveal-item" style={{ '--i': index }}>
             <dt>{item.label}</dt>
             <dd>{item.value}</dd>
           </div>
@@ -33,16 +35,17 @@ export function Proof() {
 
 export function HowItWorks() {
   const { messages } = useLocale()
+  const reveal = useReveal<HTMLElement>()
   const how = messages.pitch.how
   return (
-    <section className="pitch" aria-labelledby="pitch-how">
-      <header className="pitch-head">
+    <section ref={reveal} className="pitch reveal" aria-labelledby="pitch-how">
+      <header className="pitch-head reveal-item">
         <h2 id="pitch-how">{how.title}</h2>
         <Lead text={how.lead} className="pitch-lead" />
       </header>
       <ol className="steps">
         {how.steps.map((step, index) => (
-          <li key={step.title} className="step">
+          <li key={step.title} className="step reveal-item" style={{ '--i': index + 1 }}>
             <span className="step-number" aria-hidden="true">
               {String(index + 1).padStart(2, '0')}
             </span>
@@ -81,15 +84,16 @@ export function SmallModels() {
 
 export function Principles() {
   const { messages } = useLocale()
+  const reveal = useReveal<HTMLElement>()
   const principles = messages.pitch.principles
   return (
-    <section className="pitch" aria-labelledby="pitch-principles">
-      <header className="pitch-head">
+    <section ref={reveal} className="pitch reveal" aria-labelledby="pitch-principles">
+      <header className="pitch-head reveal-item">
         <h2 id="pitch-principles">{principles.title}</h2>
       </header>
       <ul className="principles">
-        {principles.items.map((item) => (
-          <li key={item.title}>
+        {principles.items.map((item, index) => (
+          <li key={item.title} className="reveal-item" style={{ '--i': index + 1 }}>
             <h3>{item.title}</h3>
             <p>{item.text}</p>
           </li>
@@ -101,12 +105,17 @@ export function Principles() {
 
 export function FinalCall() {
   const { messages, localize } = useLocale()
+  const reveal = useReveal<HTMLElement>()
   return (
-    <section className="pitch pitch-cta" aria-labelledby="pitch-cta">
-      <h2 id="pitch-cta">{messages.pitch.cta.title}</h2>
-      <Lead text={messages.pitch.cta.lead} className="pitch-lead" />
-      <SetupPrompt up />
-      <div className="hero-actions">
+    <section ref={reveal} className="pitch pitch-cta reveal" aria-labelledby="pitch-cta">
+      <h2 id="pitch-cta" className="reveal-item">
+        {messages.pitch.cta.title}
+      </h2>
+      <Lead text={messages.pitch.cta.lead} className="pitch-lead reveal-item" style={{ '--i': 1 }} />
+      <div className="cta-setup reveal-item" style={{ '--i': 2 }}>
+        <SetupPrompt up />
+      </div>
+      <div className="hero-actions reveal-item" style={{ '--i': 3 }}>
         <Link className="button is-primary" to={{ pathname: localize(DOCS_ROOT), hash: 'quick-start' }}>
           {messages.getStarted}
           <Icon name="forward" size={16} />

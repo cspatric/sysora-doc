@@ -114,6 +114,8 @@ Every page, the landing and the documentation, ends with `src/components/Footer.
 
 The text of sections 3 to 7 is in `src/i18n/messages.ts` under `pitch`, in English, Portuguese and Spanish, and the sections are in `src/components/Pitch.tsx` and `src/styles/pitch.css`.
 
+The sections below the hero appear as they enter the viewport. `src/hooks/useReveal.ts` marks a `.reveal` element as visible the first time it crosses the viewport, and its `.reveal-item` children fade in one after the other, spaced by the `--i` custom property (`src/styles/reveal.css`). Nothing is hidden or moved for a visitor who asks for reduced motion.
+
 The header (`src/components/Header.tsx` and `src/styles/header.css`) is one bar for both kinds of page: the mark and the name, then Docs, Command line, Roadmap and MCP, the language, the theme and the GitHub button. The documentation pages add the search and the menu button of the sidebar, and they drop the language switcher on narrow screens, because the drawer carries one.
 
 ## GitHub stars

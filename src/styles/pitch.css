@@ -17,10 +17,10 @@
 .pitch h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.9rem, 3.6vw, 2.9rem);
-  font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.04em;
+  font-size: clamp(2rem, 4.3vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.055em;
   color: var(--heading);
   text-wrap: balance;
 }
@@ -39,10 +39,11 @@
 }
 
 .pitch-lead {
-  max-width: 40rem;
-  font-size: 1.0625rem;
-  line-height: 1.65;
-  color: var(--text-secondary);
+  max-width: 38rem;
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+  color: var(--muted-foreground);
   text-wrap: pretty;
 }
 

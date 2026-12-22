@@ -59,6 +59,10 @@ kbd {
   line-height: 1.7;
 }
 
+.lead-strong {
+  color: var(--heading);
+}
+
 ::selection {
   background: rgb(0 172 56 / 0.28);
 }

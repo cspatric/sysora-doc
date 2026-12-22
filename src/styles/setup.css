@@ -7,8 +7,8 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.5rem 0.5rem 0.5rem 0.9rem;
-  border-radius: 1rem;
+  padding: 0.4rem 0.4rem 0.4rem 0.8rem;
+  border-radius: 999px;
   background: var(--glass);
 }
 
@@ -84,9 +84,9 @@
   flex: none;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.6rem 1rem;
+  padding: 0.6rem 1.1rem;
   border: 0;
-  border-radius: 0.75rem;
+  border-radius: 999px;
   background: var(--heading);
   color: var(--background);
   font-size: 0.875rem;
@@ -153,6 +153,7 @@
 @media (max-width: 520px) {
   .setup-bar {
     flex-wrap: wrap;
+    border-radius: 1.5rem;
   }
 
   .setup-toggle {

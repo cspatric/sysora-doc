@@ -4,6 +4,7 @@ import { pageBySource } from '../content/nav'
 import { facts } from '../config/facts'
 import { useLocale } from '../i18n/useLocale'
 import { Icon } from './Icon'
+import { Lead } from './Lead'
 import { SetupPrompt } from './SetupPrompt'
 import { SignalChart } from './SignalChart'
 
@@ -38,7 +39,7 @@ export function HowItWorks() {
     <section className="pitch" aria-labelledby="pitch-how">
       <header className="pitch-head">
         <h2 id="pitch-how">{how.title}</h2>
-        <p className="pitch-lead">{how.lead}</p>
+        <Lead text={how.lead} className="pitch-lead" />
       </header>
       <ol className="steps">
         {how.steps.map((step, index) => (
@@ -62,7 +63,7 @@ export function SmallModels() {
     <section className="pitch pitch-signal" aria-labelledby="pitch-signal">
       <div className="pitch-signal-copy">
         <h2 id="pitch-signal">{signal.title}</h2>
-        <p className="pitch-lead">{signal.lead}</p>
+        <Lead text={signal.lead} className="pitch-lead" />
         <h3 className="pitch-subtitle">{signal.modelsTitle}</h3>
         <ul className="model-list">
           {signal.models.map((model) => (
@@ -140,7 +141,7 @@ export function FinalCall() {
   return (
     <section className="pitch pitch-cta" aria-labelledby="pitch-cta">
       <h2 id="pitch-cta">{messages.pitch.cta.title}</h2>
-      <p className="pitch-lead">{messages.pitch.cta.lead}</p>
+      <Lead text={messages.pitch.cta.lead} className="pitch-lead" />
       <SetupPrompt up />
       <div className="hero-actions">
         <Link className="button is-primary" to={{ pathname: localize(DOCS_ROOT), hash: 'quick-start' }}>

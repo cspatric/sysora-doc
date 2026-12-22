@@ -8,6 +8,7 @@ import { useLocale } from '../i18n/useLocale'
 import { landingSeo } from '../lib/seo.ts'
 import { Connect } from './Connect'
 import { Icon } from './Icon'
+import { Lead } from './Lead'
 import { MicroAgents } from './MicroAgents'
 import { FinalCall, HowItWorks, Principles, Proof, Roadmap, SmallModels } from './Pitch'
 import { SetupPrompt } from './SetupPrompt'
@@ -26,7 +27,7 @@ export function Landing() {
           <h1 id="hero-title" className="hero-title">
             {messages.heroTitle} <span className="accent">{messages.heroAccent}</span>
           </h1>
-          <p className="hero-lead">{messages.heroLead}</p>
+          <Lead text={messages.heroLead} className="hero-lead" />
           <SetupPrompt />
           <div className="hero-actions">
             <Link className="button is-primary" to={{ pathname: localize(DOCS_ROOT), hash: 'quick-start' }}>

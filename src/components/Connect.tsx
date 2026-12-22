@@ -13,6 +13,7 @@ import {
   type Target,
 } from '../lib/mcpClients.ts'
 import { CodePanel } from './CodePanel'
+import { Lead } from './Lead'
 
 type Transport = Target['transport']
 
@@ -49,7 +50,7 @@ export function Connect() {
   return (
     <section className="connect" id="connect" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>{messages.connectTitle}</h2>
-      <p className="connect-lead">{messages.connectLead}</p>
+      <Lead text={messages.connectLead} className="connect-lead" />
 
       <div className="connect-controls">
         <div className="connect-tabs" role="tablist" aria-label={messages.connectClients} onKeyDown={moveTab}>

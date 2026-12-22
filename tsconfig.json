@@ -19,5 +19,5 @@
     "noEmit": true,
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "mcp", "vite.config.ts"]
+  "include": ["src", "mcp", "seo", "vite.config.ts"]
 }

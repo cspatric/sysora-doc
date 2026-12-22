@@ -15,7 +15,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['mcp/**/*.ts'],
+    files: ['mcp/**/*.ts', 'seo/**/*.ts'],
     extends: [js.configs.recommended, tseslint.configs.recommended],
     languageOptions: {
       ecmaVersion: 2023,

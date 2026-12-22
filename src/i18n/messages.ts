@@ -515,7 +515,7 @@ const es: Messages = {
   diagramRound: ['Recolectar', 'Seguir y publicar', 'Cerrar la ronda'],
   heroTitle: 'Inteligencia autónoma de infraestructura',
   heroAccent: 'para servidores Linux.',
-  heroLead: 'Un agente observador local-first que lee el host, detecta problemas a tiempo y explica el porqué. Escrito en Rust, con modelos pequeños que actúan como observadores.',
+  heroLead: 'Un agente observador local-first que lee el host, detecta problemas a tiempo y explica el porqué. En Rust, con modelos pequeños que actúan como observadores.',
   versionLabel: 'versión',
   getStarted: 'Empezar',
   readDocs: 'Leer la documentación',

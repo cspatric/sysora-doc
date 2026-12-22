@@ -31,6 +31,30 @@ export interface NanoText {
   result: string
 }
 
+export interface FutureBenefit {
+  state: string
+  title: string
+  text: string
+}
+
+export interface FutureMessages {
+  kicker: string
+  title: string
+  lead: string
+  figure: {
+    observers: string
+    built: string
+    agent: string
+    planned: string
+    evidence: string
+    fix: string
+    approve: string
+    aria: string
+  }
+  benefits: readonly [FutureBenefit, FutureBenefit, FutureBenefit]
+  dashboards: { title: string; text: string; planned: string }
+}
+
 export interface PitchMessages {
   stats: { collectors: string; metrics: string; rules: string; models: string; memory: string }
   how: { title: string; lead: string; steps: readonly [PitchStep, PitchStep, PitchStep] }
@@ -42,6 +66,7 @@ export interface PitchMessages {
     trace: { fault: string; model: string; rules: string; never: string; aria: string }
     caveat: string
   }
+  future: FutureMessages
   principles: { title: string; items: readonly [PitchStep, PitchStep] }
   cta: { title: string; lead: string }
 }
@@ -213,6 +238,27 @@ const en: Messages = {
       trace: { fault: 'fault', model: 'model', rules: 'rules', never: 'never', aria: 'A schematic signal: the fault begins, and the model and the rules each flag it at the median delay measured in the Lab.' },
       caveat: 'Inference in pure Rust on the CPU, with the SHA-256 digest checked before a model loads. A missing or tampered model is rejected and the agent keeps running. Lab evidence only: nothing yet shows how they do on production hosts.',
     },
+    future: {
+      kicker: 'What comes next',
+      title: 'Small agents watch every host. A bigger one will fix what they find.',
+      lead: 'The micro-agents record what each host does. A larger agent reads that record and proposes the fix, and nothing runs until you approve it.',
+      figure: {
+        observers: 'Micro-agents',
+        built: 'Built today',
+        agent: 'Agent',
+        planned: 'Planned',
+        evidence: 'evidence',
+        fix: 'fix',
+        approve: 'you approve',
+        aria: 'Micro-agents on every host send their evidence as JSON lines to a larger agent. The agent proposes fixes, and a fix reaches the host only after you approve it.',
+      },
+      benefits: [
+        { state: 'Built today', title: 'See it before it falls', text: 'The small agents flag a drift or a leak while the host is still up, and each incident comes with its evidence.' },
+        { state: 'Built today', title: 'The record outlives the machine', text: 'Findings are written as JSON lines, to a file on the host if you want, and can be shipped off it, so what led up to a crash is still there afterwards.' },
+        { state: 'Planned', title: 'Fixes you approve', text: 'Fixes come from a list that starts empty and grows only when you add an action. Each has a dry run, a check afterwards and a way back.' },
+      ],
+      dashboards: { title: 'Your dashboards keep working. Sysora writes plain JSON lines.', text: 'Send them with the log tool you already run to Grafana, Elastic or Datadog. A native OpenTelemetry sink is planned.', planned: 'planned' },
+    },
     principles: {
       title: 'Built to be trusted on a production host',
       items: [
@@ -348,6 +394,27 @@ const pt: Messages = {
       },
       trace: { fault: 'falha', model: 'modelo', rules: 'regras', never: 'nunca', aria: 'Um sinal esquemático: a falha começa, e o modelo e as regras a apontam cada um na mediana de atraso medida no Lab.' },
       caveat: 'Inferência em Rust puro na CPU, com o digest SHA-256 conferido antes de o modelo carregar. Um modelo ausente ou adulterado é rejeitado e o agente continua rodando. Só evidência de Lab: nada mostra ainda como eles se saem em hosts de produção.',
+    },
+    future: {
+      kicker: 'O que vem depois',
+      title: 'Agentes pequenos vigiam cada host. Um maior vai corrigir o que eles acharem.',
+      lead: 'Os microagentes registram o que cada host faz. Um agente maior lê esse registro e propõe a correção, e nada roda até você aprovar.',
+      figure: {
+        observers: 'Microagentes',
+        built: 'Construído hoje',
+        agent: 'Agente',
+        planned: 'Planejado',
+        evidence: 'evidência',
+        fix: 'correção',
+        approve: 'você aprova',
+        aria: 'Os microagentes de cada host enviam a evidência em linhas JSON a um agente maior. O agente propõe correções, e uma correção só chega ao host depois que você aprova.',
+      },
+      benefits: [
+        { state: 'Construído hoje', title: 'Veja antes de cair', text: 'Os agentes pequenos apontam uma deriva ou um vazamento com o host ainda no ar, e cada incidente vem com a evidência.' },
+        { state: 'Construído hoje', title: 'O registro sobrevive à máquina', text: 'Os achados saem como linhas JSON, em um arquivo no host se você quiser, e podem ser enviados para fora dele, então o que levou à queda continua lá depois.' },
+        { state: 'Planejado', title: 'Correções que você aprova', text: 'As correções vêm de uma lista que começa vazia e só cresce quando você adiciona uma ação. Cada uma tem simulação prévia, verificação depois e um jeito de voltar.' },
+      ],
+      dashboards: { title: 'Seus painéis continuam funcionando. O Sysora escreve linhas JSON simples.', text: 'Envie-as com a ferramenta de logs que você já usa para Grafana, Elastic ou Datadog. Um destino nativo de OpenTelemetry está planejado.', planned: 'planejado' },
     },
     principles: {
       title: 'Feito para ser confiável em um host de produção',
@@ -529,6 +596,27 @@ const es: Messages = {
       },
       trace: { fault: 'fallo', model: 'modelo', rules: 'reglas', never: 'nunca', aria: 'Una señal esquemática: el fallo empieza, y el modelo y las reglas lo señalan cada uno en la mediana de retraso medida en el Lab.' },
       caveat: 'Inferencia en Rust puro sobre la CPU, con el digest SHA-256 comprobado antes de cargar el modelo. Un modelo ausente o alterado se rechaza y el agente sigue funcionando. Solo evidencia de Lab: nada muestra todavía cómo rinden en hosts de producción.',
+    },
+    future: {
+      kicker: 'Qué viene después',
+      title: 'Agentes pequeños vigilan cada host. Uno mayor corregirá lo que encuentren.',
+      lead: 'Los microagentes registran lo que hace cada host. Un agente mayor lee ese registro y propone la corrección, y nada se ejecuta hasta que tú lo apruebes.',
+      figure: {
+        observers: 'Microagentes',
+        built: 'Construido hoy',
+        agent: 'Agente',
+        planned: 'Planificado',
+        evidence: 'evidencia',
+        fix: 'corrección',
+        approve: 'tú apruebas',
+        aria: 'Los microagentes de cada host envían la evidencia como líneas JSON a un agente mayor. El agente propone correcciones, y una corrección solo llega al host después de que la apruebes.',
+      },
+      benefits: [
+        { state: 'Construido hoy', title: 'Velo antes de que caiga', text: 'Los agentes pequeños señalan una deriva o una fuga con el host aún en pie, y cada incidente llega con su evidencia.' },
+        { state: 'Construido hoy', title: 'El registro sobrevive a la máquina', text: 'Los hallazgos salen como líneas JSON, a un archivo del host si quieres, y pueden enviarse fuera de él, así que lo que llevó a la caída sigue ahí después.' },
+        { state: 'Planificado', title: 'Correcciones que tú apruebas', text: 'Las correcciones salen de una lista que empieza vacía y solo crece cuando tú añades una acción. Cada una tiene una simulación previa, una comprobación después y una vía de vuelta.' },
+      ],
+      dashboards: { title: 'Tus paneles siguen funcionando. Sysora escribe líneas JSON simples.', text: 'Envíalas con la herramienta de logs que ya usas a Grafana, Elastic o Datadog. Un destino nativo de OpenTelemetry está planificado.', planned: 'planificado' },
     },
     principles: {
       title: 'Hecho para confiar en él en un host de producción',

@@ -10,6 +10,9 @@ function leadsOf(messages: Messages): Record<string, string> {
     how: messages.pitch.how.lead,
     signal: messages.pitch.signal.lead,
     cta: messages.pitch.cta.lead,
+    future: messages.pitch.future.lead,
+    futureTitle: messages.pitch.future.title,
+    dashboards: messages.pitch.future.dashboards.title,
   }
 }
 

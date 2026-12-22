@@ -7,6 +7,7 @@ import { useScrollToHash } from '../hooks/useScrollToHash'
 import { useLocale } from '../i18n/useLocale'
 import { landingSeo } from '../lib/seo.ts'
 import { Connect } from './Connect'
+import { FutureAgent } from './FutureAgent'
 import { Icon } from './Icon'
 import { Lead } from './Lead'
 import { MicroAgents } from './MicroAgents'
@@ -53,6 +54,7 @@ export function Landing() {
       <Proof />
       <HowItWorks />
       <SmallModels />
+      <FutureAgent />
       <Principles />
 
       <FinalCall />

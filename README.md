@@ -107,14 +107,17 @@ A language puts its prefix in front: `/pt`, `/pt/docs/cli`, `/es/docs/cli`. The 
 3. **Numbers.** Collectors, metrics, default rules, the size of the model pack and the resident memory, in one small centered row. The values are in `src/config/facts.ts`, and `facts.test.ts` fails when the synced readme stops saying the same thing.
 4. **How it works.** Observe, detect and explain, in three short steps.
 5. **Small models.** The three models of the trained pack as three small agents, each with a spider mark, its domain, the window it reads and its size, and a trace of its signal that draws itself when the section enters the viewport. A dot marks when the model flags the fault and another when the default rules do, at the median delays of the model card (`src/config/nano.ts`, kept in step with `content/models/sysora-trained/README.md` by `nano.test.ts`). The curves are schematic: `src/lib/agentTrace.ts` draws one point per round from a fixed seed, so the shapes are an illustration and only the delays are measured, in the Lab. The page says "Lab evidence only", and the accessible text of each trace says that it is schematic.
-6. **Principles.** Local-first and read-only.
-7. **Closing.** The setup prompt bar again, with its preview opening upward, and the two buttons.
+6. **What comes next.** The micro-agents that observe on one side and a larger agent that explains and fixes on the other, with the evidence flowing one way and an approved fix flowing back through a gate (`src/components/FutureAgent.tsx`, `src/styles/future.css`). Each side says in plain words whether it is built today or planned: the observers exist, the agent and its fixes do not, and the page says so. Three short benefits follow, and a row of the dashboards that can read the JSON lines. The compatibility is by format: nothing in v0.1 exports to Grafana, Elastic or Datadog, so the text says to ship the lines with the log tool the reader already runs, and it marks the native OpenTelemetry sink as planned.
+7. **Principles.** Local-first and read-only.
+8. **Closing.** The setup prompt bar again, with its preview opening upward, and the two buttons.
 
 Every page, the landing and the documentation, ends with `src/components/Footer.tsx`: the mark and one line about Sysora, then three columns of links (documentation, project and community) and the license and version. The GitHub link in the community column shows the same live star count as the header, through the same counter, so it adds no request. The text is under `footer` in `src/i18n/messages.ts`.
 
-The text of sections 3 to 7 is in `src/i18n/messages.ts` under `pitch`, in English, Portuguese and Spanish, and the sections are in `src/components/Pitch.tsx` and `src/styles/pitch.css`.
+The text of sections 3 to 8 is in `src/i18n/messages.ts` under `pitch`, in English, Portuguese and Spanish, and the sections are in `src/components/Pitch.tsx`, `src/components/FutureAgent.tsx` and their stylesheets.
 
 The sections below the hero appear as they enter the viewport. `src/hooks/useReveal.ts` marks a `.reveal` element as visible the first time it crosses the viewport, and its `.reveal-item` children fade in one after the other, spaced by the `--i` custom property (`src/styles/reveal.css`). Nothing is hidden or moved for a visitor who asks for reduced motion.
+
+The four marks of the dashboards row (Grafana, Elastic, Datadog and OpenTelemetry) are in `src/config/dashboards.ts`, copied from the CC0 licensed Simple Icons, and they belong to their owners. They only name the tools whose pipelines can read the JSON lines.
 
 The header (`src/components/Header.tsx` and `src/styles/header.css`) is one bar for both kinds of page: the mark and the name, then Docs, Command line, Roadmap and MCP, the language, the theme and the GitHub button. The documentation pages add the search and the menu button of the sidebar, and they drop the language switcher on narrow screens, because the drawer carries one.
 
@@ -325,7 +328,7 @@ public/         favicon, brand files and static assets
 scripts/        sync-docs.mjs, translations.mjs, build-brand.mjs and render-brand.sh
 src/brand       the mark geometry, the wordmark outline and the asset generator
 src/components  header, GitHub button, landing and its sections, agent traces, footer, setup prompt, connect panel, sidebar, table of contents, search, markdown, diagrams, video
-src/config      the presentation video, the MCP endpoint, the logos of the agents, the numbers of the landing page, the site address and the social image
+src/config      the presentation video, the MCP endpoint, the logos of the agents and of the dashboards, the numbers and the model facts of the landing page, the site address and the social image
 src/hooks       theme, scroll position, copy, active heading, GitHub stars and the tags of a page
 src/viz         the hero figure: the blueprint of floor, axes, contours and vectors, the spiders and callouts on it, the probe and the walking spider
 src/i18n        locales, messages, the descriptions written for some pages and the stored language preference

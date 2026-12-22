@@ -31,9 +31,9 @@ The dev server listens on http://localhost:5173, and it serves the MCP endpoint 
 
 | Script | What it does |
 |---|---|
-| `npm run build` | Typechecks, builds into `dist/` and copies `index.html` to `404.html` so a static host can serve deep links |
+| `npm run build` | Typechecks, builds into `dist/`, then writes one page per route, `404.html`, `robots.txt` and `sitemap.xml` |
 | `npm run preview` | Serves `dist/` |
-| `npm run typecheck` | Runs `tsc --noEmit` over the site and the MCP server |
+| `npm run typecheck` | Runs `tsc --noEmit` over the site, the MCP server and the build step |
 | `npm run lint` | Runs ESLint |
 | `npm test` | Runs the unit tests and end to end tests of the MCP server over stdio and over HTTP |
 | `npm run sync -- <path> [ref]` | Refreshes `content/` from a Sysora checkout |
@@ -289,11 +289,26 @@ On 2026-12-18 these lines were built into a scratch crate against the pushed com
 
 `get_install_guide` with `overview` says that models are optional and that the agent runs on its statistical detectors without a pack. From `0.1.0-alpha.3` the npm packages, the release tarballs and the container image carry the pack `sysora-trained`: three small models that its readme calls Lab evidence only. A build from source has none, and the guide gives the `sysora models install` command for it.
 
+## Search engines and link previews
+
+Every page carries its own head: a title, a description, a canonical address, `hreflang` links to its three languages with the English page as `x-default`, Open Graph tags and a Twitter card. The preview image is `public/brand/social-preview.png`, 1280 by 640 pixels and under 300 KB, which a test checks.
+
+- **Title.** The label of the page followed by ` - Sysora`. The landing page uses its headline.
+- **Description.** The landing page uses the lead of the hero. A documentation page uses the text in `src/i18n/descriptions.ts` when its route has an entry there, and otherwise the first paragraphs of the page, cut at a sentence or a word to 160 characters (`src/lib/description.ts`). A test fails when a description is repeated, too long or has markup in it.
+- **Address.** `VITE_SITE_URL` is the public origin of every absolute address, `https://sysora.lat/` unless you set it, for example `VITE_SITE_URL=https://docs.example.com/ npm run build`. It is separate from `SYSORA_DOCS_BASE`, which only prefixes the asset paths. A value that is not an http or https URL fails the build.
+- **Not found.** `404.html` and the not-found route carry `noindex,follow` and no address.
+
+Two things write these tags. In the browser, `usePageSeo` replaces them on every navigation, and each managed tag has a `data-seo` attribute so that none is added twice. At build time, `seo/run.ts` runs after `vite build` and writes one HTML file per route, such as `docs/cli/index.html`, `pt/docs/cli/index.html` and `es/index.html`, plus `404.html`, `robots.txt` and a `sitemap.xml` that lists the alternates of each page. `index.html` stays a generic shell with the description and the image but no address, because a host may serve it for any path.
+
+A host has to map `/docs/cli` to `docs/cli/index.html` for the preview of a page to be its own. GitHub Pages does, with a redirect to the address with a trailing slash. For nginx use `try_files $uri $uri/index.html /index.html;`, and for Caddy `try_files {path} {path}/index.html /index.html`. `npm run preview` maps only the addresses with a trailing slash, such as `/docs/cli/`. A host that serves `index.html` for every path still works: previews then show the generic shell, and crawlers that run JavaScript get the right tags from the browser code.
+
+GitHub does not read the preview image from the repository. Upload `public/brand/social-preview.png` in the repository settings, under Social preview, to set the image of the repository link itself.
+
 ## Hosting
 
-`npm run build` writes a static site to `dist/`. Any static host works if it serves `index.html` for unknown paths. The build also copies `index.html` to `404.html`, which is how GitHub Pages serves deep links. To host below a path, set `SYSORA_DOCS_BASE` to it with both slashes, for example `SYSORA_DOCS_BASE=/sysora-doc/ npm run build` for the project page at `https://cspatric.github.io/sysora-doc/`.
+`npm run build` writes a static site to `dist/`, with one page per route as described above. A host that serves `index.html` for unknown paths works too, and GitHub Pages serves `404.html` for a path that does not exist. To host below a path, set `SYSORA_DOCS_BASE` to it with both slashes, for example `SYSORA_DOCS_BASE=/sysora-doc/ npm run build` for the project page at `https://cspatric.github.io/sysora-doc/`.
 
-The repository has no deploy workflow yet. Publishing needs Pages switched on in the repository settings first, which only the owner can do.
+`.github/workflows/pages.yml` publishes `dist/` to GitHub Pages. It runs only when you start it from the Actions tab, so nothing is deployed until you do, and it needs the Pages source set to GitHub Actions in the repository settings first, which only the owner can do. It builds with the base path of the Pages site and passes the repository variable `SITE_URL` as `VITE_SITE_URL`, so set that variable when the site is served from an address other than `https://sysora.lat/`. To deploy on every push to `main`, add `push` with `branches: [main]` under `on`.
 
 The MCP endpoint is not part of the static build, and a static host cannot run it. In `npm run dev` the connect panel offers the URL of the dev server. In a build it offers only the local process snippets, unless `VITE_MCP_URL` names a server that you run, for example `VITE_MCP_URL=https://docs.example.com/mcp npm run build`, and then it offers that URL first. Run `npm run mcp:http` on a host with Node 22.18 or newer, behind TLS, and name its address with `--allowed-host`.
 
@@ -304,16 +319,17 @@ The MCP endpoint is not part of the static build, and a static host cannot run i
 content/        synced markdown and manifest.json
 translations/   hand translated pages, one folder per language
 mcp/            the MCP server: document store, install guides, tools, HTTP transport and access policy
+seo/            the build step that writes one page per route, 404.html, robots.txt and sitemap.xml, and the Vite plugin that tags index.html
 public/         favicon, brand files and static assets
-scripts/        sync-docs.mjs, translations.mjs, build-brand.mjs, render-brand.sh and spa-fallback.mjs
+scripts/        sync-docs.mjs, translations.mjs, build-brand.mjs and render-brand.sh
 src/brand       the mark geometry, the wordmark outline and the asset generator
 src/components  header, GitHub button, landing and its sections, signal chart, footer, setup prompt, connect panel, sidebar, table of contents, search, markdown, diagrams, video
-src/config      the presentation video, the MCP endpoint, the logos of the agents and the numbers of the landing page
-src/hooks       theme, scroll position, copy, active heading and GitHub stars
+src/config      the presentation video, the MCP endpoint, the logos of the agents, the numbers of the landing page, the site address and the social image
+src/hooks       theme, scroll position, copy, active heading, GitHub stars and the tags of a page
 src/viz         the hero figure: the blueprint of floor, axes, contours and vectors, the spiders and callouts on it, the probe and the walking spider
-src/i18n        locales, messages and the stored language preference
+src/i18n        locales, messages, the descriptions written for some pages and the stored language preference
 src/content     routes and navigation, manifest access and lazy markdown loading
-src/lib         link resolution, markdown scanning and search, the client snippets shared with the MCP server, the setup prompt, the star counter, the diagram layouts, the spider on the page and the math of the hero figure
+src/lib         link resolution, markdown scanning and search, the client snippets shared with the MCP server, the setup prompt, the star counter, the diagram layouts, the spider on the page, the tags and the description of a page and the math of the hero figure
 src/styles      design tokens, the glass surfaces, the header, the landing, the setup prompt and the other stylesheets
 ```
 

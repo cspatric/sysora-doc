@@ -24,10 +24,10 @@ $ npm run dev
 | Script | What it does |
 |---|---|
 | `npm run dev` | Starts the Vite dev server on http://localhost:5173, which also serves the MCP endpoint at `/mcp` |
-| `npm run build` | Typechecks, builds into `dist/` and copies `index.html` to `404.html` |
+| `npm run build` | Typechecks, builds into `dist/`, then writes one page per route, `404.html`, `robots.txt` and `sitemap.xml` |
 | `npm run preview` | Serves `dist/` |
-| `npm run typecheck` | `tsc --noEmit` over `src`, `mcp` and `vite.config.ts` |
-| `npm run lint` | ESLint over the site, the MCP server and the scripts |
+| `npm run typecheck` | `tsc --noEmit` over `src`, `mcp`, `seo` and `vite.config.ts` |
+| `npm run lint` | ESLint over the site, the MCP server, the build step and the scripts |
 | `npm test` | Vitest: unit tests and end to end tests of the MCP server over stdio and over HTTP |
 | `npm run sync -- <path> [ref]` | Refreshes `content/` from a Sysora checkout |
 | `npm run brand` | Regenerates the SVG brand files and `src/brand/wordmark.ts` |
@@ -44,6 +44,7 @@ Run `npm run typecheck`, `npm run lint` and `npm test` before you open a pull re
 - **Anchors in translations.** A translated page keeps the heading ids, the number of code blocks and the file name of the English page.
 - **Navigation.** Every synced page has a place in `src/content/navigation.ts`, and every route is unique.
 - **Brand files.** Every file in `public/` that the generator owns equals its output.
+- **Page descriptions.** A description is at most 160 characters, and the ones written in `src/i18n/descriptions.ts` name existing routes in all three languages. After a build, every page has one title, one description and one canonical address.
 
 ### Rules that review enforces
 
@@ -64,8 +65,9 @@ No tool checks these, so a reviewer will.
 2. `npm run sync -- ../sysora origin/main`. Use a ref, so that drafts in the working tree never reach the site.
 3. `npm test`. When the navigation test fails because a new page has no place, add the page to the right section of `specsFor` in `src/content/navigation.ts`, and give it a label in `sections` and `pages` of `src/i18n/messages.ts` for Portuguese and Spanish.
 4. Run `npm run translations -- status` to list the translations that lag behind the English pages. Update them, run `check` on each, and run `stamp` so that `status` clears.
-5. When the commands in `mcp/install.ts` depend on something that changed, such as a release asset name or the npm packages, check them against the real thing and update `mcp/install.test.ts`.
-6. Commit the sync alone, with `docs(content): sync Sysora <version> at <commit>` as the title.
+5. When a page that has a description in `src/i18n/descriptions.ts` changed in meaning, update that description in all three languages.
+6. When the commands in `mcp/install.ts` depend on something that changed, such as a release asset name or the npm packages, check them against the real thing and update `mcp/install.test.ts`.
+7. Commit the sync alone, with `docs(content): sync Sysora <version> at <commit>` as the title.
 
 ## Translations
 

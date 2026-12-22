@@ -38,7 +38,7 @@ export interface PitchMessages {
     models: readonly [PitchStep, PitchStep, PitchStep]
     caveat: string
   }
-  principles: { title: string; items: readonly [PitchStep, PitchStep, PitchStep, PitchStep] }
+  principles: { title: string; items: readonly [PitchStep, PitchStep] }
   cta: { title: string; lead: string }
 }
 
@@ -216,8 +216,6 @@ const en: Messages = {
       items: [
         { title: 'Local-first', text: 'It runs on the host it watches and needs no cloud service or account.' },
         { title: 'Read-only', text: 'It only reads the host. Three commands write, and only when you run them.' },
-        { title: 'No LLM', text: 'Statistics and small models do the detecting. No language model is involved.' },
-        { title: 'One static binary', text: 'A single Rust binary for x86_64 and aarch64, with Docker, systemd and Kubernetes files in the repository.' },
       ],
     },
     cta: { title: 'Set it up in two minutes', lead: 'Paste one prompt into your assistant, or read the docs and do it yourself.' },
@@ -356,8 +354,6 @@ const pt: Messages = {
       items: [
         { title: 'Local-first', text: 'Roda no host que observa e não precisa de serviço em nuvem nem de conta.' },
         { title: 'Somente leitura', text: 'Só lê o host. Três comandos escrevem, e só quando você os executa.' },
-        { title: 'Sem LLM', text: 'Estatística e modelos pequenos fazem a detecção. Nenhum modelo de linguagem participa.' },
-        { title: 'Um binário estático', text: 'Um único binário Rust para x86_64 e aarch64, com arquivos de Docker, systemd e Kubernetes no repositório.' },
       ],
     },
     cta: { title: 'Configure em dois minutos', lead: 'Cole um prompt no seu assistente, ou leia a documentação e faça você mesmo.' },
@@ -541,8 +537,6 @@ const es: Messages = {
       items: [
         { title: 'Local-first', text: 'Se ejecuta en el host que observa y no necesita servicio en la nube ni cuenta.' },
         { title: 'Solo lectura', text: 'Solo lee el host. Tres comandos escriben, y solo cuando tú los ejecutas.' },
-        { title: 'Sin LLM', text: 'La estadística y los modelos pequeños hacen la detección. Ningún modelo de lenguaje interviene.' },
-        { title: 'Un binario estático', text: 'Un único binario Rust para x86_64 y aarch64, con archivos de Docker, systemd y Kubernetes en el repositorio.' },
       ],
     },
     cta: { title: 'Configúralo en dos minutos', lead: 'Pega un prompt en tu asistente, o lee la documentación y hazlo tú mismo.' },

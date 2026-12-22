@@ -107,7 +107,7 @@ A language puts its prefix in front: `/pt`, `/pt/docs/cli`, `/es/docs/cli`. The 
 3. **Numbers.** Collectors, metrics, default rules, the size of the model pack and the resident memory. The values are in `src/config/facts.ts`, and `facts.test.ts` fails when the synced readme stops saying the same thing.
 4. **How it works.** Observe, detect and explain, in three short steps.
 5. **Small models.** A chart of one signal with its normal range, two anomalies and a forecast that crosses the limit (`src/components/SignalChart.tsx`), next to the three models of the trained pack. The curve is built by `src/lib/signal.ts` from a fixed seed: a rolling median with a band of four median absolute deviations, and a least-squares fit for the forecast. It is an illustration, and the page says so.
-6. **Principles.** Local-first, read-only, no LLM and one static binary.
+6. **Principles.** Local-first and read-only.
 7. **Closing.** The setup prompt bar again, with its preview opening upward, and the two buttons.
 
 Every page, the landing and the documentation, ends with `src/components/Footer.tsx`: the mark and one line about Sysora, then three columns of links (documentation, project and community) and the license and version. The GitHub link in the community column shows the same live star count as the header, through the same counter, so it adds no request. The text is under `footer` in `src/i18n/messages.ts`.

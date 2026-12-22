@@ -79,6 +79,10 @@
   height: auto;
 }
 
+.diagram-canvas svg * {
+  filter: none !important;
+}
+
 .diagram-loading {
   display: grid;
   place-items: center;

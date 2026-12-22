@@ -1,5 +1,5 @@
 import { ABDOMEN, HEAD, legs, type Gait } from '../lib/spider.ts'
-import { FULL_TURN } from './look.ts'
+import { FULL_TURN } from '../lib/geometry.ts'
 import { withAlpha, type Palette } from './palette.ts'
 
 export interface SpriteStyle {

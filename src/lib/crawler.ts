@@ -1,4 +1,4 @@
-import type { Point } from './landscape.ts'
+import type { Point } from './geometry.ts'
 import { MAX_TURN, createWalker, stepWalker, turnToward, type Walker } from './spider.ts'
 
 export interface Bounds {

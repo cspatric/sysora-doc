@@ -1,4 +1,4 @@
-import type { Point } from './landscape.ts'
+import type { Point } from './geometry.ts'
 
 export interface Joint {
   x: number

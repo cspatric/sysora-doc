@@ -17,7 +17,7 @@ import {
   type Crawler,
   type Pace,
 } from './crawler'
-import { createRandom } from './landscape'
+import { seeded } from './random.ts'
 
 const BOUNDS: Bounds = { width: 26, height: 16 }
 const DT = 1 / 60
@@ -35,7 +35,7 @@ function run(start: Crawler, seconds: number, random: () => number, pace: Pace =
 }
 
 function onScreen(seed: number): { state: Crawler; random: () => number } {
-  const random = createRandom(seed).uniform
+  const random = seeded(seed)
   const state = run(createCrawler(random), FIRST_WAIT + 60, random)
   return { state, random }
 }
@@ -57,14 +57,14 @@ function strikeAndFall(seed: number): { frames: Crawler[]; random: () => number 
 
 describe('arrival', () => {
   it('starts away and waits before the first walk', () => {
-    const random = createRandom(1).uniform
+    const random = seeded(1)
     const first = createCrawler(random)
     expect(first.phase).toBe('away')
     expect(run(first, FIRST_WAIT - 0.2, random).phase).toBe('away')
   })
 
   it('walks in from outside the screen once the wait is over', () => {
-    const random = createRandom(1).uniform
+    const random = seeded(1)
     const state = run(createCrawler(random), FIRST_WAIT + 0.1, random)
     expect(state.phase).toBe('walking')
     expect(state.entered).toBe(false)
@@ -74,7 +74,7 @@ describe('arrival', () => {
   it('enters the screen from every side over many visits', () => {
     const sides = new Set<string>()
     for (let seed = 1; seed <= 60; seed += 1) {
-      const random = createRandom(seed).uniform
+      const random = seeded(seed)
       const state = run(createCrawler(random), FIRST_WAIT + 0.05, random)
       const { x, y } = state.walker
       if (x < 0) sides.add('left')
@@ -86,7 +86,7 @@ describe('arrival', () => {
   })
 
   it('begins no further out than the entry distance', () => {
-    const random = createRandom(4).uniform
+    const random = seeded(4)
     const state = run(createCrawler(random), FIRST_WAIT + 0.05, random)
     const { x, y } = state.walker
     expect(Math.min(x, BOUNDS.width - x, y, BOUNDS.height - y)).toBeGreaterThanOrEqual(-ENTRY - 0.2)
@@ -170,8 +170,8 @@ describe('walking', () => {
 
 describe('strike', () => {
   it('does nothing while the spider is away', () => {
-    const away = createCrawler(createRandom(1).uniform)
-    expect(strike(away, createRandom(2).uniform)).toBe(away)
+    const away = createCrawler(seeded(1))
+    expect(strike(away, seeded(2))).toBe(away)
   })
 
   it('makes a walking spider fall, hopping up first', () => {

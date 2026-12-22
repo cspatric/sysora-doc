@@ -1,4 +1,4 @@
-import { clamp01 } from './landscape.ts'
+import { clamp01 } from './geometry.ts'
 
 export function lerp(from: number, to: number, amount: number): number {
   return from + (to - from) * amount

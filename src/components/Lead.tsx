@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { splitLead } from '../lib/lead'
+import { TwoTone } from './TwoTone'
 
 interface LeadProps {
   text: string
@@ -8,16 +8,9 @@ interface LeadProps {
 }
 
 export function Lead({ text, className, style }: LeadProps) {
-  const { strong, muted } = splitLead(text)
   return (
     <p className={className} style={style}>
-      <span className="lead-strong">{strong}</span>
-      {muted !== '' && (
-        <>
-          {' '}
-          <span className="lead-muted">{muted}</span>
-        </>
-      )}
+      <TwoTone text={text} />
     </p>
   )
 }

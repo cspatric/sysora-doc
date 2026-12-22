@@ -1,15 +1,18 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { DOCS_ROOT } from '../content/navigation'
+import { usePageSeo } from '../hooks/usePageSeo'
 import { useLocale } from '../i18n/useLocale'
+import { notFoundSeo } from '../lib/seo.ts'
 
 export function NotFound() {
-  const { path, messages, localize } = useLocale()
+  const { locale, path, messages, localize } = useLocale()
+  const seo = useMemo(() => notFoundSeo(locale, messages), [locale, messages])
+  usePageSeo(seo)
 
   useEffect(() => {
-    document.title = `${messages.notFoundTitle} - Sysora`
     window.scrollTo(0, 0)
-  }, [messages.notFoundTitle])
+  }, [])
 
   return (
     <>

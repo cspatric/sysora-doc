@@ -1,9 +1,11 @@
-import { useEffect } from 'react'
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { DOCS_ROOT } from '../content/navigation'
 import { site } from '../content/site'
+import { usePageSeo } from '../hooks/usePageSeo'
 import { useScrollToHash } from '../hooks/useScrollToHash'
 import { useLocale } from '../i18n/useLocale'
+import { landingSeo } from '../lib/seo.ts'
 import { Connect } from './Connect'
 import { Icon } from './Icon'
 import { MicroAgents } from './MicroAgents'
@@ -12,12 +14,10 @@ import { SetupPrompt } from './SetupPrompt'
 import { VideoSection } from './VideoSection'
 
 export function Landing() {
-  const { messages, localize } = useLocale()
+  const { locale, messages, localize } = useLocale()
+  const seo = useMemo(() => landingSeo(locale, messages), [locale, messages])
   useScrollToHash()
-
-  useEffect(() => {
-    document.title = 'Sysora'
-  }, [])
+  usePageSeo(seo)
 
   return (
     <main id="content" className="landing">

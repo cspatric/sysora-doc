@@ -3,10 +3,12 @@ import type { NavItem } from '../content/nav'
 import { OVERVIEW_SOURCE } from '../content/overview'
 import { site } from '../content/site'
 import { useMarkdown } from '../hooks/useMarkdown'
+import { usePageSeo } from '../hooks/usePageSeo'
 import { useScrollToHash } from '../hooks/useScrollToHash'
 import { DEFAULT_LOCALE } from '../i18n/locales'
 import { useLocale } from '../i18n/useLocale'
 import { extractHeadings } from '../lib/markdown.ts'
+import { docSeo, docTitle } from '../lib/seo.ts'
 import { stripStatusCallout } from '../lib/statusCallout.ts'
 import { Icon } from './Icon'
 import { Markdown } from './Markdown'
@@ -23,10 +25,15 @@ export function DocPage({ page }: { page: NavItem }) {
   const text = useMemo(() => (raw !== null && isOverview ? stripStatusCallout(raw) : raw), [raw, isOverview])
   const headings = useMemo(() => (text ? extractHeadings(text, 2, 3) : []), [text])
   const title = labelOf(page)
+  const seo = useMemo(
+    () => (text === null ? null : docSeo(locale, page.path, title, text, messages)),
+    [text, locale, page.path, title, messages],
+  )
 
   useEffect(() => {
-    document.title = `${title} - Sysora`
+    document.title = docTitle(title)
   }, [title])
+  usePageSeo(seo)
 
   const ready = text !== null
   useScrollToHash(ready)

@@ -1,6 +1,6 @@
 # Trabalhos relacionados {#related-work}
 
-Esta página registra o que fazem os projetos próximos, o que o Sysora adota deles, onde ele se diferencia de propósito e quais das suas afirmações ainda precisam ser provadas. Ela existe para que o design seja debatido contra alternativas reais e não contra o vácuo.
+Esta página registra o que fazem os projetos próximos, o que o Sysora adota deles, onde ele se diferencia de propósito e quais das suas afirmações ainda precisam ser provadas. Ela existe para que o design seja discutido frente a alternativas reais e não no vácuo.
 
 ## Como ler esta página {#how-to-read-this-page}
 
@@ -53,9 +53,9 @@ Ordenados por valor diagnóstico por custo, que é o critério do [roadmap](road
 
 ### O que eles ensinam {#what-they-teach}
 
-- **Leituras do kernel que travam são a interrupção que se repete.** O travamento do `cpufreq` do node_exporter no arm64 (issue 3791) terminou em HTTP 503, um mount NFS bloqueado paralisou o coletor de sistema de arquivos dele (issue 578), e o README do OpenTelemetry avisa que um mount NFS hard bloqueia todos os scrapers. Os coletores do Sysora rodam em sequência, com `nfs` e `cifs` na lista padrão de sistemas de arquivos e sem prazo de leitura. Esse é o primeiro item da [análise de lacunas](gap-analysis.md#scheduling-and-resource-control).
+- **Leituras do kernel que travam são a causa recorrente de interrupções.** O travamento do `cpufreq` do node_exporter no arm64 (issue 3791) terminou em HTTP 503, um mount NFS bloqueado paralisou o coletor de sistema de arquivos dele (issue 578), e o README do OpenTelemetry avisa que um mount NFS hard bloqueia todos os scrapers. Os coletores do Sysora rodam em sequência, com `nfs` e `cifs` na lista padrão de sistemas de arquivos e sem prazo de leitura. Esse é o primeiro item da [análise de lacunas](gap-analysis.md#scheduling-and-resource-control).
 - **O custo determina os padrões.** Tudo o que é caro fica desativado por padrão ou precisa ser listado. As [classes de custo](budgets.md#cost-classes-of-a-source) do Sysora transformam isso em regra.
-- **Os bugs de detecção se escondem nos detalhes.** Uma detecção de somente leitura que ignorou as opções do superbloco, gauges de memória que ficaram 2,3% abaixo porque kilobytes foram lidos como 1000 bytes (issue 19726 do Vector). Cada métrica precisa de uma fórmula documentada e de um teste contra a documentação do kernel, que foi o que a [auditoria de corretude](gap-analysis.md#metric-correctness) fez.
+- **Os bugs de detecção se escondem nos detalhes.** Uma detecção de somente leitura que ignorou as opções do superbloco, gauges de memória que ficaram 2,3% abaixo porque kilobytes foram lidos como 1000 bytes (issue 19726 do Vector). Cada métrica precisa de uma fórmula documentada e de um teste contra a documentação do kernel, que foi o que a [auditoria de correção](gap-analysis.md#metric-correctness) fez.
 - **Buffers sem limite falham devagar.** O buffer em disco do Telegraf fez a memória residente crescer de 140 MB para 17,8 GB enquanto um output rejeitava pontos (issue 17946). Toda fila no Sysora tem um limite e uma política de descarte.
 - **Um recarregamento não deve trocar disponibilidade por atualidade.** O Alloy mantém a última configuração válida quando um recarregamento falha.
 - **A cardinalidade cobra o preço tarde.** O Fluent Bit continuou reportando interfaces de rede que já tinham sumido até a versão 5.1.2. O Sysora já remove séries obsoletas e limita o número delas, e os [orçamentos](budgets.md#the-governor) acrescentam cotas.
@@ -85,7 +85,7 @@ O que isso significa para o design:
 |---|---|---|
 | Pixie | Apache-2.0, C++ | Agente eBPF por nó com armazenamento dentro do cluster. Privilegiado, mínimo de 1 GiB por nó, sem suporte em tipos de nó serverless. Uma falha de inicialização do BPF em um kernel recente do GKE (issue 2344) |
 | Coroot | Apache-2.0, Go | Análise de causa raiz determinística sobre um grafo de dependências, e o modelo de linguagem vê apenas achados, não a telemetria bruta. Obtém PSI, throttling e delay accounting do procfs e dos cgroups, sem eBPF. Limita os rótulos de FQDN a 50 e agrupa o restante em um bucket `~other` |
-| Beyla (instrumentação eBPF do OpenTelemetry) | Apache-2.0, Go | Métricas de aplicação e spans sem mudanças de código. Capacidades ausentes geram um aviso e o agente continua. Números do fornecedor de cerca de 75 MB e 0,05% de CPU em condições básicas |
+| Beyla (instrumentação eBPF do OpenTelemetry) | Apache-2.0, Go | Métricas de aplicação e spans sem mudanças de código. Capacidades ausentes geram um aviso e o agente continua. Números do fornecedor de cerca de 75 MB e 0,05% de CPU no baseline |
 | Falco | Apache-2.0, C++, graduado pela CNCF | Um mecanismo de regras sobre syscalls. Documenta que eventos descartados são normais em taxas altas e trata os contadores de descarte como sinais de saúde |
 | Inspektor Gadget | Apache-2.0 | Cerca de 46 gadgets como artefatos OCI, um gadget de autocontabilização para os próprios programas, um modo somente leitura para o servidor MCP. Uma auditoria de segurança em 2026 descobriu que uma inundação podia encher um buffer circular fixo e descartar eventos de outros contêineres |
 | Parca Agent | Apache-2.0, Go | Profiling de CPU sempre ativo. Falha ao carregar quando `kptr_restrict=2`, e um kernel panic em uma distribuição foi relatado |
@@ -95,7 +95,7 @@ O que isso significa para o design:
 O que isso significa para o design:
 
 - **Os privilégios são amplos e os clusters gerenciados resistem.** Os agentes eBPF acima são privilegiados ou pedem várias capacidades, e os tipos de nó serverless do Kubernetes rejeitam cargas de trabalho privilegiadas. O padrão do Sysora continua sem privilégios e lê procfs, sysfs e cgroups. O eBPF é um pacote opcional atrás de uma feature, condicionado à versão do kernel, ao BTF e às capacidades, como o `autonomy.md` já afirma.
-- **A deriva do kernel é o bug recorrente.** Vários desses projetos tiveram issues que só aparecem em kernels novos específicos. Um pacote eBPF precisa de uma matriz de kernels no CI e de um relatório de capacidades que diga com clareza quando ele não consegue carregar.
+- **A variação entre versões do kernel é a fonte recorrente de bugs.** Vários desses projetos tiveram issues que só aparecem em kernels novos específicos. Um pacote eBPF precisa de uma matriz de kernels no CI e de um relatório de capacidades que diga com clareza quando ele não consegue carregar.
 - **O recuo para o procfs é real.** O Kepler abandonou o eBPF, e o Coroot tira boa parte do seu sinal do procfs e dos cgroups. Isso apoia a escolha de começar pelas interfaces baratas e medir o que o eBPF acrescentaria antes de pagar por ele ([experimento E2](research-plan.md#e2-marginal-value-of-each-signal-group)).
 - **A identidade de um pod não precisa do servidor de API.** O Parca e o Kepler a derivam dos caminhos de cgroup ou do kubelet local. A identidade de entidades do Sysora faz o mesmo, sem credenciais de cluster.
 - **A cardinalidade é limitada com um bucket de excedente nomeado.** O Coroot, o Kepler e o kube-state-metrics limitam e dizem isso. As cotas do Sysora fazem o mesmo, e o status informa o que foi agrupado.
@@ -115,7 +115,7 @@ O que isso significa para o design:
 O que isso significa para o design:
 
 - **Primeiro o determinístico, o modelo por último.** O k8sgpt, o Coroot e o Dynatrace fazem o trabalho sem um modelo e usam o modelo para explicar. O [ADR 0010](adr/0010-principles-for-autonomous-operation.md) transforma isso em princípio, e o [experimento de escalada](research-plan.md#e10-escalation-and-the-reasoner) o mede.
-- **O modelo nunca deve ficar com a caneta.** O único design que evita o problema da lista de prefixos é o operator do k8sgpt, em que o código constrói a mudança e o modelo propõe. O [ADR 0014](adr/0014-reasoning-separate-from-execution.md) segue esse caminho.
+- **O modelo nunca deve segurar a caneta.** O único design que evita o problema da lista de prefixos é o operator do k8sgpt, em que o código constrói a mudança e o modelo propõe. O [ADR 0014](adr/0014-reasoning-separate-from-execution.md) segue esse caminho.
 - **Modelos locais pequenos ainda não são confiáveis na chamada de ferramentas.** Evidência vinda do próprio estudo de caso do HolmesGPT. Por isso o [runtime de agentes](agent-runtime.md#model-providers) declara a chamada de ferramentas como uma capacidade, suporta decodificação restrita onde um servidor a oferece, e a avaliação inclui um modelo local.
 - **O modelo recebe achados, não dados brutos.** O Coroot faz isso. O dossiê do caso do [design de autonomia](autonomy.md#escalation-to-the-reasoner) faz o mesmo, com as classes de dados do [ADR 0015](adr/0015-model-providers-data-classes-and-egress.md).
 - **Os padrões do MCP vão do cuidadoso ao aberto.** Um modo somente leitura e a autenticação por token são o extremo cuidadoso. O servidor MCP do Sysora começa somente leitura, autenticado e sem ferramentas de escrita.
@@ -129,7 +129,7 @@ A literatura de detecção é direta sobre como os resultados ficam inflados, e 
 - Kim e colegas mostram que o protocolo de avaliação point-adjust infla as pontuações, a ponto de até pontuações aleatórias poderem parecer boas ([arXiv 2109.05257](https://arxiv.org/abs/2109.05257)).
 - Van den Burg e Williams constatam que nenhum método de detecção de pontos de mudança superou o padrão de "nenhuma mudança" em todo o seu benchmark ([arXiv 2003.06222](https://arxiv.org/abs/2003.06222)).
 - Uma metanálise de detectores de anomalia online compara métodos de streaming sob um protocolo comum ([arXiv 2209.05899](https://arxiv.org/abs/2209.05899)).
-- Grandes estudos de benchmark, como o TimeEval e o TSB-AD, relatam que métodos estatísticos simples costumam ser competitivos. Isso foi informado pela rodada de pesquisa e não foi reconferido aqui.
+- Grandes estudos de benchmark, como o TimeEval e o TSB-AD, relatam que métodos estatísticos simples costumam ser competitivos. Isso foi relatado pela rodada de pesquisa e não foi reconferido aqui.
 
 Para a análise de causa raiz e para agentes, existem benchmarks públicos: RCAEval ([arXiv 2412.17015](https://arxiv.org/abs/2412.17015)), SREGym ([arXiv 2605.07161](https://arxiv.org/abs/2605.07161)), e OpenRCA, AIOpsLab e ITBench, cujos melhores resultados publicados eram baixos quando apareceram (o melhor do OpenRCA foi 11,34% em seu artigo). Nenhum deles mira falhas de recursos no nível do host, e é por isso que o Lab existe.
 
@@ -204,7 +204,7 @@ As versões, licenças, o estado dos repositórios, os registros de CVE, os tít
 - **Evolui rápido.** O `genai` publicou 0.7.6, 0.7.7 e 0.8.0-alpha.1 entre 2026-11-28 e 2026-12-03. Um adaptador sobre um formato de transmissão é pequeno e muda quando o fornecedor muda o formato. Adotar uma biblioteca transfere esse trabalho para o cronograma de releases de outra pessoa.
 - **A auditoria precisa do que vai pela rede.** O registro de auditoria guarda o que foi enviado e recebido ([proveniência e auditoria](agent-runtime.md#provenance-and-audit)), e bibliotecas que normalizam todos os provedores podem esconder parte disso. Isso é uma consideração de design e não foi medido.
 
-A evidência aponta para adaptadores finos atrás do trait de provedor, sobre um único cliente HTTP, para as interfaces compatíveis com a OpenAI e para a da Anthropic, e para o AWS SDK do Bedrock atrás de uma feature opcional, porque a assinatura de requisições não vale a pena ser reimplementada. O `genai` é a alternativa de reserva se o cronograma forçar a adoção, e continuaria atrás do mesmo trait. O `rig-core` se sobrepõe ao harness que o Sysora constrói, então é uma escolha ruim como dependência. O ADR sobre adaptadores de provedores toma a decisão.
+A evidência aponta para adaptadores finos atrás do trait de provedor, sobre um único cliente HTTP, para as interfaces compatíveis com a OpenAI e para a da Anthropic, e para o AWS SDK do Bedrock atrás de uma feature opcional, porque não vale a pena reimplementar a assinatura de requisições. O `genai` é a alternativa de reserva se o cronograma forçar a adoção, e continuaria atrás do mesmo trait. O `rig-core` se sobrepõe ao harness que o Sysora constrói, então não se encaixa bem como dependência. O ADR sobre adaptadores de provedores toma a decisão.
 
 ### O Model Context Protocol {#the-model-context-protocol}
 
@@ -283,7 +283,7 @@ O Sysora detecta a ABI do Landlock e a disponibilidade de namespaces de usuário
 | Detectar texto injetado | OWASP LLM01:2025: não está claro se existem métodos de prevenção à prova de falhas | Apenas telemetria, nunca uma barreira |
 | Limitar funcionalidade, permissões e autonomia | OWASP LLM06:2025, Agência Excessiva | Ferramentas tipadas e concessões, como no [mecanismo de ferramentas](agent-runtime.md#tool-engine) |
 
-A evidência aponta primeiro para regras tipadas em Rust, com regras de prefixo de comando em um arquivo de dados no estilo do Codex, e para uma linguagem existente, como o Cedar, apenas se os operadores precisarem escrever e analisar as políticas eles mesmos. Aponta também para rótulos de proveniência, uma barreira para a trifeta e para a Regra dos Dois, e planejar e depois executar nas investigações. O CaMeL informa o design e não é uma dependência. O ADR sobre a linguagem de política toma a decisão.
+A evidência aponta primeiro para regras tipadas em Rust, com regras de prefixo de comando em um arquivo de dados no estilo do Codex, e para uma linguagem existente, como o Cedar, apenas se os operadores precisarem escrever e analisar as políticas eles mesmos. Aponta também para rótulos de proveniência, uma barreira para a trifeta e para a Regra dos Dois, e planejar e depois executar nas investigações. O CaMeL embasa o design e não é uma dependência. O ADR sobre a linguagem de política toma a decisão.
 
 ### O que esta seção adota, evita e deixa sem verificar {#what-this-section-takes-avoids-and-leaves-unverified}
 

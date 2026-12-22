@@ -198,7 +198,7 @@ enabled = false
 
 `--dry-run` imprime o arquivo no stdout e não escreve nada. Um valor inválido de uma opção de resposta é recusado antes que algo seja escrito. Um coletor desconhecido, um nível ou formato de log que não está na lista, `--no-status` com `--status-path` e `--record-path` sem `--record` são erros de uso com saída 2. `--sink-path` sem um sink de arquivo, um caminho relativo e um intervalo abaixo de 1 segundo saem com 1 e uma mensagem que cita a causa.
 
-O `init` sai com 0 quando escreveu o arquivo ou terminou uma simulação, e com 1 quando não conseguiu: um arquivo existente sem `--force`, nenhum terminal, um valor recusado, um caminho em que não pode escrever ou uma entrada que terminou antes da hora. Sai com 2 em um erro de uso e com 130 quando foi cancelado.
+O `init` sai com 0 quando escreveu o arquivo ou terminou um dry run, e com 1 quando não conseguiu: um arquivo existente sem `--force`, nenhum terminal, um valor recusado, um caminho em que não pode escrever ou uma entrada que terminou antes da hora. Sai com 2 em um erro de uso e com 130 quando foi cancelado.
 
 ### O menu de boas-vindas {#the-welcome-menu}
 
@@ -223,10 +223,10 @@ $ sysora agent start
 
 Inicia o agente em segundo plano e retorna quando o agente reportou seu status. Executa este mesmo binário de novo como [`sysora run`](#run), com o mesmo arquivo de configuração. Use-o para executar o agente como o usuário atual, sem um gerenciador de serviços. [Implantação](deployment.md#without-root-access) mostra como fazer o mesmo à mão, e [a unit](deployment.md#bare-metal-or-vm-with-systemd) mostra o caso do systemd.
 
-O comando não tem opções próprias. `--config` e `SYSORA_CONFIG` escolhem a configuração, como em todos os comandos. Ele funciona nesta ordem, e um passo que falha o encerra com saída 1:
+O comando não tem opções próprias. `--config` e `SYSORA_CONFIG` escolhem a configuração, como em todos os comandos. Ele segue esta ordem, e um passo que falha o encerra com saída 1:
 
 1. **O arquivo de status está ligado.** `[status] enabled` deve ser `true`, que é o padrão. O Sysora encontra o agente de novo pelo arquivo de status, então um agente iniciado sem ele rodaria onde `sysora stop`, `sysora status` e `sysora health` não conseguem vê-lo. Nada é criado nesse caso.
-2. **Nenhum agente roda ainda.** Lê o arquivo de status em `status.path` e procura o processo que o escreveu, como faz o [`stop`](#how-the-agent-is-found). Não inicia um segundo agente ao lado de um que está rodando, e não inicia quando não consegue saber se há um rodando.
+2. **Ainda não há agente rodando.** Lê o arquivo de status em `status.path` e procura o processo que o escreveu, como faz o [`stop`](#how-the-agent-is-found). Não inicia um segundo agente ao lado de um que está rodando, e não inicia quando não consegue saber se há um rodando.
 3. **O arquivo de status pode ser escrito.** Cria o diretório de `status.path` quando ele falta, como faz o agente, cria nele um arquivo de probe chamado `.sysora-probe-<pid>`, com o pid do comando, e remove o arquivo em seguida. Se qualquer parte disso falhar, o comando termina aqui: não imprime nada no stdout, não cria log e não inicia nenhum agente. O agente escreve o arquivo de status nesse diretório a cada rodada, então um agente que não pudesse fazê-lo rodaria onde nada consegue encontrá-lo.
 4. **O log.** Abre o arquivo de log, veja [O log](#the-log).
 5. **O processo.** Inicia `sysora run`, com `--config <file>` quando a configuração veio de um arquivo. O novo processo não lê nada do terminal, porque sua entrada padrão é `/dev/null`, e escreve sua saída no log. Ele fica em um grupo de processos próprio, então um Ctrl-C no terminal não é enviado a ele.
@@ -276,9 +276,9 @@ Quando o agente roda mas não reportou depois de 10 segundos, o comando ainda as
 Started the agent (pid 1538249), but it has not reported its status after 10s.
 ```
 
-O diretório do arquivo de status pode ser escrito nesse ponto, porque o passo 3 o verificou, e o agente escreve seu primeiro status antes da primeira rodada. Então isto é uma inicialização lenta e não uma configuração errada. O agente continua rodando. Execute [`sysora status`](#status) um pouco depois: assim que o agente tiver reportado, o `stop` também o encontra. Até lá, nada consegue encontrá-lo pelo arquivo de status, então `sysora stop` diz que não há agente para parar, e outro `agent start` inicia um segundo agente. Se ele nunca reportar, pare-o com `kill <pid>`, usando o pid que foi impresso, e leia o log.
+Nesse ponto já se pode escrever no diretório do arquivo de status, porque o passo 3 o verificou, e o agente escreve seu primeiro status antes da primeira rodada. Então isto é uma inicialização lenta e não uma configuração errada. O agente continua rodando. Execute [`sysora status`](#status) um pouco depois: assim que o agente tiver reportado, o `stop` também o encontra. Até lá, nada consegue encontrá-lo pelo arquivo de status, então `sysora stop` diz que não há agente para parar, e outro `agent start` inicia um segundo agente. Se ele nunca reportar, pare-o com `kill <pid>`, usando o pid que foi impresso, e leia o log.
 
-O padrão embutido de `status.path`, `/run/sysora/status.json`, fica em um diretório que um usuário comum não pode criar, porque `/run` pertence ao root. Um usuário comum sem arquivo de configuração recebe a recusa acima. Execute [`sysora init`](#init) antes da primeira inicialização, que escreve um caminho que o usuário pode usar, ou defina `path` em `[status]`.
+O padrão embutido de `status.path`, `/run/sysora/status.json`, fica em um diretório que um usuário comum não pode criar, porque `/run` pertence ao root. Um usuário comum sem arquivo de configuração recebe a recusa acima. Execute [`sysora init`](#init), que escreve um caminho que o usuário pode usar, antes da primeira inicialização, ou defina `path` em `[status]`.
 
 **Verify.** Sem arquivo de configuração, `agent start` foi executado uma vez à mão como usuário comum, em um diretório home vazio, em um build que tem a verificação do diretório de status. Ele saiu com 1 e mostrou a recusa acima, não escreveu nada no stdout e não criou nada no diretório home. Os testes cobrem a recusa com um diretório de status que não pode ser criado, tanto para a verificação quanto para o binário. Nenhum teste nem execução deste build chegou ao caso dos 10 segundos, que exige um agente que leve mais do que isso para reportar. A linha de exemplo vem de um build anterior, no caso que agora é recusado.
 
@@ -394,7 +394,7 @@ Lista os incidentes que o agente abriu ou, quando recebe um id, mostra esse inci
 
 Ele lê dois tipos de fonte:
 
-- **Arquivos de registros.** Os arquivos dos sinks de arquivo em `[[sinks]]`, ou os arquivos que `--records` nomeia, que os substituem. Cada arquivo é lido junto com os arquivos rotacionados a partir dele, `<path>.1`, `<path>.2` e assim por diante, do mais antigo ao mais novo, até faltar um número, com limite de 64. Só os registros `incident` e `finding` são usados. Uma linha que não pode ser lida, que é maior que 4 MiB ou que tem um schema mais novo do que este build lê é pulada e contada.
+- **Arquivos de registros.** Os arquivos dos sinks de arquivo em `[[sinks]]`, ou os arquivos que `--records` nomeia, que os substituem. Cada arquivo é lido junto com os arquivos rotacionados a partir dele, `<path>.1`, `<path>.2` e assim por diante, do mais antigo ao mais novo, até faltar um número, com limite de 64. Só os registros `incident` e `finding` são usados. Uma linha que não pode ser lida, que é maior que 4 MiB ou que tem um esquema mais novo do que este build lê é pulada e contada.
 - **O arquivo de status.** Quando `[status] enabled` é `true` e o arquivo existe, os incidentes abertos nele são acrescentados. Sem sink de arquivo, ele é a única fonte.
 
 Um incidente tem o estado do seu evento mais recente, então um que abriu em um arquivo de registros e foi resolvido depois é `resolved`. Quando o mesmo id está nas duas fontes, vale a atualização mais recente.
@@ -428,7 +428,7 @@ memory-1797281689574  memory  warning   warning  resolved  2026-12-14 20:54:49Z 
 - **STATE.** `open` ou `resolved`.
 - **OPENED.** O horário de abertura em UTC.
 - **LASTED.** Da abertura até a resolução, ou até agora para um incidente aberto.
-- **ACTIVE.** Os membros que ainda não se normalizaram.
+- **ACTIVE.** Os membros que ainda não foram encerrados.
 
 Sem nada para listar, imprime `No open incidents.`, ou `No incidents.` quando `--all` ou `--since` está definido, e sai com 0. `--limit` corta a lista e diz `note: <N> more not shown, raise --limit to see them` no stderr.
 
@@ -494,7 +494,7 @@ evidence
 ```
 
 - **O cabeçalho.** O domínio, se o incidente está aberto ou resolvido e desde quando, a severidade atual e a pior que teve, e quantos membros viu e quantos ainda estão ativos.
-- **membros.** Cada achado que entrou no incidente, com o horário em que entrou, o horário em que se normalizou pela última vez (`-` enquanto está ativo), quantas vezes foi gerado (`TIMES`), seu id e seu resumo. Um achado que se normaliza e volta dentro do `cooldown` continua sendo um só membro, e `TIMES` conta os retornos.
+- **membros.** Cada achado que entrou no incidente, com o horário em que entrou, o horário em que foi encerrado pela última vez (`-` enquanto está ativo), quantas vezes foi disparado (`TIMES`), seu id e seu resumo. Um achado que é encerrado e volta dentro do `cooldown` continua sendo um só membro, e `TIMES` conta os retornos.
 - **linha do tempo.** Cada evento `opened`, `updated` e `resolved` que os registros guardam, com a severidade e o número de membros ativos depois dele. Mostra no máximo 1.000 eventos e depois diz `<N> later events are not listed`.
 - **evidências.** Os achados dos membros da abertura até a resolução, com os valores que carregam e as janelas de dados em que se basearam. Mostra no máximo 1.000 achados e depois diz `<N> more findings are not listed`.
 
@@ -599,8 +599,8 @@ limits
 
 - **Cabeçalho.** As rodadas, o intervalo e o tempo da primeira rodada até a última. Esse tempo é arredondado para o segundo mais próximo quando é de um segundo ou mais, então seis rodadas com um segundo de intervalo entre elas mostram `5s`. A saída JSON tem o tempo exato em `elapsed_millis`.
 - **ambiente, coletores e modelos.** O que a detecção encontrou, quantos coletores estão `healthy`, `degraded` e `unavailable`, com uma linha para cada um dos que não estão saudáveis, e o pacote de modelos, como em [`status`](#status).
-- **achados ativos no final.** Os achados que foram gerados e não se normalizaram quando a última rodada terminou, os mais severos primeiro, com os valores que carregam. Um achado que foi gerado e se normalizou durante a execução não é listado. Sem nenhum, diz `none`.
-- **incidentes abertos.** Os incidentes que estão abertos no final, com há quanto tempo cada um está aberto, como em `status`.
+- **achados ativos no final.** Os achados que foram disparados e não foram encerrados quando a última rodada terminou, os mais severos primeiro, com os valores que carregam. Um achado que foi disparado e encerrado durante a execução não é listado. Sem nenhum, diz `none`.
+- **incidentes abertos.** Os incidentes que estão abertos no final, com o tempo que cada um está aberto, como em `status`.
 - **onde está a carga.** Cinco rankings com até cinco entradas cada: memória por cgroup (o working set), CPU por cgroup, sistemas de arquivos por uso, discos por tempo de ocupação e pressão (`some`, `avg10`). Só contam as séries que a última rodada atualizou. Um ranking sem nenhuma diz `none measured`, que é o que um coletor desabilitado produz. Os cgroups são os que [`collectors.cgroup`](configuration.md#collectorscgroup) mede. Por padrão, isso é apenas o cgroup do próprio processo, `self`, então os dois rankings por cgroup têm uma entrada até que `paths` liste mais.
 - **não avaliados.** As fontes e os sinais que não estão `available`, agrupados por fonte, estado e motivo, com quantos sinais cada grupo tem. Diz `every source is available` quando não há nenhum.
 - **observadores.** A mesma tabela de `status`.
@@ -623,7 +623,7 @@ O `diagnose` sai com 0 quando a execução termina, seja qual for o resultado: a
 ### O que ele não faz {#what-it-does-not-do-3}
 
 - Não encontra uma causa raiz. Nenhum modelo raciocina sobre os achados ainda, e o relatório diz isso.
-- Não mostra que um host está saudável. Poucas rodadas são curtas demais para os detectores que precisam de histórico, que reportam `INSUFFICIENT`, e um relatório silencioso só diz que os observadores não viram nada nesse tempo.
+- Não mostra que um host está saudável. Poucas rodadas não bastam para os detectores que precisam de histórico, que reportam `INSUFFICIENT`, e um relatório silencioso só diz que os observadores não viram nada nesse tempo.
 - Não escreve registros, arquivo de status nem trace, e não lê o arquivo de status de um agente em execução.
 
 ## `run` {#run}
@@ -632,7 +632,7 @@ O `diagnose` sai com 0 quando a execução termina, seja qual for o resultado: a
 $ sysora run --config /etc/sysora/sysora.toml
 ```
 
-Executa o agente: coleta, observa, publica, escreve o arquivo de status e espera a próxima rodada. Para com SIGINT ou SIGTERM. Ao sair, faz flush dos sinks, escreve um status final com `running` definido como false e sai com 0. Uma configuração inválida, ou um sink que não pode ser aberto, o interrompe antes da primeira rodada com saída 1.
+Executa o agente: coleta, observa, publica, escreve o arquivo de status e espera a próxima rodada. Para ao receber SIGINT ou SIGTERM. Ao sair, faz flush dos sinks, escreve um status final com `running` definido como false e sai com 0. Uma configuração inválida, ou um sink que não pode ser aberto, o interrompe antes da primeira rodada com saída 1.
 
 Os registros vão para o stdout, ou para os sinks em `[[sinks]]`. Os logs vão para o stderr. Uma inicialização fica assim no formato `text`:
 
@@ -737,8 +737,8 @@ open incidents
 - **gravador.** Só quando `recorder.enabled` é true: as rodadas escritas, os bytes e o caminho do trace, com `failing` e o número de erros quando não consegue escrever. Veja [Gravação e replay](recording.md).
 - **store.** As séries mantidas e as amostras recusadas por causa do limite de séries, de um valor não finito ou de um timestamp fora de ordem.
 - **coletores.** `healthy`, `degraded` (falhando e pulado por um número crescente de rodadas, até 32) ou `unavailable` (a fonte de dados não existe ou não pode ser lida, e o coletor nunca funcionou), com o número de execuções e de falhas, as amostras da última execução, quanto tempo levou e o último erro.
-- **capacidades.** Cada fonte ou sinal que não está `available`, com seu estado (`degraded`, `unsupported`, `denied`, `disabled` ou `stuck`), há quanto tempo isso vale e o código do motivo com seu detalhe. Diz `every source is available` quando não há nada a listar. Um coletor que a configuração deixa de fora fica `disabled`. O relatório JSON tem o registro de capacidades completo.
-- **observadores.** As rodadas executadas e os achados produzidos por observador, e se ele está `active` ou `disabled` depois de falhas repetidas. `EVALUATED`, `INSUFFICIENT` e `UNAVAILABLE` contam as avaliações de séries de cada resultado: uma série com histórico curto demais, ou com dados desatualizados, é contada e seu achado é mantido, não normalizado. Um modelo aparece como `model:<id>`.
+- **capacidades.** Cada fonte ou sinal que não está `available`, com seu estado (`degraded`, `unsupported`, `denied`, `disabled` ou `stuck`), há quanto tempo isso se mantém e o código do motivo com seu detalhe. Diz `every source is available` quando não há nada a listar. Um coletor que a configuração deixa de fora fica `disabled`. O relatório JSON tem o registro de capacidades completo.
+- **observadores.** As rodadas executadas e os achados produzidos por observador, e se ele está `active` ou `disabled` depois de falhas repetidas. `EVALUATED`, `INSUFFICIENT` e `UNAVAILABLE` contam as avaliações de séries de cada resultado: uma série com histórico curto demais, ou com dados desatualizados, é contada e seu achado é mantido, e não encerrado. Um modelo aparece como `model:<id>`.
 - **incidentes abertos.** Cada incidente aberto com seu domínio, sua severidade atual e a máxima, há quanto tempo está aberto e quantos de seus achados ainda estão ativos.
 
 ## `health` {#health}
@@ -858,7 +858,7 @@ Verifica o pacote de modelos em `<DIR>` e o copia para `models.dir`. Um pacote �
 | `<DIR>` | O diretório do pacote. É obrigatório, e sua ausência é um erro de uso. |
 | `--force` | Substitui um `models.dir` que já contém arquivos. O diretório antigo é mantido como backup. |
 
-O comando funciona nesta ordem, e um passo que falha o encerra com saída 1 antes de alterar `models.dir`:
+O comando segue esta ordem, e um passo que falha o encerra com saída 1 antes de alterar `models.dir`:
 
 1. **Verificar o pacote.** Confere o digest SHA-256 de cada arquivo de modelo com o manifesto. Um pacote que não passa na verificação não é instalado. Um diretório sem `manifest.toml` não é um pacote.
 2. **Conferir o destino.** Recusa quando `<DIR>` é o próprio `models.dir`, quando `models.dir` é um arquivo e quando `models.dir` contém arquivos e `--force` não foi dado. Um diretório vazio é preenchido sem `--force`.
@@ -909,7 +909,7 @@ $ sysora trace TRACE [--format text|json]
 
 `trace` imprime o cabeçalho de um trace e conta suas rodadas, séries, valores e interrupções. Com `--format json`, imprime o mesmo como um único objeto JSON.
 
-Os dois saem com 1 e `error: <message>`. A mensagem cita o arquivo só quando ele não pode ser lido, como em `cannot read <path>: <cause>`. Um registro danificado, um segundo cabeçalho e uma referência a uma série que o trace nunca declarou são reportados com o número da linha, como em `line 3 is not a valid trace line: <cause>`. Um trace vazio, uma primeira linha que não é um cabeçalho e um schema que este build não lê são reportados sem o nome do arquivo nem a linha. Uma última linha cortada, que é o que um crash deixa, não é um erro: as rodadas anteriores a ela são usadas e a saída diz isso.
+Os dois saem com 1 e `error: <message>`. A mensagem cita o arquivo só quando ele não pode ser lido, como em `cannot read <path>: <cause>`. Um registro danificado, um segundo cabeçalho e uma referência a uma série que o trace nunca declarou são reportados com o número da linha, como em `line 3 is not a valid trace line: <cause>`. Um trace vazio, uma primeira linha que não é um cabeçalho e um esquema que este build não lê são reportados sem o nome do arquivo nem a linha. Uma última linha cortada, que é o que um crash deixa, não é um erro: as rodadas anteriores a ela são usadas e a saída diz isso.
 
 ## `completions` {#completions}
 

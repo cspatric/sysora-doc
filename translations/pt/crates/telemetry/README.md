@@ -35,4 +35,4 @@ assert!(duration::parse("90").is_err());
 - Os nomes de métricas são separados por pontos, em minúsculas, e terminam com a unidade quando ela não é uma simples contagem, por exemplo `mem.available_bytes` ou `cpu.usage_percent`. Há duas exceções: as médias de pressão, como `pressure.some_avg10` e `cgroup.pressure_full_avg10`, terminam com a sua janela de média e têm a unidade `percent`, e `model.score` tem a unidade `ratio`.
 - Os valores são `f64`. Os contadores guardam o total bruto; as taxas são gauges separados.
 - Os rótulos são limitados pelos coletores que os criam, então o número de séries continua previsível.
-- A crate não tem nenhuma dependência além de `serde` e não executa nenhum I/O.
+- O crate não tem nenhuma dependência além de `serde` e não executa nenhum I/O.

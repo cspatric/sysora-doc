@@ -46,7 +46,7 @@ O repositório fica em `github.com/cspatric/sysora`, que não é afetado. O nome
 
 Todos os domínios comuns estão registrados. Uma página de cada um foi baixada para ver para que o nome é usado.
 
-| Domínio | O que serve |
+| Domínio | O que exibe |
 |---|---|
 | sysora.io | Uma consultoria de soluções empresariais, em espanhol. O serviço comum de consulta de registro informou por engano que ele não estava registrado, e o sistema de nomes de domínio e o serviço do próprio registro mostram que ele está registrado |
 | sysora.app | Um produto chamado Sysora Office Kit, anunciado para Windows, Ubuntu e Linux, e macOS |
@@ -55,11 +55,11 @@ Todos os domínios comuns estão registrados. Uma página de cada um foi baixada
 | sysora.org | Uma página intitulada "Home" |
 | sysora.com, sysora.ai, sysora.net | Registrados, sem título de página |
 
-O projeto não precisa de um domínio para funcionar. Se um for desejado, uma variante como `sysora-project.org` precisa ser verificada por conta própria, e nada sobre ela foi consultado.
+O projeto não precisa de um domínio para funcionar. Se um for desejado, uma variante como `sysora-project.org` precisa ser verificada separadamente, e nada sobre ela foi consultado.
 
 ## Outros produtos com o nome {#other-products-with-the-name}
 
-A mesma palavra é usada por um produto de software para Windows, Linux e macOS, por uma ferramenta empresarial brasileira e por uma consultoria. Nenhum deles é software de observabilidade, e o do Linux é o que tem mais chance de causar confusão em gerenciadores de pacotes e em resultados de busca. Se isso é um problema é uma questão jurídica e de marketing, e não de engenharia.
+A mesma palavra é usada por um produto de software para Windows, Linux e macOS, por uma ferramenta empresarial brasileira e por uma consultoria. Nenhum deles é software de observabilidade, e o do Linux é o que tem mais chance de causar confusão em gerenciadores de pacotes e em resultados de busca. Saber se isso é um problema é uma questão jurídica e de marketing, e não de engenharia.
 
 ## Marcas {#trademarks}
 

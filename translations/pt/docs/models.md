@@ -8,7 +8,7 @@
 
 ## Níveis de modelos: o que roda onde {#model-tiers-what-runs-where}
 
-Sim: o Sysora usa **modelos pequenos em todo host** e um **modelo maior, opcional e compartilhado de forma central**. A detecção e a previsão nunca precisam do modelo grande; apenas o diagnóstico em linguagem natural e a chamada de ferramentas precisam.
+Sim: o Sysora usa **modelos pequenos em todo host** e um **modelo maior, opcional e compartilhado centralmente**. A detecção e a previsão nunca precisam do modelo grande; apenas o diagnóstico em linguagem natural e a chamada de ferramentas precisam.
 
 Os modelos do lado do host compartilham um **orçamento de 100 MB** ([ADR 0004](adr/0004-host-model-memory-budget.md)). Todo modelo pequeno vem com a instalação, e o grande é o único modelo que você mesmo conecta ([ADR 0006](adr/0006-ship-small-models-with-the-install.md)).
 
@@ -152,7 +152,7 @@ Na v0.1, um microagente é um observador de modelo. Ele compartilha a rodada, o 
 
 - Comece com 10k–100k parâmetros; até 1M, se for preciso.
 - 1M de parâmetros ≈ 4 MB de pesos em FP32 ou ≈ 1 MB em INT8. O runtime, as ativações e os buffers são adicionais.
-- A inferência roda na CPU, periodicamente, em eventos ou sob demanda; as threads são limitadas e a inferência fica **fora do caminho da requisição da aplicação**.
+- A inferência roda na CPU, periodicamente, em resposta a eventos ou sob demanda; as threads são limitadas e a inferência fica **fora do caminho da requisição da aplicação**.
 
 ### Exemplos ilustrativos {#illustrative-examples}
 
@@ -215,7 +215,7 @@ Publique também os checkpoints ONNX dos modelos pequenos.
 
 ### A avaliação deve cobrir {#evaluation-must-cover}
 
-- Chamada de ferramentas e validade do esquema
+- Chamada de ferramentas e validade do schema
 - Abstenção quando a evidência é insuficiente
 - Fundamentação na evidência
 - Segurança (ações proibidas não são propostas)

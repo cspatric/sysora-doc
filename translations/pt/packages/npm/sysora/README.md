@@ -2,7 +2,7 @@
 
 O Sysora é um observador somente leitura para hosts Linux. Ele lê procfs, sysfs e cgroup v2, mantém um histórico limitado de cada série e escreve achados e incidentes como linhas JSON. Não precisa de OpenTelemetry Collector, Grafana, Prometheus nem de acesso à rede.
 
-Este pacote instala o comando `sysora`. O comando é um pequeno launcher em Node que inicia o binário nativo distribuído em um pacote de plataforma, `@sysora/cli-linux-x64` ou `@sysora/cli-linux-arm64`. O binário é ligado estaticamente, então roda tanto em distribuições glibc quanto musl.
+Este pacote instala o comando `sysora`. O comando é um pequeno launcher em Node que inicia o binário nativo distribuído em um pacote de plataforma, `@sysora/cli-linux-x64` ou `@sysora/cli-linux-arm64`. O binário é vinculado estaticamente, então roda tanto em distribuições glibc quanto musl.
 
 ## Instalação {#install}
 
@@ -30,7 +30,7 @@ sysora status
 
 `sysora run` continua rodando até SIGINT ou SIGTERM. O agente lê o arquivo indicado por `--config` ou `SYSORA_CONFIG`. Sem nenhum dos dois, ele lê o primeiro arquivo que existir entre `$XDG_CONFIG_HOME/sysora/sysora.toml` ou `~/.config/sysora/sysora.toml` (o root nunca o lê) e `/etc/sysora/sysora.toml`. Ele roda em modo somente leitura e não executa comandos no host.
 
-O launcher repassa os seus argumentos ao binário sem um shell. Ele passa SIGHUP, SIGINT, SIGQUIT, SIGTERM, SIGUSR1, SIGUSR2 e SIGALRM ao binário, e sai com o mesmo código de saída, ou termina com o mesmo sinal. Os argumentos devem ser UTF-8 válido: o Node os decodifica antes de o launcher vê-los, então outros bytes chegam ao binário como U+FFFD.
+O launcher repassa os seus argumentos ao binário sem um shell. Ele passa SIGHUP, SIGINT, SIGQUIT, SIGTERM, SIGUSR1, SIGUSR2 e SIGALRM ao binário, e sai com o mesmo código de saída, ou termina com o mesmo sinal. Os argumentos devem ser UTF-8 válido: o Node os decodifica antes que o launcher os veja, então outros bytes chegam ao binário como U+FFFD.
 
 ## Executar como serviço {#running-as-a-service}
 

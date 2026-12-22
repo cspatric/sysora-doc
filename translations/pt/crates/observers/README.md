@@ -1,6 +1,6 @@
 # sysora-observers {#sysora-observers}
 
-Tudo o que vigia um host é um `Observer`. Os detectores estatísticos e os modelos pequenos treinados implementam a mesma trait, rodam no mesmo `Pipeline` e emitem os mesmos achados (`Finding`), então um modelo é só mais um observador ao lado dos limiares, não um sistema separado.
+Tudo o que vigia um host é um `Observer`. Os detectores estatísticos e os modelos pequenos treinados implementam o mesmo trait, rodam no mesmo `Pipeline` e emitem os mesmos achados (`Finding`), então um modelo é só mais um observador ao lado dos limiares, não um sistema separado.
 
 ```text
 samples ──▶ SeriesStore ──▶ Pipeline ──▶ findings ──▶ IncidentTracker ──▶ incidents
@@ -69,7 +69,7 @@ Os detectores de anomalia e de mudança usam a mediana e o desvio absoluto media
 
 ## Regras e configuração {#rules-and-configuration}
 
-As regras são dados simples e podem ser escritas em TOML. O Sysora traz padrões para as regras de limiar, de previsão e de anomalia. Uma seção pode ser desligada, regras padrão individuais podem ser desativadas pelo id, e uma regra customizada com o id de uma regra padrão a substitui.
+As regras são dados simples e podem ser escritas em TOML. O Sysora traz regras padrão de limiar, de previsão e de anomalia. Uma seção pode ser desligada, regras padrão individuais podem ser desativadas pelo id, e uma regra personalizada com o id de uma regra padrão a substitui.
 
 ```toml
 [observers.threshold]

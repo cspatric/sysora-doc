@@ -9,7 +9,7 @@ O agente da v0.1 percebe bem para o seu tamanho e depois para em um limiar. Os c
 1. O agente consegue dizer que um número cruzou uma linha. Ele não consegue decidir o que mais examinar, então todo incidente chega ao Reasoner com as evidências que os coletores fixos acabaram reunindo.
 2. O conhecimento sobre o que está em execução precisa ser escrito por uma pessoa. Isso não funciona em um ambiente que o agente nunca viu.
 
-A direção é um agente que percebe o host de forma genérica, constrói a própria imagem dele, decide quais evidências adicionais valem o seu custo e só consulta o modelo central quando não consegue resolver um caso localmente. A medida do sucesso é o quanto ele entende e investiga um ambiente desconhecido, pelo pouco que gasta, e não quantas métricas coleta.
+A direção é um agente que percebe o host de forma genérica, constrói a sua própria imagem do host, decide quais evidências adicionais valem o seu custo e só consulta o modelo central quando não consegue resolver um caso localmente. A medida do sucesso é o quanto ele entende e investiga um ambiente desconhecido, pelo pouco que gasta, e não quantas métricas coleta.
 
 ## Invariantes {#invariants}
 
@@ -212,7 +212,7 @@ Regras que mantêm o grafo honesto:
 
 - **O observado e o inferido nunca se misturam.** Uma aresta inferida carrega a sua confiança e o teste que a produziu, e nunca é promovida a aresta observada. Tudo o que renderiza o grafo mostra a diferença.
 - **Mundo aberto.** Uma aresta ausente significa desconhecido. Um consumidor consulta `neighbors(entity, kinds, depth)` e recebe de volta o que foi visto, mais quais fontes não conseguiram ver.
-- **Limitado.** No máximo 20.000 nós e 100.000 arestas por padrão, com tetos por tipo. Os vistos há mais tempo saem primeiro, e as entidades a que um incidente ou uma investigação aberta se refere ficam protegidas. Processos de vida curta se dobram em um nó de resumo sob o processo pai, para que uma tempestade de forks não inunde o grafo.
+- **Limitado.** No máximo 20.000 nós e 100.000 arestas por padrão, com tetos por tipo. Os vistos há mais tempo saem primeiro, e as entidades a que um incidente ou uma investigação aberta se refere ficam protegidas. Processos de vida curta são consolidados em um nó de resumo sob o processo pai, para que uma tempestade de forks não inunde o grafo.
 
 ### Extração de features {#feature-extraction}
 
@@ -235,7 +235,7 @@ Todo o treinamento acontece offline, em Python, e o agente nunca treina pesos on
 | Modelo | Finalidade | Entrada | Saída | Baseline que ele precisa superar |
 |---|---|---|---|---|
 | Codificador comportamental | Representar o comportamento normal de uma classe de entidades | Uma janela de features por entidade | Um embedding de 16 a 64 números, e um erro de reconstrução ou de previsão | O z-score robusto e a detecção de mudança de nível da v0.1 |
-| Score de anomalia | Transformar a saída do codificador em um score por entidade | Embedding e erro | Um score, com um limiar por host vindo de dados recentes | O mesmo |
+| Pontuação de anomalia | Transformar a saída do codificador em uma pontuação por entidade | Embedding e erro | Uma pontuação, com um limiar por host vindo de dados recentes | O mesmo |
 | Preditor temporal | Prever esgotamentos e trajetórias | Uma janela longa | Quantis do tempo até um limite | O ajuste linear da v0.1 |
 | Inferência de relações | Propor arestas de covariação | Janelas de duas entidades | Uma aresta com uma confiança | Correlação cruzada defasada com controle de testes múltiplos |
 | Seletor de ação | Escolher a próxima ferramenta | O estado de crença | Uma ferramenta e seus argumentos | O ganho esperado de informação por custo |
@@ -244,7 +244,7 @@ Os três primeiros são treinados com objetivos autossupervisionados, então nã
 
 Runtimes. A propagação direta nativa de rede densa da v0.1 continua para os perceptrons multicamadas pequenos. Outras arquiteturas precisam de um runtime ONNX para Rust, e a escolha entre os candidatos é feita medindo tamanho do binário, memória residente, cobertura de operadores e latência, e registrada em um ADR próprio. O [pacote de modelos](observers.md#the-model-pack) ganha um schema com a especificação de features, várias saídas nomeadas e metadados de calibração.
 
-Saídas e honestidade. Uma saída tem um tipo: um score, um quantil, um embedding ou uma distribuição de classes. Ela só é uma probabilidade se o manifesto declara um método de calibração e o erro medido em dados reservados. Caso contrário é um score e é rotulada como tal em todo lugar. Um modelo novo roda primeiro em modo sombra, em que publica o seu score e não gera nenhum achado, para que o comportamento dele possa ser comparado com o dos avaliadores antes de poder acordar alguém.
+Saídas e honestidade. Uma saída tem um tipo: uma pontuação, um quantil, um embedding ou uma distribuição de classes. Ela só é uma probabilidade se o manifesto declara um método de calibração e o erro medido em dados reservados. Caso contrário é uma pontuação e é rotulada como tal em todo lugar. Um modelo novo roda primeiro em modo sombra, em que publica a sua pontuação e não gera nenhum achado, para que o comportamento dele possa ser comparado com o dos avaliadores antes de poder acordar alguém.
 
 ## Agentes {#agents}
 
@@ -296,7 +296,7 @@ O investigador escolhe a próxima ferramenta pelo que se espera que ela ensine, 
 flowchart LR
   F["Achado ou surpresa"] --> H["Formar hipóteses<br/>a partir do grafo e das evidências"]
   H --> B["Estado de crença<br/>e sua entropia"]
-  B --> S["Calcular o score de cada ferramenta:<br/>ganho de informação por custo,<br/>condicionado pelo risco"]
+  B --> S["Calcular a pontuação de cada ferramenta:<br/>ganho de informação por custo,<br/>condicionado pelo risco"]
   S --> T["Executar a melhor ferramenta<br/>dentro do orçamento"]
   T --> U["Atualizar as crenças,<br/>registrar as evidências"]
   U --> D{"Entropia baixa o bastante?"}
@@ -312,9 +312,9 @@ gain(a)  = H(b) - sum over o of P(o | a) * H(b | o, a)
 score(a) = gain(a) / (cost(a) + lambda * risk(a))
 ```
 
-O agente executa a ferramenta de maior score acima de um ganho mínimo, e para quando a entropia está baixa o bastante, quando o orçamento se esgota ou quando nenhuma ferramenta vale o seu custo. `H` é a entropia. Os resultados são discretizados em poucos níveis, então, com no máximo oito hipóteses, doze ferramentas e quatro níveis de resultado, o cálculo é desprezível perto do custo das ferramentas.
+O agente executa a ferramenta de maior pontuação acima de um ganho mínimo, e para quando a entropia está baixa o bastante, quando o orçamento se esgota ou quando nenhuma ferramenta vale o seu custo. `H` é a entropia. Os resultados são discretizados em poucos níveis, então, com no máximo oito hipóteses, doze ferramentas e quatro níveis de resultado, o cálculo é desprezível perto do custo das ferramentas.
 
-O que a fórmula precisa é de `P(o | h, a)`, ou seja, quão provável é cada resultado de uma ferramenta sob cada hipótese. Isso são premissas de modelagem, e não fatos. A primeira versão as deriva da semântica do kernel e as calibra com execuções de injeção de falhas no Lab. Elas são versionadas, são avaliadas no experimento E9, e uma crença é informada como não calibrada até que a sua confiabilidade tenha sido medida. Esta é a parte mais difícil do design. Se as tabelas não puderem ser tornadas precisas sem conhecimento por aplicação, então esta parte não cumpre os seus critérios de aceitação e sai da configuração padrão.
+O que a fórmula precisa é de `P(o | h, a)`, ou seja, quão provável é cada resultado de uma ferramenta sob cada hipótese. Essas são premissas de modelagem, e não fatos. A primeira versão as deriva da semântica do kernel e as calibra com execuções de injeção de falhas no Lab. Elas são versionadas, são avaliadas no experimento E9, e uma crença é informada como não calibrada até que a sua confiabilidade tenha sido medida. Esta é a parte mais difícil do design. Se as tabelas não puderem ser tornadas precisas sem conhecimento por aplicação, então esta parte não cumpre os seus critérios de aceitação e sai da configuração padrão.
 
 ### Ferramentas {#tools}
 

@@ -70,7 +70,7 @@ Prioridades:
 | P2 | Necessário para completude, escala ou operação |
 | P3 | Opcional, ou pesquisa que pode não compensar |
 
-O trabalho de auditoria tem um limite que vale para toda tag `audit`: ele cobriu um kernel em um host. Hot-plug, namespaces de cgroup e alguns caminhos de erro foram verificados a partir do código-fonte ou simulados, e os testes propostos foram deduzidos por raciocínio, e não compilados.
+O trabalho de auditoria tem um limite que vale para toda tag `audit`: ele cobriu um kernel em um host. Hot-plug, namespaces de cgroup e alguns caminhos de erro foram verificados a partir do código-fonte ou simulados, e os testes propostos foram conferidos por raciocínio, e não compilados.
 
 ## O que existe {#what-exists}
 
@@ -83,7 +83,7 @@ Esta tabela é o baseline da auditoria, o estado do commit `83915d6`. Ela não �
 | Avaliadores | 47 regras padrão distribuídas entre avaliadores de limiar, de previsão, de anomalia e de mudança, com histerese, e incidentes agrupados por domínio |
 | Modelos | Um formato de pacote com verificações de integridade e um orçamento de memória, uma propagação direta de rede densa (somente `mlp`) e um observador de modelos. Não existe nenhum modelo treinado. Now: o `sysora-ml train` cria um pacote a partir de execuções gravadas, e o seu primeiro pacote, o `sysora-trained`, traz três modelos Nano apenas com evidência do Lab |
 | Registros | Achados e eventos de incidente como linhas JSON no stdout e em um arquivo com rotação |
-| Operação | Arquivo de status, probe `sysora health`, `doctor`, configuração TOML estrita, Dockerfile, unit do systemd reforçada e um DaemonSet. Now: também `sysora init`, um assistente interativo que grava o arquivo de configuração para os ajustes que existem, um arquivo de configuração no diretório do usuário, `sysora agent start` e `sysora stop` para iniciar e parar um agente em segundo plano por meio do arquivo de status, `sysora incidents` para ler os incidentes que um agente gravou, `sysora diagnose` para uma verificação rápida do host e `sysora models install` para instalar um pacote de modelos verificado |
+| Operação | Arquivo de status, probe `sysora health`, `doctor`, configuração TOML estrita, Dockerfile, unit do systemd reforçada e um DaemonSet. Now: também `sysora init`, um assistente interativo que grava o arquivo de configuração para as configurações que existem, um arquivo de configuração no diretório do usuário, `sysora agent start` e `sysora stop` para iniciar e parar um agente em segundo plano por meio do arquivo de status, `sysora incidents` para ler os incidentes que um agente gravou, `sysora diagnose` para uma verificação rápida do host e `sysora models install` para instalar um pacote de modelos verificado |
 | Testes | 619, com hosts simulados e fixtures. Sem fuzzing, sem testes de propriedades, sem benchmarks no CI. Now: 1323 pela mesma contagem, sendo 1308 atributos `#[test]` e 15 exemplos do README, contra 605 e 14 no baseline. Na última execução completa, 1320 deles passaram e 3 foram ignorados. Entre eles há um teste de arquivos danificados dos coletores, `crates/collectors/tests/robustness.rs`, que executa cada coletor sobre arquivos danificados aleatoriamente de um host simulado. O CI o executa com 400 seeds, e o `.github/workflows/nightly.yml` o executa todos os dias com 150.000 seeds. A primeira execução desse workflow no GitHub, em 2026-12-16, passou em 47,5 minutos. É dano aleatório gerado a partir de seeds, e não fuzzing guiado por cobertura |
 
 ## Achados {#findings}
@@ -169,7 +169,7 @@ Os custos abaixo vêm da página de [orçamentos](budgets.md#cost-classes-of-a-s
 |---|---|---|---|---|
 | AR-1 | Sem abstração de provedor, sem cliente HTTP ou TLS e sem runtime assíncrono. Isso é proposital no host e precisa ser construído no plano de inteligência | code | P1 | I0, [ADR 0013](adr/0013-host-and-intelligence-planes.md) e [ADR 0015](adr/0015-model-providers-data-classes-and-egress.md) |
 | AR-2 | Sem sessões, estado de tarefas, loop, construção ou compressão de contexto, orçamentos nem cancelamento | code | P1 | I1 |
-| AR-3 | Sem tratamento de credenciais e sem configuração de provedores. O arquivo TOML é editado à mão, o `sysora config` apenas o verifica e o mostra, e não há um fluxo de `init`. Now: o `sysora init` existe para os ajustes que o agente lê. Ele não oferece nenhum ajuste de provedor nem de credencial, porque nada lê um, então a lacuna continua aberta | code | P1 | I0 |
+| AR-3 | Sem tratamento de credenciais e sem configuração de provedores. O arquivo TOML é editado à mão, o `sysora config` apenas o verifica e o mostra, e não há um fluxo de `init`. Now: o `sysora init` existe para as configurações que o agente lê. Ele não oferece nenhuma configuração de provedor nem de credencial, porque nada lê um, então a lacuna continua aberta | code | P1 | I0 |
 | AR-4 | Sem aprovações, sem fluxo de escalada e sem registro de auditoria com evidência de adulteração | code | P0 antes de existir qualquer ferramenta | I1, I2 |
 | AR-5 | Sem cliente nem servidor MCP | code | P2 | I4, I7 |
 | AR-6 | Sem verificação independente dos resultados | design | P1 | I1, I6 |
@@ -197,7 +197,7 @@ Os custos abaixo vêm da página de [orçamentos](budgets.md#cost-classes-of-a-s
 
 | ID | Lacuna | Evidência | Prioridade | Plano |
 |---|---|---|---|---|
-| HB-1 | Sem Hub, sem transporte, sem TLS mútuo, sem spool nem store-and-forward, sem identidade por host. Os registros saem apenas para o stdout e para um arquivo local | code | P1 | M10, ADR do protocolo de transmissão |
+| HB-1 | Sem Hub, sem transporte, sem TLS mútuo, sem spool nem store-and-forward, sem identidade por host. Os registros saem apenas para o stdout e para um arquivo local | code | P1 | M10, ADR do protocolo de rede |
 | HB-2 | Sem Console nem API | code | P2 | Depois do M10 |
 | HB-3 | A exportação para OpenTelemetry não existe e, quando existir, deve continuar opcional | [ADR 0003](adr/0003-self-contained-observability-stack.md) | P3 | Um sink opcional, depois do M10 |
 
@@ -267,7 +267,7 @@ O plano preserva o que funciona e só o altera onde uma lacuna exige.
 | `observers` | Avaliadores, histerese, rastreamento de incidentes, o observador de modelos | Tratamento de todos os estados de dados, achados mais ricos | |
 | `models` | O formato do pacote, as verificações de integridade, o orçamento de memória e a rede densa | Mais arquiteturas, a especificação de features, várias saídas | |
 | `agent` | Composição, arquivo de status, configuração | Governor, agendamentos por fonte, filas limitadas | A rodada síncrona única |
-| `cli` | Todos os comandos existentes | `init`, que existe para os ajustes de hoje e cresce com os provedores, depois configuração de provedores e do agente, probes, auditoria | |
+| `cli` | Todos os comandos existentes | `init`, que existe para as configurações de hoje e cresce com os provedores, depois configuração de provedores e do agente, probes, auditoria | |
 | `cloud` | Tudo | | |
 | Documentação | Tudo | Os termos abaixo | |
 
@@ -280,7 +280,7 @@ O plano preserva o que funciona e só o altera onde uma lacuna exige.
 | Escopo | A camada de percepção cresce mais rápido que a sua evidência | Todo grupo de sinais precisa passar no experimento E2 quanto ao valor marginal, e os orçamentos são impostos a partir do M1 |
 | Crescimento gradual do overhead | O envelope de 100 MiB e 1% é excedido por pequenas adições | O governor, classes de custo por fonte e um gate de overhead no CI |
 | Modelos que não superam os baselines | Os modelos Nano acrescentam custo e nenhum valor | Os critérios de aceitação são escritos primeiro e um modelo que não tem sucesso não é distribuído ([plano de pesquisa](research-plan.md#principles)) |
-| Avaliação somente no Lab | Resultados que não se transferem | Uma divisão selada, um ambiente reservado e uma ameaça à validade declarada |
+| Avaliação somente no Lab | Resultados que não se transferem | Uma divisão lacrada, um ambiente reservado e uma ameaça à validade declarada |
 | Termos dos provedores | Trajetórias de um modelo comercial não podem ser usadas no treinamento | Cada trajetória é marcada com os seus termos e o pipeline exclui as proibidas |
 | Escape do sandbox | Código de um repositório não confiável chega ao host | Backend escolhido conforme o risco, suítes de testes de escape, sem rede e sem credenciais por padrão |
 | Prompt injection | A evidência conduz um modelo | Limites de capacidade e validação em código, como argumenta o [modelo de ameaças](threat-model.md). Não se confia na detecção |

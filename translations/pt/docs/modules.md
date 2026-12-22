@@ -1,6 +1,6 @@
 # Módulos e fronteiras {#modules-and-boundaries}
 
-> Os dez crates da primeira tabela existem. Tudo o que vem depois dela é uma proposta, e um crate dela é criado quando o seu marco começa, não antes. As regras devem ser impostas por um teste, e o teste está descrito em [Imposição das regras](#enforcement) e ainda não existe.
+> Os dez crates da primeira tabela existem. Tudo o que vem depois dela é uma proposta, e um crate dela é criado quando o seu marco começa, não antes. As regras devem ser aplicadas por um teste, e o teste está descrito em [Aplicação das regras](#enforcement) e ainda não existe.
 
 A [arquitetura de autonomia](autonomy.md) e o [runtime de agentes](agent-runtime.md) acrescentam muita capacidade a um sistema cujo agente mede cerca de 6 MiB residentes e 3,5 MB em disco. A forma de manter isso é decidir, antes de o código existir, quais crates podem conhecer quais, e fazer o build falhar quando a resposta estiver errada.
 
@@ -42,9 +42,9 @@ Os crates marcados como **novo** são propostas. "Requer" indica o marco do [roa
 |---|---|---|
 | `sysora-telemetry` (cresce) | Acrescenta os tipos de registro com versão de esquema dos [contratos de dados](autonomy.md#data-contracts), o vocabulário de qualidade de dados e de capacidades do [ADR 0011](adr/0011-explicit-data-quality-and-capability-registry.md) e os identificadores de evidência | M0 |
 | `sysora-protocol` **novo** | Os tipos que trafegam entre o agente do host e o Hub. Apenas tipos e codec, sem transporte | M10 |
-| `sysora-tool` **novo** | A trait de ferramenta, declarações, esquemas, classes de risco, concessões de capacidade e handles. Sem runtime assíncrono, sem rede, sem modelo | M9 |
+| `sysora-tool` **novo** | O trait de ferramenta, declarações, esquemas, classes de risco, concessões de capacidade e handles. Sem runtime assíncrono, sem rede, sem modelo | M9 |
 | `sysora-audit` **novo** | O registro de auditoria encadeado por hash, checkpoints e verificação | I1 |
-| `sysora-secret` **novo** | Referências a credenciais, os tipos de segredo que não se imprimem e os carregadores. O único crate que guarda bytes de segredo | I0 |
+| `sysora-secret` **novo** | Referências a credenciais, os tipos de segredo que não se imprimem e os loaders. O único crate que guarda bytes de segredo | I0 |
 
 ### Plano do host {#host-plane}
 
@@ -57,7 +57,7 @@ Os crates marcados como **novo** são propostas. "Requer" indica o marco do [roa
 | `sysora-models` (cresce) | Mais arquiteturas e o runtime de inferência escolhido por um ADR | M7 |
 | `sysora-observers` (cresce) | O mesmo contrato. Os avaliadores tratam todos os estados dos dados | M0 |
 | `sysora-probes` **novo** | As ferramentas tipadas, somente leitura, do host, com o seu modelo de custo e os seus orçamentos | M9 |
-| `sysora-cognition` **novo** | O blackboard, a trait de política, os agentes do host e o construtor do dossiê do caso | M9 |
+| `sysora-cognition` **novo** | O blackboard, o trait de política, os agentes do host e o construtor do dossiê do caso | M9 |
 | `sysora-agent` (cresce) | O governor, agendamentos independentes, filas limitadas, os sinks | M1 |
 | `sysora-cli` | O binário `sysora`. O `init` existe para as opções de hoje. Ele ganha os comandos de configuração de provedores e de agentes, e o `init` passa a pedi-los quando existirem. Veja [empacotamento](#packaging) | I0 |
 
@@ -65,7 +65,7 @@ Os crates marcados como **novo** são propostas. "Requer" indica o marco do [roa
 
 | Crate | Papel | Requer |
 |---|---|---|
-| `sysora-provider` | A trait de provedor e os tipos neutros de requisição, mensagem, evento e erro. Nenhum código de fornecedor | I0 |
+| `sysora-provider` | O trait de provedor e os tipos neutros de requisição, mensagem, evento e erro. Nenhum código de fornecedor | I0 |
 | `sysora-provider-openai`, `-ollama`, `-anthropic`, `-bedrock`, `-gguf` | Um adaptador por crate, cada um atrás de uma feature da raiz de composição | I0, I3 |
 | `sysora-harness` | Sessões, o loop, a construção e a compressão de contexto, orçamentos, aprovações, o armazenamento de sessões | I1 |
 | `sysora-policy` | O mecanismo de políticas tipado. As entradas são requisições tipadas e as saídas são decisões. Ele não pode vincular um crate de provedor | I2 |
@@ -80,7 +80,7 @@ Os crates marcados como **novo** são propostas. "Requer" indica o marco do [roa
 
 | Crate | Papel | Requer |
 |---|---|---|
-| `sysora-executor` | O catálogo fechado de ações, verificações de assinatura e de pré-condições, execução simulada, verificação e reversão. Sem shell | I9 |
+| `sysora-executor` | O catálogo fechado de ações, verificações de assinatura e de pré-condições, dry run, verificação e reversão. Sem shell | I9 |
 
 ### Fora do runtime {#outside-the-runtime}
 
@@ -172,7 +172,7 @@ O runtime não importa Python e o Python não importa o runtime. Os dois lados c
 | Especificação de features | Um documento em `docs/` e um arquivo legível por máquina | Ambos | Uma implementação em Rust e outra em Python passam nos mesmos vetores golden, de modo que uma feature significa a mesma coisa no treinamento e na produção |
 | Pacote de modelos | Exportação de `ml/` | `sysora-models` | As verificações de integridade e de orçamento de memória que existem hoje |
 | Séries gravadas | O sink do gravador do agente | `ml/` | Versionadas, com o estado de capacidade de cada série, para que um dado ausente nunca seja lido como zero |
-| Trajetórias | A exportação do harness, após a ocultação de dados sensíveis | `ml/` | Os resultados são anexados e verificados, e o modelo gerador e os seus termos são registrados |
+| Trajetórias | A exportação do harness, após o mascaramento | `ml/` | Os resultados são anexados e verificados, e o modelo gerador e os seus termos são registrados |
 | Relatórios de avaliação | `ml/` | O processo de release | Um relatório informa a divisão, os baselines e os intervalos |
 
 ## Empacotamento {#packaging}
@@ -187,7 +187,7 @@ O agente do host e o lado central têm necessidades diferentes, então são arte
 
 Se os dois primeiros compartilham uma única linha de comando com features ou são distribuídos como programas separados é uma questão em aberto em [runtime de agentes](agent-runtime.md#open-questions). De qualquer forma, o build do host precisa passar na regra R1.
 
-## Imposição das regras {#enforcement}
+## Aplicação das regras {#enforcement}
 
 As regras acima são propriedades do build, então um teste as verifica, e um checklist de revisão cobre o que o teste não consegue.
 
@@ -195,8 +195,8 @@ As regras acima são propriedades do build, então um teste as verifica, e um ch
 - **`cargo deny`.** A configuração atual proíbe por licença e por fonte. Ela passa a proibir também bindings de interpretadores (R7) e ganha uma lista de crates que só podem aparecer atrás de uma feature nomeada (R9).
 - **O lint de `unsafe`.** O lint do workspace continua em `forbid` (R8).
 - **Orçamentos de tamanho e de fechamento.** O CI registra o tamanho sem símbolos de cada binário e o número de crates no seu fechamento, e falha quando o agente do host passa do seu orçamento sem um ADR que o aumente.
-- **Checklist de revisão para um novo crate ou dependência.** Qual fronteira o justifica, qual camada e plano, o que ele acrescenta a qual binário, a sua licença, a sua manutenção, se precisa de `unsafe` e qual teste impõe as suas regras.
-- **Checklist de revisão para um novo provedor.** Um crate de adaptador, os testes de contrato nos quais todo adaptador deve passar, o mapeamento de erros, a entrada na tabela de capacidades e nenhuma mudança em nenhum outro lugar. Se for preciso mudar outro lugar, a abstração está errada, e é a abstração que se conserta.
+- **Checklist de revisão para um novo crate ou dependência.** Qual fronteira o justifica, qual camada e plano, o que ele acrescenta a qual binário, a sua licença, a sua manutenção, se precisa de `unsafe` e qual teste aplica as suas regras.
+- **Checklist de revisão para um novo provedor.** Um crate de adaptador, os testes de contrato nos quais todo adaptador passa, o mapeamento de erros, a entrada na tabela de capacidades e nenhuma mudança em nenhum outro lugar. Se for preciso mudar outro lugar, a abstração está errada, e é a abstração que se conserta.
 
 ## Adicionar uma capacidade: onde ela entra? {#adding-a-capability-where-does-it-go}
 

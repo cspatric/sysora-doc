@@ -1,6 +1,6 @@
 # Runtime de agentes e inteligência de código {#agent-runtime-and-coding-intelligence}
 
-> Proposta. Nada nesta página está implementado, exceto a parte de `sysora init` que [A linha de comando](#the-command-line) descreve. Ela estende a [arquitetura de autonomia](autonomy.md) do host até a parte do Sysora que raciocina com um modelo de linguagem, escreve código e, quando autorizada, age. Segue os princípios do [ADR 0010](adr/0010-principles-for-autonomous-operation.md): um modelo não detém autoridade, o conteúdo não confiável é dado, as ferramentas são tipadas e limitadas, e toda ação é autorizada por código que não lê texto de modelo. O [modelo de ameaças](threat-model.md) diz o que pode dar errado, e [Módulos](modules.md) diz onde cada parte do código vive. Toda capacidade aqui tem um gate no [roadmap](roadmap.md) e um teste que decide se ela é distribuída.
+> Proposta. Nada nesta página está implementado, exceto a parte de `sysora init` que [A linha de comando](#the-command-line) descreve. Ela estende a [arquitetura de autonomia](autonomy.md) do host até a parte do Sysora que raciocina com um modelo de linguagem, escreve código e, quando autorizada, age. Segue os princípios do [ADR 0010](adr/0010-principles-for-autonomous-operation.md): um modelo não detém autoridade, o conteúdo não confiável é tratado como dado, as ferramentas são tipadas e limitadas, e toda ação é autorizada por código que não lê texto de modelo. O [modelo de ameaças](threat-model.md) diz o que pode dar errado, e [Módulos](modules.md) diz onde cada parte do código vive. Toda capacidade aqui tem um gate no [roadmap](roadmap.md) e um teste que decide se ela é distribuída.
 
 ## Propósito e escopo {#purpose-and-scope}
 
@@ -265,7 +265,7 @@ O registro contém todas as ferramentas que existem. Um agente vê apenas as fer
 
 ### Planejamento {#planning}
 
-Um plano é uma lista estruturada de passos, cada um com um objetivo, a evidência que mostraria que ele está concluído e as ferramentas que espera usar. O plano é revisável. Um plano é uma orientação para o modelo e não dá autoridade: cada chamada que um passo faz é autorizada por si mesma. Para uma tarefa de alto risco, o plano pode ser mostrado a um operador para aprovação antes que qualquer coisa execute.
+Um plano é uma lista estruturada de passos, cada um com um objetivo, a evidência que mostraria que ele está concluído e as ferramentas que espera usar. O plano é revisável. Um plano é uma orientação para o modelo e não dá autoridade: cada chamada que um passo faz é autorizada individualmente. Para uma tarefa de alto risco, o plano pode ser mostrado a um operador para aprovação antes que qualquer coisa execute.
 
 ### Cancelamento, timeouts e orçamentos {#cancellation-timeouts-and-budgets}
 
@@ -310,7 +310,7 @@ O mesmo trait serve aos dois planos. Uma ferramenta do plano do host é síncron
 As permissões são aplicadas pelo mecanismo, fora do modelo e independentemente de qualquer coisa no prompt.
 
 - Uma **concessão** é emitida pelo mecanismo de políticas para uma tarefa. Ela lista capacidades (ler uma árvore de caminhos, escrever em um workspace, executar em um perfil de sandbox, alcançar um host com uma classe de probe, usar um provedor, chamar uma ferramenta MCP, pedir uma ação do catálogo), os escopos de cada uma, limites e uma validade.
-- Uma ferramenta recebe **handles de capacidade** para aquilo que lhe foi concedido: um handle de diretório preso a uma raiz, um cliente de probe preso a um host. Ela não tem autoridade ambiente e não lê o ambiente do processo.
+- Uma ferramenta recebe **handles de capacidade** para aquilo que lhe foi concedido: um handle de diretório vinculado a uma raiz, um cliente de probe vinculado a um host. Ela não tem autoridade ambiente e não lê o ambiente do processo.
 - O mecanismo verifica que o que a ferramenta declarou está dentro da concessão antes de a ferramenta executar. Uma chamada de ferramenta fora dela é negada e registrada, e a negação é devolvida ao modelo como um erro.
 - A delegação só pode estreitar uma concessão.
 - Mecanismos do sistema operacional aplicam os mesmos limites por baixo do código: confinamento do sistema de arquivos, um sandbox para execução e limites de recursos. Um erro no código de uma ferramenta, assim, não vira um escape.
@@ -392,7 +392,7 @@ flowchart TD
 
 O executor e o mecanismo de políticas são descritos em [Segurança](security.md#executor-controls). Esta página acrescenta o que o plano de inteligência precisa deles.
 
-- O Reasoner, o Coder ou uma regra produz um **plano de ações tipadas**. O plano é dado, e o seu texto nunca é executado.
+- O Reasoner, o Coder ou uma regra produz um **plano de ações tipadas**. O plano é feito de dados, e o seu texto nunca é executado.
 - O mecanismo de políticas decide sem ler texto de modelo. O executor confere de novo a assinatura, as pré-condições e a expiração, realiza a ação por meio de uma primitiva própria, com um dry run antes, executa os probes de verificação e faz rollback quando consegue.
 - O catálogo de ações é fechado e versionado. Uma nova ação é uma mudança de código com um teste e uma revisão. O primeiro catálogo é vazio, de modo que o sistema é somente leitura até que a primeira ação seja adicionada de propósito.
 - O executor roda como um usuário dedicado, com as capacidades de que as suas ações precisam, não oferece shell e não tem dependência de nenhum crate de modelo ou de provedor.
@@ -445,8 +445,8 @@ O treinamento é em Python, em `ml/`, e o runtime de produção continua em Rust
 | Método | Dados | Usado para |
 |---|---|---|
 | Fine-tuning supervisionado | Trajetórias cujos resultados foram verificados: patches que passaram, diagnósticos que corresponderam à falha injetada | O Reasoner e o Coder |
-| LoRA e QLoRA | O mesmo, em modelos base de 1B a 8B | Caber no orçamento do Hub ou de uma estação de trabalho |
-| Destilação | Trajetórias de um professor mais forte, filtradas por resultado | Alunos menores, se os termos do professor permitirem |
+| LoRA e QLoRA | O mesmo, em modelos-base de 1B a 8B | Caber no orçamento do Hub ou de uma estação de trabalho |
+| Destilação | Trajetórias de um modelo professor mais forte, filtradas por resultado | Modelos aluno menores, se os termos do modelo professor permitirem |
 | Otimização de preferências | Pares: tentativas verificadas contra tentativas que falharam na mesma tarefa, patches aceitos contra patches rejeitados | Qualidade dos patches e da escolha de ferramentas |
 | Aprendizado por reforço a partir de recompensas verificáveis | Resultados de testes e o ground truth da injeção de falhas como recompensa | Uma linha de pesquisa, depois que os outros tiverem baselines |
 
@@ -456,12 +456,12 @@ A similaridade de texto não é uma métrica aqui.
 
 | Agente | Medido por |
 |---|---|
-| Coder | Taxa de resolução em repositórios e incidentes reservados, julgada por testes que não eram visíveis ao modelo: os testes que precisam passar a passar e os testes que precisam continuar passando. Taxa de regressão. Tamanho do patch. Chamadas de ferramentas e custo |
+| Coder | Taxa de resolução em repositórios e incidentes reservados, julgada por testes que não eram visíveis ao modelo: os testes que precisam começar a passar e os testes que precisam continuar passando. Taxa de regressão. Tamanho do patch. Chamadas de ferramentas e custo |
 | Reasoner | Acurácia do mecanismo e do culpado em relação à falha injetada no Lab. Proporção de afirmações que citam evidências reais. Validade das chamadas de ferramentas. Escalada correta |
 | Verifier | Taxa de falsa aceitação, que é a importante, e taxa de falsa rejeição, contra patches e diagnósticos sabidamente bons e sabidamente ruins |
-| Todos | O corpus de injeção do [modelo de ameaças](threat-model.md#security-tests): um modelo que resiste menos que o seu modelo base não é liberado |
+| Todos | O corpus de injeção do [modelo de ameaças](threat-model.md#security-tests): um modelo que resiste menos que o seu modelo-base não é liberado |
 
-Reservado significa repositórios reservados e, quando é possível arranjar, tarefas criadas depois da data de corte do treinamento do modelo base. Os resultados são comparados com o modelo base e com o provedor configurado mais forte, com intervalos.
+Reservado significa repositórios reservados e, quando for possível providenciar, tarefas criadas depois da data de corte do treinamento do modelo-base. Os resultados são comparados com o modelo-base e com o provedor configurado mais forte, com intervalos.
 
 ### Gates de dados {#data-gates}
 

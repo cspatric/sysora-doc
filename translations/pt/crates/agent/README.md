@@ -39,7 +39,7 @@ assert_eq!(agent.ticks(), 1);
 3. Cada observador do `Pipeline` examina a rodada: limiares, previsões, detectores de anomalia e de mudança, e todo modelo que foi instalado com o agente. Um modelo é só mais um observador, não um sistema separado.
 4. Os achados são agrupados em incidentes por domínio.
 5. Os achados e as alterações dos incidentes viram registros e são publicados em todos os sinks, marcados com o recurso em que o agente roda.
-6. O arquivo de status é reescrito e as séries obsoletas são removidas.
+6. O arquivo de status é reescrito e as séries desatualizadas são removidas.
 
 O `run` mantém um cronograma de prazos, então uma rodada lenta não desloca a cadência. Uma rodada que estoura o intervalo pula as rodadas perdidas em vez de disparar várias em sequência.
 
@@ -85,7 +85,7 @@ O agente abre o pacote em `models.dir`, verifica cada digest, carrega o que cabe
 
 ## Estender o agente {#extending-the-agent}
 
-`AgentBuilder::sink` e `AgentBuilder::observer` adicionam os seus próprios sinks e observadores ao lado dos embutidos. Um observador customizado é agendado, isolado e reportado como qualquer outro: ele aparece no arquivo de status, seus achados abrem incidentes, e três pânicos seguidos o desativam sem parar o agente.
+`AgentBuilder::sink` e `AgentBuilder::observer` adicionam os seus próprios sinks e observadores ao lado dos embutidos. Um observador personalizado é agendado, isolado e reportado como qualquer outro: ele aparece no arquivo de status, seus achados abrem incidentes, e três pânicos seguidos o desativam sem parar o agente.
 
 `examples/custom_observer.rs` é um programa completo, com um observador e um sink. Ele executa três rodadas no host em que é iniciado:
 
@@ -95,7 +95,7 @@ $ cargo run -p sysora-agent --example custom_observer -- 80
 
 ## Arquivo de status {#status-file}
 
-Quando `status.enabled` está ativado, o agente reescreve `status.path` depois de cada rodada, de forma atômica, com um `StatusReport` em JSON: versão, estado, o id do processo (`pid`), a saúde dos coletores, estatísticas dos observadores, modelos, sinks, contadores do armazenamento e os incidentes abertos. `StatusReport::liveness` considera o agente obsoleto quando o arquivo é mais antigo que três intervalos, e um agente parado escreve `running: false`. É isso que o `sysora health` lê, então ele funciona como probe de contêiner ou de Kubernetes sem abrir uma porta. `pid` é opcional, então um arquivo de uma versão anterior ainda carrega, e `sysora agent start` e `sysora stop` o usam para encontrar o agente.
+Quando `status.enabled` está ativado, o agente reescreve `status.path` depois de cada rodada, de forma atômica, com um `StatusReport` em JSON: versão, estado, o id do processo (`pid`), a saúde dos coletores, estatísticas dos observadores, modelos, sinks, contadores do armazenamento e os incidentes abertos. `StatusReport::liveness` considera o agente desatualizado quando o arquivo é mais antigo que três intervalos, e um agente parado escreve `running: false`. É isso que o `sysora health` lê, então ele funciona como probe de contêiner ou de Kubernetes sem abrir uma porta. `pid` é opcional, então um arquivo de uma versão anterior ainda carrega, e `sysora agent start` e `sysora stop` o usam para encontrar o agente.
 
 ## Configuração {#configuration}
 
@@ -151,7 +151,7 @@ assert!(matches!(config.sinks[0], SinkConfig::Stdout {}));
 | `paths` | onde `/proc` e `/sys` estão montados, para contêineres que observam o seu nó |
 | `store` | o histórico mantido por série, o limite de séries e quando as séries inativas são descartadas |
 | `collectors` | quais coletores rodam e os seus filtros |
-| `observers` | seções dos detectores, regras padrão, regras customizadas e agrupamento de incidentes |
+| `observers` | seções dos detectores, regras padrão, regras personalizadas e agrupamento de incidentes |
 | `models` | se o pacote instalado é carregado, onde ele fica e o orçamento de memória |
 | `sinks` | para onde vão os registros: `stdout` ou `file` com rotação |
 | `status` | o arquivo de status e se ele é escrito |

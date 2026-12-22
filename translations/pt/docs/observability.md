@@ -35,8 +35,8 @@ flowchart LR
 
 Uma vez a cada `agent.interval`, 10 segundos por padrão, o agente executa seus coletores em uma ordem fixa. Cada coletor lê seus arquivos em `paths.proc`, `paths.sys` e `paths.root` e devolve amostras: um nome de métrica, um valor, um timestamp e rótulos. As amostras vão para um armazenamento de séries limitado, e os observadores leem esse armazenamento. [A rodada do agente](architecture.md#the-agent-round) mostra a sequência completa. [Configuração](configuration.md#collectors) lista o arquivo que cada coletor lê e as chaves que o limitam.
 
-- Um coletor que falha não interrompe os outros. Ele é tentado de novo depois de pular 1, depois 2, depois 4 rodadas, e assim por diante até 32, e `sysora status` mostra o seu estado.
-- Um coletor cuja fonte de dados está ausente ou não pode ser lida, e que nunca funcionou, aparece como `unavailable` e não é contado como erro. Um que funcionava antes e depois falha fica `degraded`.
+- Um coletor que falha não interrompe os outros. Ele volta a ser executado depois de pular 1, depois 2, depois 4 rodadas, e assim por diante até 32, e `sysora status` mostra o seu estado.
+- Um coletor cuja fonte de dados está ausente ou não pode ser lida, e que nunca funcionou, aparece como `unavailable` e não é contado como erro. Um que já funcionou e depois falha fica `degraded`.
 - As taxas e porcentagens que precisam de duas leituras, como `cpu.usage_percent`, as métricas `*_stall_percent` e todas as métricas `*_per_second`, aparecem a partir da segunda rodada.
 - As amostras ficam na memória. O gravador, que vem desligado por padrão, é a exceção: ele escreve as amostras de cada rodada em um arquivo de trace no host, veja [Gravação e replay](recording.md). Somente achados e incidentes são escritos como registros, nos sinks.
 
@@ -135,7 +135,7 @@ Um coletor nunca substitui uma leitura ausente ou impossível por um número. As
 
 - **As taxas** são o aumento de um contador do kernel dividido pelo intervalo entre duas leituras dele. O intervalo vem de um relógio monotônico que cada coletor lê na sua própria vez, então um salto do relógio de parede não altera uma taxa. O relógio de parede apenas carimba as amostras.
 - **Um contador que retrocede**, por reset ou por estouro, não produz valor naquela rodada e nunca é substituído por zero. A série registra uma interrupção com o motivo `counter_reset`, e as janelas que os observadores leem começam depois dela. As quatro colunas de tempo de `/proc/diskstats` têm 32 bits na saída do kernel, então um estouro em uma delas é compensado por uma diferença modular. Qualquer outra diminuição é um reset.
-- **`pressure.some_stall_percent` e `pressure.full_stall_percent`** são a fração do tempo entre duas leituras em que havia tarefas em stall, calculada a partir do `total` cumulativo que o kernel imprime em cada linha de pressão, em microssegundos. Os campos `avg10`, `avg60` e `avg300` são médias que o kernel suaviza ao longo de 10, 60 e 300 segundos, então ficam atrás de uma mudança. A fração de stall cobre apenas o intervalo do agente e acompanha uma mudança em uma rodada. O kernel documenta o `total` para "janelas de tempo personalizadas" em sua [documentação do PSI](https://docs.kernel.org/accounting/psi.html). Um valor acima de 100 causado pelo momento em que as duas leituras acontecem é limitado a 100, um total que retrocede é uma interrupção como qualquer outro contador, e uma linha de pressão que não imprime `total` não tem série de stall: o registro as lista como `unsupported`.
+- **`pressure.some_stall_percent` e `pressure.full_stall_percent`** são a fração do tempo entre duas leituras em que havia tarefas em stall, calculada a partir do `total` cumulativo que o kernel imprime em cada linha de pressão, em microssegundos. Os campos `avg10`, `avg60` e `avg300` são médias que o kernel suaviza ao longo de 10, 60 e 300 segundos, então demoram a refletir uma mudança. A fração de stall cobre apenas o intervalo do agente e acompanha uma mudança em uma rodada. O kernel documenta o `total` para "janelas de tempo personalizadas" em sua [documentação do PSI](https://docs.kernel.org/accounting/psi.html). Um valor acima de 100 causado pelo momento em que as duas leituras acontecem é limitado a 100, um total que retrocede é uma interrupção como qualquer outro contador, e uma linha de pressão que não imprime `total` não tem série de stall: o registro as lista como `unsupported`.
 - **`pressure.full_*` com `resource="cpu"`** não é emitida no nível do sistema. O kernel documenta a pressão full de CPU como indefinida nesse nível e imprime zeros apenas por compatibilidade, então o registro lista as quatro séries como `unsupported`.
 - **`net.tcp_retransmit_percent`** é a divisão dos segmentos retransmitidos pela soma dos retransmitidos com os segmentos de dados enviados pela primeira vez (`TCPOrigDataSent` em `/proc/net/netstat`) no intervalo. Só é emitida quando essa soma é de pelo menos 100, de modo que um host quase ocioso fica sem valor, e não com um valor enganoso.
 - **`kernel.file_handles_percent`** não tem valor quando `fs.file-max` é ilimitado. Um nível de preenchimento acima de 100 é reportado como foi lido, o que é possível quando um limite é reduzido abaixo do uso atual.
@@ -149,7 +149,7 @@ Um coletor nunca substitui uma leitura ausente ou impossível por um número. As
 
 ### Capacidades {#capabilities}
 
-Cada coletor, e cada sinal dentro de um deles, tem um estado de capacidade: `available`, `degraded`, `unsupported`, `denied`, `disabled` ou `stuck`. Cada estado tem um código de motivo, um detalhe e o tempo desde que ele vale. Um coletor que a configuração deixa de fora é declarado `disabled`. O agente registra uma mudança no log uma única vez, em um nível que corresponde à sua severidade, e `sysora status` lista tudo o que não está disponível. O arquivo de status carrega o registro completo. Um arquivo que condiciona uma série e que o kernel recusa é reportado como um sinal `denied` que nomeia a série e o caminho, e as outras séries do coletor continuam sendo reportadas; um arquivo ausente é silencioso, porque muitos kernels não o têm. O design está no [ADR 0011](adr/0011-explicit-data-quality-and-capability-registry.md).
+Cada coletor, e cada sinal dentro de um deles, tem um estado de capacidade: `available`, `degraded`, `unsupported`, `denied`, `disabled` ou `stuck`. Cada estado tem um código de motivo, um detalhe e o tempo desde que ele se mantém. Um coletor que a configuração deixa de fora é declarado `disabled`. O agente registra uma mudança no log uma única vez, em um nível que corresponde à sua severidade, e `sysora status` lista tudo o que não está disponível. O arquivo de status carrega o registro completo. Um arquivo que condiciona uma série e que o kernel recusa é reportado como um sinal `denied` que nomeia a série e o caminho, e as outras séries do coletor continuam sendo reportadas; um arquivo ausente é silencioso, porque muitos kernels não o têm. O design está no [ADR 0011](adr/0011-explicit-data-quality-and-capability-registry.md).
 
 ### Sinais vitais do agente {#agent-vitals}
 
@@ -166,7 +166,7 @@ O agente publica números sobre si mesmo como séries, de modo que as mesmas reg
 | `agent.observers_disabled` | gauge | `count` | Observadores desativados após falhas repetidas. |
 | `agent.open_incidents` | gauge | `count` | Incidentes abertos. |
 | `agent.models_loaded` | gauge | `count` | Modelos carregados do pacote de modelos. |
-| `agent.models_rejected` | gauge | `count` | Modelos que o carregador rejeitou. |
+| `agent.models_rejected` | gauge | `count` | Modelos que o loader rejeitou. |
 
 O coletor de processo adiciona `agent.memory_rss_bytes`, `agent.cpu_percent`, `agent.open_files` e `agent.threads`, que estão na tabela acima.
 
@@ -184,14 +184,14 @@ Um modelo carregado publica uma série, `model.score`, com o rótulo `model=<id>
 
 Na v0.1, o agente vê apenas o que o kernel exporta por meio do procfs, do sysfs e do cgroup v2, e somente para os namespaces em que roda. [O que um contêiner não consegue ver](deployment.md#what-a-container-cannot-see) lista o que muda em um contêiner. Uma amostra carrega o nome de uma métrica, rótulos e um timestamp. Ela não carrega PID nem implantação, então a reutilização de PID ainda não se manifesta. O armazenamento rejeita uma amostra até um segundo mais antiga que o ponto mais recente da sua série e a conta em `agent.samples_rejected_total`. Um recuo maior é tomado como uma mudança do relógio: a amostra é aceita, a série registra uma interrupção com o motivo `clock_step`, e as janelas que os observadores leem começam nessa amostra. Um relógio que anda para trás não faz o agente deixar de ser saudável.
 
-## Motor de inteligência de eventos {#event-intelligence-engine}
+## Mecanismo de inteligência de eventos {#event-intelligence-engine}
 
 Pipeline em Rust:
 
 ```mermaid
 flowchart LR
   A["Coleta assíncrona"] --> B["Normalização"]
-  B --> C["Redaction"]
+  B --> C["Mascaramento"]
   C --> D["Agregação por janela"]
   D --> E["Fingerprints de logs<br/>e deduplicação"]
   E --> F["Features"]
@@ -210,7 +210,7 @@ O que existe na v0.1:
 |---|---|
 | Coleta assíncrona | Implementada como rodadas síncronas. Os coletores rodam um após o outro. |
 | Normalização | Implementada. Todo coletor devolve amostras com um nome de métrica, uma unidade, rótulos e um timestamp. |
-| Redaction | Não implementada. O agente lê números do procfs, do sysfs e dos cgroups, não logs nem payloads. |
+| Mascaramento | Não implementado. O agente lê números do procfs, do sysfs e dos cgroups, não logs nem payloads. |
 | Agregação por janela | Implementada em `sysora-event-engine`: uma série limitada por métrica e conjunto de rótulos, com média, desvio padrão, mediana, MAD, mínimo, máximo e uma tendência de mínimos quadrados sobre uma janela. |
 | Fingerprints de logs e deduplicação | Não implementados. Não há fonte de logs. |
 | Features | Implementadas apenas para modelos. Um modelo lê janelas de séries nomeadas como suas entradas. |
@@ -223,7 +223,7 @@ O que existe na v0.1:
 | Taxas e deltas por rodada | Implementado: as métricas `*_per_second` e o sinal `delta` das regras de limiar. |
 | Mediana e MAD, detecção de pontos de mudança | Implementado: o detector de anomalia usa a mediana e o MAD, e o detector de mudança é um CUSUM. |
 | Tendência | Implementado: o detector de previsão ajusta uma reta de mínimos quadrados e estima quando um limite é atingido. |
-| Modelos compactos | Implementado como um carregador e um observador. O pacote `sysora-trained` traz três modelos Nano, apenas com evidências do Lab. |
+| Modelos compactos | Implementado como um loader e um observador. O pacote `sysora-trained` traz três modelos Nano, apenas com evidências do Lab. |
 | Histogramas e quantis aproximados, EWMA | Conceptual. |
 
 O histórico é um buffer circular por série, de 360 pontos por padrão. No intervalo padrão, isso é uma hora (`store.capacity_per_series`). As referências às evidências e a prioridade dos eventos são Conceptual. A perda é contada em `agent.samples_rejected_total` e `agent.sink_errors_total`.
@@ -251,7 +251,7 @@ stateDiagram-v2
   SUSPECT --> NORMAL: o sinal se dissipa
   SUSPECT --> INVESTIGATE: anomalia confirmada
   INVESTIGATE --> CRITICAL: incidente declarado
-  INVESTIGATE --> RECOVERY: sinal ausente
+  INVESTIGATE --> RECOVERY: o sinal desaparece
   CRITICAL --> RECOVERY: ação verificada ou incidente encerrado
   RECOVERY --> NORMAL: estável durante o período de histerese
   RECOVERY --> SUSPECT: o sinal volta
@@ -371,7 +371,7 @@ A v0.1 e depois da mudança:
 
 - **CPU.** A um segundo, a mudança reduziu de 0,15 a 0,22 ponto percentual de um núcleo nos três pares, e o agente depois dela usa de 0,03 a 0,05 ponto percentual a mais que a v0.1. No padrão de 10 s, a diferença em relação à v0.1 é de 0,00 a 0,01 ponto percentual. A meta de 0,05 ponto percentual do M0 é atendida nos cinco pares, e em um deles no limite, porque os valores têm uma resolução de 0,01 ponto percentual. Isso apoia a leitura anterior de que iniciar uma thread para cada mount em toda rodada era a causa. O `strace -c -f` ao longo de cerca de 12 rodadas a um segundo contou 9 chamadas `clone3`, as 8 threads de probe e a `sysora-signals`, no lugar de 97.
 - **Memória.** A mudança não a alterou: os dois agentes diferem em no máximo 0,2 MiB, nos dois sentidos. Em relação à v0.1, o agente usa de 0,9 MiB a 1,3 MiB a mais, então **a meta de memória continua não sendo atingida**. A diferença é maior que os 0,7 MiB a 0,8 MiB da medição anterior, e o binário é 0,9 MB maior do que era então, mas o crescimento não foi discriminado por tipo neste build, então a sua causa não é conhecida.
-- **O coletor isolado.** Um teste de benchmark descartável, que não está no repositório, rodou o coletor sobre 8 mounts simulados por 20.000 rodadas em um build de release. Uma rodada levou de 207 a 212 microssegundos de tempo de relógio de parede e de 510 a 526 microssegundos de CPU antes da mudança, e 47 microssegundos e cerca de 101 microssegundos depois dela.
+- **O coletor isolado.** Um teste de benchmark descartável, que não está no repositório, rodou o coletor sobre 8 mounts simulados por 20.000 rodadas em um build de release. Uma rodada levou de 207 a 212 microssegundos de tempo de relógio e de 510 a 526 microssegundos de CPU antes da mudança, e 47 microssegundos e cerca de 101 microssegundos depois dela.
 
 O que isto não mostra: outras máquinas e kernels, um pacote de modelos carregado, um host com muitos mounts, em que o pool mantém até `collectors.filesystem.max_mounts` threads durante todo o tempo em que o agente roda, e um host de 2 GB ou 4 GB. Cinco pares não dão um intervalo para as diferenças.
 

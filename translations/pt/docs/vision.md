@@ -41,7 +41,7 @@ O projeto também deve demonstrar engenharia de sistemas, ML aplicado, treinamen
 ## Não objetivos {#non-goals}
 
 - Implementar todo o roadmap de uma só vez.
-- Afirmar que um modelo pequeno resolve todo incidente. Abster-se e escalar são resultados de primeira classe.
+- Afirmar que um modelo pequeno consegue resolver todo incidente. Abster-se e escalar são resultados de primeira classe.
 - Visibilidade total da lógica de negócio sem instrumentação ou integração. Isso não é possível; o Sysora é explícito sobre os limites do que consegue observar.
 - Injetar falhas em produção. A injeção de falhas acontece apenas no laboratório isolado.
 - Pré-treinar um modelo de fundação do zero. O Reasoner é um derivado de um modelo existente e licenciado, e nunca deve ser descrito de outra forma.

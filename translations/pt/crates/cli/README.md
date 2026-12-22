@@ -13,7 +13,7 @@ assert!(matches!(cli.command, Command::Config { command: ConfigCommand::Check })
 
 | Comando | O que faz |
 | --- | --- |
-| `init` | Cria um arquivo de configuração com uma configuração guiada, ou, com `--non-interactive`, a partir dos valores padrão e das opções. Pergunta apenas sobre as opções que o agente lê hoje e não carrega a configuração atual. |
+| `init` | Cria um arquivo de configuração com uma configuração guiada, ou, com `--non-interactive`, a partir dos valores padrão e das opções. Pergunta apenas sobre as configurações que o agente lê hoje e não carrega a configuração atual. |
 | `agent start` | Inicia o agente em segundo plano, com a saída dele em um arquivo de log no diretório de estado, e espera até ele reportar o seu status. Exige `[status] enabled = true`. |
 | `agent stop`, `stop` | Pede ao agente que pare com SIGTERM e espera até ele parar. O agente é encontrado pelo id do processo no arquivo de status, e um processo que não é o agente nunca recebe um sinal. `stop` é o nome curto de `agent stop`. Exige `[status] enabled = true`. |
 | `run` | Executa o agente até SIGINT ou SIGTERM. Os registros vão para os sinks configurados, os logs vão para o stderr. |
@@ -28,7 +28,7 @@ assert!(matches!(cli.command, Command::Config { command: ConfigCommand::Check })
 | `models install` | Verifica um pacote de modelos em um diretório e o copia para o diretório de modelos, guardando um backup do pacote que ele substitui. |
 | `replay` | Executa a análise de novo sobre um trace que o gravador escreveu, e imprime os achados e os eventos de incidente que ela produz. |
 | `trace` | Resume um trace: o seu cabeçalho e o número de rodadas, séries, valores e interrupções. |
-| `completions` | Imprime o script de completion de um shell. |
+| `completions` | Imprime o script de autocompletar de um shell. |
 | `version` | Imprime a versão e a plataforma. |
 
 `--config <PATH>`, ou a variável de ambiente `SYSORA_CONFIG`, seleciona o arquivo de configuração. Sem nenhum dos dois, é usado o primeiro destes arquivos que existir: o arquivo do usuário, `$XDG_CONFIG_HOME/sysora/sysora.toml` ou `~/.config/sysora/sysora.toml` (o root nunca o lê), e depois `/etc/sysora/sysora.toml`. Sem nenhum deles, os padrões embutidos se aplicam. Quando `models.dir` é deixado no seu padrão e esse diretório não existe, todo comando usa `share/sysora/models` sob o prefixo do seu próprio executável, se esse diretório tiver um `manifest.toml`, que é onde um pacote npm coloca o seu pacote de modelos ([ADR 0021](../../docs/adr/0021-model-pack-next-to-the-binary.md)). Um caminho que é informado mas não pode ser lido ou interpretado é um erro, nunca substituído em silêncio pelos padrões, e um arquivo que a busca encontra e que é inválido também é um erro: a busca não segue para o próximo arquivo.

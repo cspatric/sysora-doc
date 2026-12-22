@@ -2,7 +2,7 @@
 
 ## Versões suportadas {#supported-versions}
 
-O Sysora ainda não chegou à versão 1.0. Até lá, apenas o commit mais recente da branch `main` é suportado. Não é feito backport das correções para commits, tags ou releases mais antigos.
+O Sysora ainda não chegou à versão 1.0. Até lá, apenas o commit mais recente do branch `main` é suportado. Não é feito backport das correções para commits, tags ou releases mais antigos.
 
 | Versão | Suportada |
 | --- | --- |

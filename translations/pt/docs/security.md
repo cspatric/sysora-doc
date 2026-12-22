@@ -14,7 +14,7 @@ O agente da v0.1 é somente leitura, e não há nada nele a autorizar.
 - A unit do systemd e o DaemonSet do Kubernetes o reforçam ainda mais. [Implantação](deployment.md) lista as configurações, e [Trade-offs de segurança dos mounts do host](deployment.md#security-trade-offs-of-host-mounts) declara a exposição de que observar um nó a partir de um pod precisa.
 - Um pacote de modelos é conferido antes do uso. O agente verifica o digest SHA-256 de cada arquivo de pesos antes de ler um peso, aplica um orçamento de memória e rejeita um modelo que falhe em uma das duas verificações, sem deixar de funcionar. Veja [O pacote de modelos](observers.md#the-model-pack).
 - A configuração recusa chaves que não conhece, então uma chave relevante para a segurança, digitada errado, falha ao iniciar em vez de ser ignorada ([ADR 0009](adr/0009-toml-configuration.md)).
-- Ele coleta números de procfs, sysfs e cgroup v2. Não lê corpo de requisição, log nem linha de comando de processo. Com os nomes de contêineres ativados, a resposta do runtime de fato contém o comando e os rótulos de cada contêiner: o agente a lê para a memória, guarda o identificador e os nomes, e não escreve o resto nos logs nem o grava. Os rótulos das séries carregam nomes tirados do host, como pontos de montagem, nomes de dispositivos e de interfaces, caminhos de cgroup, nomes de contêineres quando você os ativa e o nome do host, e os registros também os carregam. Não há ocultação. Se esses nomes forem sensíveis nos seus hosts, trate os registros como sensíveis.
+- Ele coleta números de procfs, sysfs e cgroup v2. Não lê corpo de requisição, log nem linha de comando de processo. Com os nomes de contêineres ativados, a resposta do runtime de fato contém o comando e os rótulos de cada contêiner: o agente a lê para a memória, guarda o identificador e os nomes, e não escreve o resto nos logs nem o grava. Os rótulos das séries carregam nomes tirados do host, como pontos de montagem, nomes de dispositivos e de interfaces, caminhos de cgroup, nomes de contêineres quando você os ativa e o nome do host, e os registros também os carregam. Não há mascaramento. Se esses nomes forem sensíveis nos seus hosts, trate os registros como sensíveis.
 
 O resto desta página é o design das partes que não existem.
 
@@ -57,7 +57,7 @@ O executor é um componente separado, com privilégios mínimos. Ele impõe:
 - pré-condições,
 - idempotência,
 - limites de taxa,
-- bloqueios por serviço,
+- locks por serviço,
 - limites de raio de impacto,
 - janelas de mudança,
 - dry-run,
@@ -77,7 +77,7 @@ flowchart TD
   PRE4 -- não --> APP
   PRE4 -- sim --> CHK
   APP -- não --> REJ
-  APP -- sim --> CHK{"Pré-condições, bloqueio do serviço,<br/>limite de taxa, raio de impacto,<br/>janela de mudança, canal de<br/>autorização disponível?"}
+  APP -- sim --> CHK{"Pré-condições, lock do serviço,<br/>limite de taxa, raio de impacto,<br/>janela de mudança, canal de<br/>autorização disponível?"}
   CHK -- não --> REJ
   CHK -- sim --> DRY["Dry-run"]
   DRY --> EXE["Executar com o<br/>executor restrito"]
@@ -95,7 +95,7 @@ Permitido pela política (illustrative):
 
 - Reiniciar um worker redundante.
 - Ajustar limites dentro de faixas aprovadas.
-- Solicitar a escalada por meio de uma integração autorizada.
+- Solicitar o ajuste de escala por meio de uma integração autorizada.
 
 Nunca de forma automática:
 
@@ -128,16 +128,16 @@ A revisão humana e o CI/CD existente governam o merge e o deploy. Restrinja a r
 - Identidade, revogação e autenticação por host.
 - **Isolamento de tenants.**
 - Novas tentativas idempotentes e filas limitadas para restringir o abuso do pipeline.
-- Webhooks, Slack, Teams e e-mail são opcionais e exigem autenticação, novas tentativas e ocultação.
+- Webhooks, Slack, Teams e e-mail são opcionais e exigem autenticação, novas tentativas e mascaramento.
 
 ## Privacidade {#privacy}
 
-Conceptual. O agente não tem uma tabela `[privacy]` e rejeita uma. Ele não envia nada porque não faz chamadas de rede, e não oculta nada porque não coleta texto livre.
+Conceptual. O agente não tem uma tabela `[privacy]` e rejeita uma. Ele não envia nada porque não faz chamadas de rede, e não mascara nada porque não coleta texto livre.
 
 - **Nenhum envio externo por padrão** (`privacy.external_upload = false`).
-- Ocultação de segredos ativada por padrão (`privacy.redact_secrets = true`).
+- Mascaramento de segredos ativado por padrão (`privacy.redact_secrets = true`).
 - Nenhum corpo de requisição nem payload sensível é capturado por padrão.
-- O Reasoner é configurado no Hub. Um endpoint fora da rede do próprio usuário é um opt-in explícito, e a evidência do incidente passa por ocultação antes de ser enviada. Uma API de LLM externa só é usada quando configurada explicitamente.
+- O Reasoner é configurado no Hub. Um endpoint fora da rede do próprio usuário é um opt-in explícito, e a evidência do incidente é mascarada antes de ser enviada. Uma API de LLM externa só é usada quando configurada explicitamente.
 
 ## Segurança da distribuição {#distribution-security}
 
@@ -180,7 +180,7 @@ O [ADR 0018](adr/0018-operator-authority-in-a-policy-file.md) propõe que o inte
 
 `reasoner` é o único modelo que você mesmo conecta, no Hub, e vem desativado por padrão (veja [distribution.md](distribution.md#connecting-the-reasoner)). O Predictor vem com a instalação e não precisa de chave. Um endereço do Hub seria uma chave não definida por padrão, porque o TOML não tem null.
 
-O que o agente aceita hoje é um subconjunto, e toda outra chave acima é recusada com um erro `unknown field`. `agent.mode`, `agent.telemetry_budget_mb`, `[privacy]`, `[remediation]` e `[reasoner]` não existem. O `sample_interval` do esboço é `agent.interval`, e o seu `host_budget_mb` é `models.memory_budget_mb`. Esta é a parte que é real:
+O que o agente aceita hoje é um subconjunto, e todas as outras chaves acima são recusadas com um erro `unknown field`. `agent.mode`, `agent.telemetry_budget_mb`, `[privacy]`, `[remediation]` e `[reasoner]` não existem. O `sample_interval` do esboço é `agent.interval`, e o seu `host_budget_mb` é `models.memory_budget_mb`. Esta é a parte que é real:
 
 ```toml
 [agent]

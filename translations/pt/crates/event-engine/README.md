@@ -4,7 +4,7 @@ Armazenamento limitado em memória para amostras, com as janelas e as estatísti
 
 - `RingBuffer` guarda os itens mais recentes e conta o que precisou descartar.
 - `Series` é um buffer circular de pontos que rejeita valores não finitos e timestamps até um segundo mais antigos que o seu ponto mais recente (`CLOCK_STEP_TOLERANCE`). Um recuo maior é aceito e interrompe a série com o motivo `ClockStep`.
-- `Window` é uma captura de uma série com `mean`, `std_dev`, `median`, `mad`, `min`, `max` e uma `trend` de mínimos quadrados.
+- `Window` é um snapshot de uma série com `mean`, `std_dev`, `median`, `mad`, `min`, `max` e uma `trend` de mínimos quadrados.
 - `SeriesStore` indexa as séries por `SeriesKey`, limita o número de séries e remove as séries que pararam de reportar.
 
 ```rust

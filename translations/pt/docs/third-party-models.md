@@ -103,7 +103,7 @@ Outros dois repositórios apareceram com uma tag Apache-2.0 e tiveram os parâme
 |---|---|---|
 | google/timesfm-3.0-pytorch | `timesfm-non-commercial-license-v1.0` | O texto da licença limita o uso a fins não comerciais e fora de produção, e diz que usar o modelo para treinar, fazer ajuste fino ou destilar outros modelos para uso comercial não é um fim não comercial. Isso o descarta até como teacher |
 | Salesforce/moirai-2.0-R-small | CC-BY-NC-4.0 | Não comercial |
-| NX-AI/TiRex | `nx-ai-community-license` (marcada como "other") | Uma licença comunitária com condições para organizações maiores. Leia-a antes de qualquer consideração |
+| NX-AI/TiRex | `nx-ai-community-license` (marcada como "other") | Uma licença comunitária com condições para organizações maiores. Leia-a antes de pensar em usá-lo |
 | ibm-research/ttm-research-r2 | CC-BY-NC-SA-4.0 | Já listado acima |
 
 Os repositórios do GitHub de vários desses projetos são Apache-2.0, enquanto os pesos têm outra licença, como mostra o repositório do TimesFM: `google-research/timesfm` é Apache-2.0 e os pesos da 3.0 não são. A licença do código não diz nada sobre a licença dos pesos.

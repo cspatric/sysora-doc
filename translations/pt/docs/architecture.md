@@ -68,7 +68,7 @@ flowchart TD
 
   INGEST --> TH
   CU --> OUTS["Ingere as amostras que os<br/>observadores produziram, como model.score"]
-  OUTS --> INC["Acompanhamento de incidentes:<br/>um incidente aberto por domínio"]
+  OUTS --> INC["Rastreador de incidentes:<br/>um incidente aberto por domínio"]
   INC --> REC["Monta os registros de achados e de incidentes<br/>com os rótulos de recurso"]
   REC --> PUB["Publica em todos os sinks"]
   PUB --> EVICT["Remove as séries que pararam de reportar"]
@@ -81,7 +81,7 @@ flowchart TD
 1. **Coletar.** Os coletores rodam em uma ordem fixa sobre os caminhos de `[paths]`. A falha de um coletor é registrada no log em `warn` e contada em `agent.collector_errors`, e os outros continuam rodando. Depois de uma falha, ele é pulado por 1 rodada, depois por 2, depois por 4, até 32. Um coletor cuja fonte de dados não existe ou não pode ser lida, e que nunca funcionou, fica `unavailable` e não é contado como erro.
 2. **Adicionar os sinais vitais.** O agente adiciona séries sobre si mesmo, como `agent.tick_duration_seconds` e `agent.open_incidents`. Elas guardam os valores da rodada anterior. Veja [os sinais vitais do agente](observability.md#agent-vitals).
 3. **Ingerir.** Todas as amostras vão para o armazenamento de séries. O armazenamento recusa e conta uma amostra que não seja finita, cujo timestamp seja mais antigo que o último ponto de sua série ou que adicione uma série além de `store.max_series`.
-4. **Observar.** O pipeline entrega a cada observador um `Update`: as amostras desta rodada e uma visão somente leitura do armazenamento. A ordem é limiar, previsão, anomalia e mudança, cada um apenas quando tem regras, depois os modelos na ordem do manifesto, depois qualquer observador que um programa que incorpora o agente tenha adicionado. Um panic em um observador é capturado. Depois de três seguidos, o observador é desativado e seus achados são encerrados. Veja [observers.md](observers.md#fault-isolation).
+4. **Observar.** O pipeline entrega a cada observador um `Update`: as amostras desta rodada e uma visão somente leitura do armazenamento. A ordem é limiar, previsão, anomalia e mudança, cada um apenas quando tem regras, depois os modelos na ordem do manifesto, depois qualquer observador que um programa que incorpora o agente tenha adicionado. Um pânico em um observador é capturado. Depois de três seguidos, o observador é desativado e seus achados são encerrados. Veja [observers.md](observers.md#fault-isolation).
 5. **Ingerir o que os observadores produziram.** As amostras publicadas pelos observadores, como `model.score`, entram no armazenamento. As regras as veem na rodada seguinte.
 6. **Acompanhar os incidentes.** Os achados que são gerados, atualizados ou encerrados são agrupados em incidentes, um incidente aberto por domínio. Veja [incidentes e cooldown](observers.md#incidents-and-cooldown).
 7. **Publicar.** Os achados e os eventos de incidente viram registros com os rótulos de recurso do host. Cada sink os recebe. Um sink que falha é contado em `agent.sink_errors_total` e não interrompe os outros.
@@ -236,7 +236,7 @@ sequenceDiagram
   participant HUB as Hub (gateway + correlação)
   participant ORC as Orquestrador
   participant LLM as LLM (opcional)
-  participant POL as Motor de políticas
+  participant POL as Mecanismo de políticas
   participant EX as Executor restrito
   participant OP as Operador
 
@@ -333,7 +333,7 @@ A tabela acima é o design. O que o agente v0.1 faz hoje:
 |---|---|
 | Um coletor falha | Os outros coletores rodam. O que falhou entra em backoff, e `agent.collector_errors` o conta. |
 | Uma fonte de dados não existe ou não pode ser lida | Se o coletor nunca funcionou, ele fica `unavailable` e não é contado como erro. Se já funcionou antes, fica `degraded`. |
-| Um observador sofre um panic | O panic é capturado. Depois de três seguidos, o observador é desativado e seus achados são encerrados. |
+| Um observador entra em pânico | O pânico é capturado. Depois de três seguidos, o observador é desativado e seus achados são encerrados. |
 | Um modelo está ausente, foi adulterado, não é suportado ou excede o orçamento | O modelo é rejeitado e contado em `agent.models_rejected`. O agente continua rodando. |
 | Um sink falha | Os registros dessa rodada são descartados para esse sink e contados em `agent.sink_errors_total`. A entrega é tentada de novo na rodada seguinte. |
 | O armazenamento atinge `store.max_series` | Novas séries são rejeitadas e contadas em `agent.samples_rejected_total`. |

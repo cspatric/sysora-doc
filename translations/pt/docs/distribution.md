@@ -134,7 +134,7 @@ flowchart TD
 | **Um endpoint que você opera** | Defina o endpoint de um servidor compatível com a OpenAI, por exemplo o servidor do llama.cpp. | Fica na sua rede, se o servidor ficar |
 | **Uma API externa** | Defina o endpoint e aceite explicitamente. | **Sai da sua rede.** A evidência é mascarada antes. Leia os termos do provedor. |
 
-Illustrative. Configurações do Hub. O schema real não é final, e o Hub não existe:
+Illustrative. Configurações do Hub. O esquema real não é final, e o Hub não existe:
 
 ```toml conceptual
 [reasoner]

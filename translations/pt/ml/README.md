@@ -15,7 +15,7 @@ models/
 └── nano-storage.safetensors
 ```
 
-O manifesto declara o nível, o domínio, a janela de entrada, a normalização por feature, as ativações, os limiares, a licença e o digest SHA-256 de cada modelo. O agente verifica o digest antes de ler um único peso, e recusa qualquer modelo que não caiba no orçamento de memória configurado. O [formato do pacote](../crates/models/README.md#pack-format) é especificado pela crate [sysora-models](../crates/models/README.md), que implementa o carregador do lado Rust, e [docs/models.md](../docs/models.md) explica onde os modelos se encaixam no produto.
+O manifesto declara o nível, o domínio, a janela de entrada, a normalização por feature, as ativações, os limiares, a licença e o digest SHA-256 de cada modelo. O agente verifica o digest antes de ler um único peso, e recusa qualquer modelo que não caiba no orçamento de memória configurado. O [formato do pacote](../crates/models/README.md#pack-format) é especificado pelo crate [sysora-models](../crates/models/README.md), que implementa o loader do lado Rust, e [docs/models.md](../docs/models.md) explica onde os modelos se encaixam no produto.
 
 | Módulo | Responsabilidade |
 | --- | --- |
@@ -26,7 +26,7 @@ O manifesto declara o nível, o domínio, a janela de entrada, a normalização 
 | `sysora_ml.fixture` | O pacote determinístico usado pelo teste de contrato entre linguagens |
 | `sysora_ml.evaluation` | Lê traces, alertas e linhas do tempo de falhas, pontua os alertas por evento com intervalos de bootstrap, executa o baseline B1 e compara dois detectores nas mesmas execuções ([avaliando um detector](../docs/evaluation.md)) |
 | `sysora_ml.teacher` | Pontua cada rodada das execuções gravadas com um modelo de previsão, `amazon/chronos-bolt-tiny`, e escreve o arquivo teacher que o treinamento mistura aos seus rótulos ([destilação](../docs/training.md#distillation-from-a-forecasting-model)) |
-| `sysora_ml.training` | Reproduz os traces e os converte nas janelas que o agente vê, rotula essas janelas, divide as execuções, treina um perceptron com numpy, o pontua contra dois baselines e escreve um pacote e um relatório ([treinando um modelo](../docs/training.md)) |
+| `sysora_ml.training` | Reproduz os traces e os converte nas janelas que o agente vê, rotula essas janelas, divide as execuções, treina um perceptron com numpy, pontua-o contra dois baselines e escreve um pacote e um relatório ([treinando um modelo](../docs/training.md)) |
 | `sysora_ml.cli` | O comando `sysora-ml` |
 
 ## Construir um pacote {#building-a-pack}
@@ -76,7 +76,7 @@ every model verified
 
 | Comando | O que faz |
 | --- | --- |
-| `fixture` | Escreve o pacote usado para testar o carregador em Rust |
+| `fixture` | Escreve o pacote usado para testar o loader em Rust |
 | `verify` | Verifica os digests de um pacote |
 | `evaluate` | Pontua os alertas de um detector contra uma linha do tempo de falhas ([avaliando um detector](../docs/evaluation.md)) |
 | `compare` | Compara os alertas de um detector com um baseline, ou com outros alertas, nas mesmas execuções |

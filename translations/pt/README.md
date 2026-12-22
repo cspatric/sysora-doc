@@ -14,10 +14,10 @@ O agente observador v0.1 é um único binário Rust, `sysora`. Ele apenas lê o 
 
 - **Coleta.** 13 coletores leem procfs, sysfs e cgroup v2, a cada 10 segundos por padrão: memória, vmstat, pressão, carga, uptime, CPU, sistemas de arquivos, discos, interfaces de rede, TCP, limites do kernel, cgroups e o próprio processo do agente. Eles produzem 82 métricas, listadas em [docs/observability.md](docs/observability.md#what-the-v01-agent-collects).
 - **Detecta.** Detectores de limiar, previsão, anomalia e mudança, com 47 regras padrão, histerese e incidentes agrupados por domínio. As regras estão em [docs/configuration.md](docs/configuration.md#default-rules) e podem ser alteradas no arquivo de configuração.
-- **Roda modelos pequenos como observadores.** Existem um formato de pacote de modelos, um carregador que verifica um digest SHA-256 e um orçamento de memória, uma inferência em Rust puro e o observador de modelos. O pacote `sysora-trained` reúne três perceptrons pequenos, 69 KiB no total, treinados em execuções do Lab, e os pacotes npm, os tarballs de release e a imagem de contêiner o trazem a partir da `0.1.0-alpha.3`. Em um host do Lab que ficou fora do treinamento, o `nano-memory` encontra vazamentos de memória que as regras padrão deixam passar, e o `nano-cpu` e o `nano-io` encontram as mesmas falhas que as regras, só que mais cedo. Nada mostra ainda como eles se saem em hosts de produção ([a ficha do modelo](models/sysora-trained/README.md)). Um modelo ausente ou adulterado é rejeitado e o agente continua rodando ([docs/observers.md](docs/observers.md)).
+- **Roda modelos pequenos como observadores.** Existem um formato de pacote de modelos, um loader que verifica um digest SHA-256 e um orçamento de memória, uma inferência em Rust puro e o observador de modelos. O pacote `sysora-trained` reúne três perceptrons pequenos, 69 KiB no total, treinados em execuções do Lab, e os pacotes npm, os tarballs de release e a imagem de contêiner o trazem a partir da `0.1.0-alpha.3`. Em um host do Lab que ficou fora do treinamento, o `nano-memory` encontra vazamentos de memória que as regras padrão deixam passar, e o `nano-cpu` e o `nano-io` encontram as mesmas falhas que as regras, só que mais cedo. Nada mostra ainda como eles se saem em hosts de produção ([a ficha do modelo](models/sysora-trained/README.md)). Um modelo ausente ou adulterado é rejeitado e o agente continua rodando ([docs/observers.md](docs/observers.md)).
 - **Reporta.** Achados e incidentes saem como linhas JSON no stdout e, opcionalmente, em um arquivo rotativo. Os logs vão para o stderr. Um arquivo de status e o `sysora health` servem como probe de contêiner.
 - **Sabe onde está rodando.** Detecta o provedor de nuvem, o orquestrador, o runtime de contêiner e a virtualização offline, sem chamar nenhum serviço de metadados. Um contêiner pode observar o seu nó por meio de mounts do host.
-- **É configurado por um único arquivo TOML estrito.** Chaves desconhecidas são erros, e toda chave tem um valor padrão, exceto as poucas que a referência marca como obrigatórias, como o `kind` de um sink e a identidade de uma regra customizada ([docs/configuration.md](docs/configuration.md)). O `sysora init` escreve esse arquivo com uma configuração guiada, para as opções que existem hoje ([docs/cli.md](docs/cli.md#init)).
+- **É configurado por um único arquivo TOML estrito.** Chaves desconhecidas são erros, e toda chave tem um valor padrão, exceto as poucas que a referência marca como obrigatórias, como o `kind` de um sink e a identidade de uma regra personalizada ([docs/configuration.md](docs/configuration.md)). O `sysora init` escreve esse arquivo com uma configuração guiada, para as opções que existem hoje ([docs/cli.md](docs/cli.md#init)).
 - **Tem arquivos de empacotamento.** Um `Dockerfile`, uma unit do systemd reforçada e um DaemonSet do Kubernetes estão no repositório, com workflows de CI e de release. O pré-lançamento `v0.1.0-alpha.3` tem binários estáticos para x86_64 e aarch64 e a imagem `ghcr.io/cspatric/sysora:0.1.0-alpha.3`, cada um com o pacote de modelos. Os manifestos não foram executados em um cluster ([docs/deployment.md](docs/deployment.md)).
 
 O agente não passou por benchmark. Uma primeira medição rápida em uma máquina, sem pacote de modelos e sem carga de trabalho, mostra cerca de 6 MiB de memória residente e 0,03% de um núcleo no intervalo padrão. A memória é 0,9 MiB a 1,3 MiB maior que a da v0.1 e não cumpre a meta de 0,5 MiB do M0 ([docs/observability.md](docs/observability.md#the-probe-pool)). As metas para um host de 4 GB sob uma carga real ainda não foram medidas.
@@ -57,7 +57,7 @@ $ target/release/sysora run
 - `sysora agent start` inicia o agente em segundo plano e retorna quando ele reportou o seu status. Ele se recusa, e não inicia nada, quando o usuário não pode escrever o arquivo de status. O `sysora status` mostra o que o agente reporta, e o `sysora stop` o encerra. A saída do agente vai para um arquivo de log no diretório de estado.
 - `sysora diagnose` roda uma verificação curta do host sem um agente em execução e imprime o que os observadores encontraram. Não escreve nada.
 
-Sem um arquivo de configuração, o agente escreve o arquivo de status em `/run/sysora/status.json`. Um usuário comum não pode escrever ali, então `run` avisa que os health probes vão falhar e segue em frente, e `agent start` sai com código 1 e não inicia nada. O arquivo que o `sysora init` escreve para um usuário comum aponta o arquivo de status para um diretório que o usuário possui. Para fazer o mesmo à mão, indique em um arquivo de configuração um arquivo onde ele possa escrever:
+Sem um arquivo de configuração, o agente escreve o arquivo de status em `/run/sysora/status.json`. Um usuário comum não pode escrever ali, então `run` avisa que os health probes vão falhar e segue em frente, e `agent start` sai com código 1 e não inicia nada. O arquivo que o `sysora init` escreve para um usuário comum aponta o arquivo de status para um diretório que o usuário possui. Para fazer o mesmo à mão, indique em um arquivo de configuração um arquivo onde você possa escrever:
 
 ```toml
 [status]
@@ -74,7 +74,7 @@ Depois rode `sysora run --config sysora.toml` em um terminal e `sysora status --
 
 **Kubernetes.** `deploy/kubernetes/` traz um DaemonSet que observa cada nó, com um kustomization que aponta para a imagem do pré-lançamento. Rode `kubectl apply -k deploy/kubernetes`. Leia antes [os trade-offs de segurança dos mounts do host](docs/deployment.md#security-trade-offs-of-host-mounts).
 
-**systemd.** `deploy/systemd/sysora.service` executa `sysora run` com hardening. O [docs/deployment.md](docs/deployment.md#bare-metal-or-vm-with-systemd) lista os passos de instalação.
+**systemd.** `deploy/systemd/sysora.service` executa `sysora run` com reforço de segurança. O [docs/deployment.md](docs/deployment.md#bare-metal-or-vm-with-systemd) lista os passos de instalação.
 
 ## Princípios centrais {#core-principles}
 
@@ -84,7 +84,7 @@ Depois rode `sysora run --config sysora.toml` em um terminal e `sysora status --
 - **Nenhum LLM obrigatório por host.** Um único modelo central compartilhado (por exemplo, um modelo quantizado de ~4B), um endpoint próprio ou uma API externa opcional. O Sysora também funciona sem nenhum LLM.
 - **Modelos pequenos incluídos.** A instalação traz todos os modelos pequenos e funciona offline desde a primeira execução. A única configuração relacionada a modelos é conectar o modelo grande opcional ([ADR 0006](docs/adr/0006-ship-small-models-with-the-install.md)). Os modelos que existem são os três do `sysora-trained`, que os pacotes npm, os tarballs de release e a imagem de contêiner trazem.
 - **Agente local leve**, inclusive em hosts Ubuntu com 4 GB de RAM. As aplicações nunca dependem do agente para funcionar. As metas de consumo foram validadas até agora apenas por uma primeira medição rápida ([docs/observability.md](docs/observability.md#first-measurement)).
-- **Modelos são observadores.** Um modelo implementa a mesma trait `Observer` dos detectores estatísticos e roda no mesmo pipeline, então um modelo com falha não derruba o agente ([ADR 0007](docs/adr/0007-models-and-detectors-as-observers.md)).
+- **Modelos são observadores.** Um modelo implementa o mesmo trait `Observer` dos detectores estatísticos e roda no mesmo pipeline, então um modelo com falha não derruba o agente ([ADR 0007](docs/adr/0007-models-and-detectors-as-observers.md)).
 - **Nenhum envio de dados para fora por padrão.** O agente v0.1 não faz nenhuma chamada de rede.
 - **Autonomia progressiva.** Ações tipadas, privilégio mínimo, auditoria e aprovação humana para ações de alto risco. O nível padrão é somente observar, e a v0.1 não tem nenhuma ação a aprovar.
 
@@ -135,7 +135,7 @@ Estes comandos existem. O [docs/cli.md](docs/cli.md) traz as opções, a saída 
 
 `sysora agent start`, `sysora stop`, `sysora status` e `sysora health` encontram o agente pelo arquivo de status, então precisam de `[status] enabled = true`, que é o padrão. `sysora init`, o menu, `sysora agent start`, `sysora stop`, `sysora incidents`, `sysora diagnose`, `sysora models install` e `sysora completions` chegaram na `0.1.0-alpha.2`, e os binários da `0.1.0-alpha.1` não os têm.
 
-### CLI planejada (conceitual — ainda não existe) {#planned-cli-conceptual--does-not-exist-yet}
+### CLI planejada (Conceptual — ainda não existe) {#planned-cli-conceptual--does-not-exist-yet}
 
 ```bash
 sysora models pull reasoner-4b
@@ -157,7 +157,7 @@ sysora predict
 | `sysora-cloud` | [crates/cloud](crates/cloud/README.md) | Detecção offline de provedor, orquestrador, runtime de contêiner e virtualização |
 | `sysora-collectors` | [crates/collectors](crates/collectors/README.md) | Os 13 coletores e o catálogo de métricas |
 | `sysora-models` | [crates/models](crates/models/README.md) | O formato do pacote de modelos, verificações de integridade, orçamento de memória e inferência |
-| `sysora-observers` | [crates/observers](crates/observers/README.md) | A trait `Observer`, o pipeline, os detectores, o observador de modelos, os incidentes e as regras padrão |
+| `sysora-observers` | [crates/observers](crates/observers/README.md) | O trait `Observer`, o pipeline, os detectores, o observador de modelos, os incidentes e as regras padrão |
 | `sysora-agent` | [crates/agent](crates/agent/README.md) | O loop, a configuração, os sinks e o arquivo de status |
 | `sysora-prompt` | [crates/prompt](crates/prompt/README.md) | Prompts de terminal, um spinner e uma tela virtual para testes |
 | `sysora-cli` | [crates/cli](crates/cli/README.md) | O binário `sysora` |
@@ -175,7 +175,7 @@ sysora predict
 | [docs/observers.md](docs/observers.md) | Como detectores e modelos se encaixam no agente, incidentes, registros e o formato do pacote de modelos |
 | [docs/models.md](docs/models.md) | Microagentes, níveis de modelos, o orçamento de 100 MB por host, treinamento e publicação |
 | [docs/third-party-models.md](docs/third-party-models.md) | Revisão de licenças de modelos candidatos de terceiros, revisões fixadas e padrões de uso |
-| [docs/configuration.md](docs/configuration.md) | Cada chave do `sysora.toml`, as regras padrão e regras customizadas |
+| [docs/configuration.md](docs/configuration.md) | Cada chave do `sysora.toml`, as regras padrão e regras personalizadas |
 | [docs/recording.md](docs/recording.md) | O gravador, o formato do trace e o `sysora replay` |
 | [docs/evaluation.md](docs/evaluation.md) | Como pontuar um detector sobre uma execução gravada, com o baseline B1 |
 | [docs/training.md](docs/training.md) | Como treinar um modelo pequeno sobre execuções gravadas com o `sysora-ml` |

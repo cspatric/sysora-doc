@@ -2,7 +2,7 @@
 
 Um observador é qualquer coisa que acompanha as séries de um host e reporta achados. Os detectores estatísticos e os modelos pequenos são do mesmo tipo: implementam um único trait, rodam em um único pipeline e reportam pelos mesmos achados, incidentes e sinks. A decisão e seus trade-offs estão no [ADR 0007](adr/0007-models-and-detectors-as-observers.md).
 
-Esta página é para quem quer adicionar um detector, entregar um modelo ou entender o que o agente faz com eles. Para as chaves que configuram os detectores integrados, veja [configuration.md](configuration.md).
+Esta página é para quem quer adicionar um detector, entregar um modelo ou entender o que o agente faz com eles. Para as chaves que configuram os detectores embutidos, veja [configuration.md](configuration.md).
 
 ## Onde os observadores se encaixam em uma rodada {#where-observers-sit-in-a-round}
 
@@ -27,7 +27,7 @@ pub struct Update<'a> {
 
 - `name` identifica o observador no arquivo de status e nos logs.
 - `observe` roda uma vez por rodada. O observador é `&mut self`, então mantém o seu próprio estado entre as rodadas.
-- `Update::at` é o instante da rodada. `Update::samples` são as amostras coletadas nesta rodada, incluindo os sinais vitais do próprio agente. `Update::store` é todo o histórico limitado, que já contém as amostras desta rodada. `Update::max_age` é a idade máxima que o ponto mais recente de uma série pode ter antes de contar como defasado. `Update::new` o define como zero, o que aceita apenas pontos da rodada atual, e o agente o define como um intervalo e meio.
+- `Update::at` é o instante da rodada. `Update::samples` são as amostras coletadas nesta rodada, incluindo os sinais vitais do próprio agente. `Update::store` é todo o histórico limitado, que já contém as amostras desta rodada. `Update::max_age` é a idade máxima que o ponto mais recente de uma série pode ter antes de contar como desatualizado. `Update::new` o define como zero, o que aceita apenas pontos da rodada atual, e o agente o define como um intervalo e meio.
 - `Output` é onde um observador escreve. `output.finding(finding)` reporta um achado. `output.sample(sample)` publica uma série derivada, como um modelo faz com a sua pontuação. `output.fault(message)` reporta que o observador não conseguiu fazer o seu trabalho nesta rodada, sem interrompê-lo.
 
 As amostras que um observador escreve em `Output` entram no armazenamento depois que o pipeline termina de rodar, então os observadores as veem a partir da próxima rodada.
@@ -42,7 +42,7 @@ Se um detector de limiar, de previsão, de anomalia ou de mudança responde à p
 
 ### Com um observador em um programa que incorpora o agente {#with-an-observer-in-an-embedding-program}
 
-Um programa que incorpora o agente implementa `Observer` e o registra com `AgentBuilder::observer`. O observador roda depois dos integrados e é agendado, isolado, reportado no arquivo de status e agrupado em incidentes como eles. `crates/agent/examples/custom_observer.rs` é um programa completo e roda com `cargo run -p sysora-agent --example custom_observer -- 80`. O observador que ele contém, tirado desse arquivo:
+Um programa que incorpora o agente implementa `Observer` e o registra com `AgentBuilder::observer`. O observador roda depois dos embutidos e é agendado, isolado, reportado no arquivo de status e agrupado em incidentes como eles. `crates/agent/examples/custom_observer.rs` é um programa completo e roda com `cargo run -p sysora-agent --example custom_observer -- 80`. O observador que ele contém, tirado desse arquivo:
 
 ```rust
 impl Observer for MemoryCeiling {
@@ -73,7 +73,7 @@ let mut agent =
     Agent::builder(config).sink(Console).observer(MemoryCeiling::new(ceiling)).build()?;
 ```
 
-### Como um detector integrado {#as-a-built-in-detector}
+### Como um detector embutido {#as-a-built-in-detector}
 
 Adicione um módulo a `crates/observers` com o observador e um tipo de regra. O tipo de regra deriva `Deserialize` com `deny_unknown_fields` e implementa `Rule`, cujo método `validate` recusa valores inválidos. Adicione uma seção para ele em `ObserversConfig` e inclua o observador em `ObserversConfig::pipeline`. Um detector que acompanha muitas séries deve guardar o seu estado em um `Episodes`, que lhe dá a histerese descrita abaixo.
 
@@ -146,7 +146,7 @@ Uma rodada tranquila e uma rodada sem dados são coisas diferentes, e os detecto
 | Insuficiente | A série tem menos pontos do que a regra precisa desde que começou ou desde a sua última interrupção | O episódio fica congelado |
 | Indisponível | O ponto mais recente é mais antigo que `max_age`, ou o modelo falhou | O episódio fica congelado |
 
-Um episódio congelado não é disparado, reduzido nem encerrado, e a sua contagem para disparar nem avança nem é zerada. Um coletor parado ou um reset de contador, portanto, não consegue encerrar um achado real, e dados defasados não conseguem disparar um. Se a série nunca voltar, ela sai do armazenamento depois de `store.stale_after` e o achado é encerrado como "stopped reporting". Uma tendência cujo ajuste é fraco demais para uma previsão conta como avaliada, porque o observador de fato a julgou. O observador de modelo congela o seu episódio da mesma forma e não publica nenhuma pontuação quando uma feature não tem uma janela completa.
+Um episódio congelado não é disparado, reduzido nem encerrado, e a sua contagem para disparar nem avança nem é zerada. Um coletor parado ou um reset de contador, portanto, não consegue encerrar um achado real, e dados desatualizados não conseguem disparar um. Se a série nunca voltar, ela sai do armazenamento depois de `store.stale_after` e o achado é encerrado como "stopped reporting". Uma tendência cujo ajuste é fraco demais para uma previsão conta como avaliada, porque o observador de fato a julgou. O observador de modelo congela o seu episódio da mesma forma e não publica nenhuma pontuação quando uma feature não tem uma janela completa.
 
 O pipeline soma os resultados por observador, e `sysora status` os mostra como `EVALUATED`, `INSUFFICIENT` e `UNAVAILABLE`.
 
@@ -268,9 +268,9 @@ Um diretório sem `manifest.toml` não é um pacote. O agente registra isso no n
 | it was trained on readings N ms apart but the agent samples every M ms | `interval_ms` não é `agent.interval`. Uma janela de leituras feitas em outro ritmo é uma entrada diferente, então o modelo é recusado e os observadores estatísticos continuam. |
 | it needs N bytes but only M remain in the memory budget | O modelo não cabe. N é o tamanho do arquivo quando ele é recusado antes de ser lido, o que acontece quando excede o que resta em mais de 64 KiB, e o tamanho da rede carregada nos demais casos. |
 
-Em todos os casos, o agente continua rodando com os seus observadores estatísticos. Um modelo que o loader recusa aparece em `sysora models list`, em `sysora models verify`, no arquivo de status e em `agent.models_rejected`, e a regra padrão `agent.models_rejected` dispara um achado para ele. Um pacote cujo manifesto é inválido não carrega nada e não conta nada, então essa regra fica em silêncio. Ele é `invalid` no arquivo de status, que `sysora status` imprime como `invalid pack at <dir>: <error>`. Também é uma falha em `sysora doctor`, um código de saída 1 em `sysora models list` e em `sysora models verify`, e um aviso no log.
+Em todos os casos, o agente continua rodando com os seus observadores estatísticos. Um modelo que o carregador recusa aparece em `sysora models list`, em `sysora models verify`, no arquivo de status e em `agent.models_rejected`, e a regra padrão `agent.models_rejected` dispara um achado para ele. Um pacote cujo manifesto é inválido não carrega nada e não conta nada, então essa regra fica em silêncio. Ele é `invalid` no arquivo de status, que `sysora status` imprime como `invalid pack at <dir>: <error>`. Também é uma falha em `sysora doctor`, um código de saída 1 em `sysora models list` e em `sysora models verify`, e um aviso no log.
 
-O formato, o loader, a verificação e o observador estão implementados e testados com pesos sintéticos. O primeiro pacote treinado, `sysora-trained`, com três modelos Nano apenas com evidências do Lab, acompanha os pacotes npm, os tarballs de release e a imagem de contêiner a partir da `0.1.0-alpha.3` ([a sua ficha](../models/sysora-trained/README.md)). O agente lê `models.dir` e, quando esse valor é deixado no padrão e não existe, lê `share/sysora/models` sob o prefixo do seu executável ([ADR 0021](adr/0021-model-pack-next-to-the-binary.md)).
+O formato, o carregador, a verificação e o observador estão implementados e testados com pesos sintéticos. O primeiro pacote treinado, `sysora-trained`, com três modelos Nano apenas com evidências do Lab, acompanha os pacotes npm, os tarballs de release e a imagem de contêiner a partir da `0.1.0-alpha.3` ([a sua ficha](../models/sysora-trained/README.md)). O agente lê `models.dir` e, quando esse valor é deixado no padrão e o diretório não existe, lê `share/sysora/models` sob o prefixo do seu executável ([ADR 0021](adr/0021-model-pack-next-to-the-binary.md)).
 
 ## A série `model.score` {#the-modelscore-series}
 
@@ -290,7 +290,7 @@ Um modelo chega a um pacote nestes passos. O pacote `sysora-ml` implementa os pa
 3. **Escolher as features e a normalização.** As séries e os rótulos são as flags `--feature` e a `window` é `--window`. O `mean` e o `std` de cada feature são calculados apenas nas execuções de treinamento, e o agente recorta o valor normalizado em ±10, como faz o trainer.
 4. **Treinar uma rede pequena.** Um perceptron multicamadas com camadas ocultas relu ou tanh, terminando em uma única saída com uma sigmoide, treinado com numpy, com execuções inteiras reservadas para validação e teste. Nada mais é necessário para treiná-lo, e numpy é um extra opcional.
 5. **Comparar com os baselines.** O relatório avalia o modelo nas execuções reservadas ao lado de dois baselines que não precisam de treinamento, o último valor e a tendência, e avisa quando o modelo não supera o melhor dos dois. Essa é a condição do [ADR 0006](adr/0006-ship-small-models-with-the-install.md) e a pergunta de pesquisa de [vision.md](vision.md). Superar os baselines nos dados de um único host não é o mesmo que superar os observadores estatísticos do agente em uma frota, e o [relatório](training.md#the-report) diz o que ele não consegue mostrar.
-6. **Exportar e verificar.** O trainer grava os tensores no layout acima, constrói o manifesto com os seus digests e verifica o pacote. O pacote `sysora-ml` serializa safetensors `f32` de forma determinística, contém um perceptron de referência, constrói e verifica pacotes e tem um teste de contrato que faz o loader em Rust e o lado Python concordarem sobre os mesmos bytes, dentro de `1e-5`. Esse teste cobre um pacote fixo e não cada pacote que é treinado.
+6. **Exportar e verificar.** O trainer grava os tensores no layout acima, constrói o manifesto com os seus digests e verifica o pacote. O pacote `sysora-ml` serializa safetensors `f32` de forma determinística, contém um perceptron de referência, constrói e verifica pacotes e tem um teste de contrato que faz o carregador em Rust e o lado Python concordarem sobre os mesmos bytes, dentro de `1e-5`. Esse teste cobre um pacote fixo e não cada pacote que é treinado.
 
 O lado Python é uma ferramenta para pacotes e para este treinamento. As ferramentas de pacote não têm dependência de runtime, e o treinamento adiciona numpy. O repositório não contém nenhum dataset, os seus únicos pesos treinados são os do pacote em `models/sysora-trained`, e `ml/` é o único lugar onde Python é usado. `python -m sysora_ml verify <pack>` e `sysora models verify` conferem os mesmos digests dos dois lados.
 

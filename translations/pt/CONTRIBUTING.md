@@ -67,7 +67,7 @@ Use o modo release, como faz a execução noturna. Um build de debug verifica o 
 ### Regras que as ferramentas impõem {#rules-that-the-tooling-enforces}
 
 - **Nenhum código unsafe.** O workspace define `unsafe_code = "forbid"`.
-- **Nenhum `unwrap`, `expect` nem `panic!` fora dos testes.** O Clippy avisa sobre `unwrap_used`, `expect_used`, `panic`, `todo`, `unimplemented` e `dbg_macro`, e o `make lint` transforma os avisos em erros. O `clippy.toml` os permite nos testes. Retorne um erro tipado no lugar deles.
+- **Nenhum `unwrap`, `expect` nem `panic!` fora dos testes.** O Clippy avisa sobre `unwrap_used`, `expect_used`, `panic`, `todo`, `unimplemented` e `dbg_macro`, e o `make lint` transforma os avisos em erros. O `clippy.toml` os permite nos testes. Retorne um erro tipado em vez disso.
 - **Sem impressão.** `print_stdout` e `print_stderr` geram avisos. A linha de comando escreve pelos handles que recebe, e o agente registra logs com `tracing`.
 - **Clippy `all` e `pedantic`** estão ativados, com alguns lints pedantic desligados no `Cargo.toml` do workspace. Os tipos públicos implementam `Debug`, porque `missing_debug_implementations` avisa.
 - **A formatação** segue o `rustfmt.toml`: largura máxima de 100 colunas. O `.editorconfig` define o resto.
@@ -83,7 +83,7 @@ Nenhum lint verifica estas regras, então um revisor vai verificar.
 - **Estrutura de nível de biblioteca.** Cada crate tem um README que o explica, com um exemplo que roda. Os itens públicos são pequenos e tipados. Os erros são enums com `thiserror`.
 - **Os testes constroem árvores de diretórios falsas** com `HostPaths::under`, como faz o `FakeHost` em `crates/collectors/src/testing.rs`, para que deem o mesmo resultado em qualquer host. Não faça um teste depender do próprio `/proc` da máquina.
 - **A configuração é estrita.** Uma chave nova tem um valor padrão, uma regra de validação quando pode estar errada e uma entrada em [docs/configuration.md](docs/configuration.md). Chaves desconhecidas continuam sendo erros ([ADR 0009](docs/adr/0009-toml-configuration.md)).
-- **O agente só lê.** Uma mudança que escreva fora do arquivo de status, dos sinks e dos logs, ou que abra uma conexão de rede ou um socket para outro processo, precisa antes de um ADR ([ADR 0008](docs/adr/0008-cloud-native-agent-contract.md), [ADR 0017](docs/adr/0017-container-names-from-the-runtime-socket.md)).
+- **O agente só lê.** Uma mudança que escreva fora do arquivo de status, dos sinks e dos logs, ou que abra uma conexão de rede ou um socket para outro processo, precisa de um ADR antes ([ADR 0008](docs/adr/0008-cloud-native-agent-contract.md), [ADR 0017](docs/adr/0017-container-names-from-the-runtime-socket.md)).
 
 ### Adicionar um coletor {#adding-a-collector}
 
@@ -100,7 +100,7 @@ Um coletor lê arquivos do kernel e retorna amostras. Os 13 que existem estão e
 As regras padrão são funções Rust em `crates/observers/src/defaults.rs`, agrupadas por domínio: `memory_rules`, `cpu_rules`, `storage_rules`, `network_rules`, `kernel_rules`, `container_rules` e `agent_rules` para as regras de limiar, e depois `default_forecast_rules` e `default_anomaly_rules`.
 
 1. **Adicione a regra** com o builder que as regras vizinhas usam: um id da forma `<domain>.<name>`, uma descrição de uma linha, a métrica, o domínio e os limites com `.warn()` e `.crit()`. Adicione `.labeled(key, value)` para selecionar uma série, `.on_delta()` para um contador, e `.sustain(raise, clear)` quando 3 e 3 rodadas não servirem.
-2. **Observe uma métrica que existe.** O `crates/agent/tests/catalog.rs` falha quando uma regra padrão observa uma métrica que nenhum coletor nem nenhum indicador vital do agente produz (`every_default_rule_watches_a_metric_the_agent_produces`). O mesmo arquivo verifica que os nomes de métricas dos coletores e do agente nunca colidem, e que a configuração padrão monta um pipeline. Uma regra para uma métrica que ainda não existe precisa antes do seu coletor.
+2. **Observe uma métrica que existe.** O `crates/agent/tests/catalog.rs` falha quando uma regra padrão observa uma métrica que nenhum coletor nem nenhum sinal vital do agente produz (`every_default_rule_watches_a_metric_the_agent_produces`). O mesmo arquivo verifica que os nomes de métricas dos coletores e do agente nunca colidem, e que a configuração padrão monta um pipeline. Uma regra para uma métrica que ainda não existe precisa do seu coletor antes.
 3. **Mantenha o conjunto de regras válido.** Os testes em `defaults.rs` exigem que toda regra seja válida, que os ids sejam únicos entre os conjuntos de limiar, previsão e anomalia, e que toda janela de previsão caiba na capacidade padrão das séries.
 4. **Documente-a** nas tabelas de regras padrão de [docs/configuration.md](docs/configuration.md#default-rules) à mão, e atualize a contagem de regras onde ela aparece: `README.md`, `docs/architecture.md`, `docs/roadmap.md` e `docs/configuration.md`.
 

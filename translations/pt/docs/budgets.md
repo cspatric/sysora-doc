@@ -16,7 +16,7 @@ Os limites externos vêm da [Observabilidade](observability.md#initial-targets-t
 | Latência da aplicação | Aumento do p95 abaixo de 1% | Metas de observabilidade |
 | Hosts | Máquinas de 2 GB e de 4 GB | Direção de 2026-12-11 |
 
-O agente hoje, segundo a [medição do pool de probes](observability.md#the-probe-pool): 6,1 MiB a 6,3 MiB residentes e 0,03% a 0,04% de um núcleo no intervalo padrão de 10 s, e 6,0 MiB a 6,4 MiB e 0,35% a 0,38% em 1 s, com 10 threads em um host com 8 mounts, que são as duas do agente e uma para cada mount sondado. A v0.1 mediu 4,9 MiB e 0,03% em 10 s, e 5,1 MiB e 0,30% a 0,32% em 1 s, nas mesmas execuções. Isso é em uma máquina de desenvolvimento de 19 GiB sem carga de trabalho, então ainda não diz nada sobre um host de 2 GB. O binário de release tem 4,5 MB (4.479.288 bytes) no build de release com glibc, contra 3,0 MB da v0.1. As threads estão listadas em [Observabilidade](observability.md#performance-and-isolation).
+O agente hoje, segundo a [medição do pool de probes](observability.md#the-probe-pool): 6,1 MiB a 6,3 MiB residentes e 0,03% a 0,04% de um núcleo no intervalo padrão de 10 s, e 6,0 MiB a 6,4 MiB e 0,35% a 0,38% em 1 s, com 10 threads em um host com 8 mounts, que são as duas do agente e uma para cada mount sondado. A v0.1 mediu 4,9 MiB e 0,03% em 10 s, e 5,1 MiB e 0,30% a 0,32% em 1 s, nas mesmas execuções. Isso vale para uma máquina de desenvolvimento de 19 GiB sem carga de trabalho, então ainda não diz nada sobre um host de 2 GB. O binário de release tem 4,5 MB (4.479.288 bytes) no build de release com glibc, contra 3,0 MB da v0.1. As threads estão listadas em [Observabilidade](observability.md#performance-and-isolation).
 
 ## Alocação de memória {#memory-allocation}
 
@@ -59,7 +59,7 @@ Conceptual, previsto para o [M1](roadmap.md#m1-governor-schedules-and-bounded-fl
 | C0 | Menos de 50 µs | `/proc/meminfo`, `/proc/pressure/*`, `/proc/loadavg` |
 | C1 | Menos de 1 ms | `/proc/<pid>/stat` de um processo: cerca de 10 µs aqui, 4,9 ms para todos os 461 processos |
 | C2 | Menos de 10 ms | Um diretório de cgroup com seus `cpu.stat`, `memory.stat` e `io.stat` |
-| C3 | 10 ms ou mais, ou toma um lock do kernel | `/proc/<pid>/smaps_rollup`: cerca de 2,2 ms por processo aqui, 493 ms para 226 processos legíveis |
+| C3 | 10 ms ou mais, ou adquire um lock do kernel | `/proc/<pid>/smaps_rollup`: cerca de 2,2 ms por processo aqui, 493 ms para 226 processos legíveis |
 
 A dispersão é o argumento a favor de uma coleta que leva o custo em conta. Uma varredura completa de `stat` é barata o bastante para rodar a cada rodada em um laptop, e a 10 µs por processo custaria no máximo cerca de 0,5% de um núcleo a cada 10 s com 5.000 processos. O detalhe de memória por processo vindo de `smaps_rollup` é duzentas vezes mais caro por processo, então fica reservado aos poucos processos que uma investigação já está examinando. Os números reais vêm dos benchmarks em Rust do experimento E1.
 
@@ -104,7 +104,7 @@ A v0.1 só tem esse tipo de limite. `store.max_series` é um teto global, a part
 
 Conceptual, previsto para o [M1](roadmap.md#m1-governor-schedules-and-bounded-flow). Não existe governor na v0.1: nada no código vigia os orçamentos, move o agente entre níveis nem o faz sair quando a memória passa de um teto. Um agente que está acima de um orçamento continua rodando como está, e o que o protege são os limites no código e os tetos do seu supervisor. O que o agente faz hoje é reportar o seu próprio uso como séries, `agent.memory_rss_bytes`, `agent.cpu_percent` e `agent.tick_duration_seconds`, e as regras padrão `agent.memory`, `agent.cpu` e `agent.slow_rounds` geram um achado quando uma delas ultrapassa um limiar fixo. O resto desta seção é o design.
 
-O governor vigia o uso que o próprio agente faz de cada orçamento e as profundidades das filas, e move o agente entre níveis. Cada movimento é um registro e um campo de status, então a degradação é observável.
+O governor vigia o uso que o próprio agente faz de cada orçamento e a profundidade das filas, e move o agente entre níveis. Cada movimento é um registro e um campo de status, então a degradação é observável.
 
 | Nível | Quando | O que muda |
 |---|---|---|

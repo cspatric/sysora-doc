@@ -2,7 +2,7 @@
 
 Prompts interativos de terminal para a linha de comando do Sysora: uma escolha única, várias escolhas, uma pergunta de sim ou não e uma linha de texto, com cores, um spinner e um banner animado.
 
-A crate não adiciona nenhuma biblioteca de terminal ao build. Ela coloca o terminal em um modo sem eco com `rustix`, decodifica as teclas por conta própria e desenha com sequências de escape ANSI. Todo prompt conversa com a trait `Terminal`, e `testing::ScriptedTerminal` reproduz teclas e desenha as sequências de escape em uma tela virtual. Os fluxos interativos são, portanto, testados sem um terminal, e os testes leem o que o usuário veria.
+O crate não adiciona nenhuma biblioteca de terminal ao build. Ele coloca o terminal em um modo sem eco com `rustix`, decodifica as teclas por conta própria e desenha com sequências de escape ANSI. Todo prompt conversa com o trait `Terminal`, e `testing::ScriptedTerminal` reproduz teclas e desenha as sequências de escape em uma tela virtual. Os fluxos interativos são, portanto, testados sem um terminal, e os testes leem o que o usuário veria.
 
 ```rust
 use sysora_prompt::testing::ScriptedTerminal;
@@ -30,7 +30,7 @@ assert_eq!(
 | `SystemTerminal` | O terminal real, na entrada e na saída padrão. |
 | `testing::ScriptedTerminal`, `testing::Screen` | Um terminal para testes. |
 
-Um prompt que o usuário cancela com Esc ou Ctrl-C retorna `PromptError::Cancelled`, e nada foi decidido. Uma entrada fechada retorna `PromptError::EndOfInput`. A crate não instala nenhum handler de sinais: uma aplicação que quer que `SIGTERM` ou `SIGHUP` encerrem um prompt registra a sua própria flag e a entrega a `SystemTerminal::with_interrupt`, e o prompt então retorna `PromptError::Interrupted`. Em cada caso, o terminal é restaurado quando o `SystemTerminal` é descartado.
+Um prompt que o usuário cancela com Esc ou Ctrl-C retorna `PromptError::Cancelled`, e nada foi decidido. Uma entrada fechada retorna `PromptError::EndOfInput`. O crate não instala nenhum handler de sinais: uma aplicação que quer que `SIGTERM` ou `SIGHUP` encerrem um prompt registra a sua própria flag e a entrega a `SystemTerminal::with_interrupt`, e o prompt então retorna `PromptError::Interrupted`. Em cada caso, o terminal é restaurado quando o `SystemTerminal` é descartado.
 
 ## Teclas {#keys}
 
@@ -53,7 +53,7 @@ Um prompt que o usuário cancela com Esc ou Ctrl-C retorna `PromptError::Cancell
 
 ## Limites {#limits}
 
-- Apenas Linux. A crate usa `termios` e `poll` por meio do `rustix` e não contém nenhum código `unsafe`.
-- As larguras dos caracteres vêm de uma tabela curta de faixas largas e combinantes, e não do banco de dados Unicode completo. Um símbolo raro pode ser avaliado errado por uma coluna.
+- Apenas Linux. O crate usa `termios` e `poll` por meio do `rustix` e não contém nenhum código `unsafe`.
+- As larguras dos caracteres vêm de uma tabela curta de faixas de caracteres largos e combinantes, e não do banco de dados Unicode completo. Um símbolo raro pode ser avaliado errado por uma coluna.
 - O tamanho do terminal é lido a cada redesenho, então um redimensionamento aparece na próxima tecla ou no próximo quadro. Não há suporte a mouse nem a bracketed paste.
 - Um prompt é desenhado dentro da altura da janela. Uma lista mais longa que a janela rola, e as linhas acima e abaixo são contadas.

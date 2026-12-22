@@ -24,4 +24,4 @@ proc = "/host/proc"
 sys = "/host/sys"
 ```
 
-Toda chave é opcional e tem como padrão o caminho real. Chaves desconhecidas são rejeitadas.
+Toda chave é opcional e, por padrão, usa o caminho real. Chaves desconhecidas são rejeitadas.

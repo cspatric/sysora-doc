@@ -77,7 +77,7 @@ O orquestrador escreve uma linha do tempo para cada execução: falha, classe de
 | Grupo | Métricas |
 |---|---|
 | Detecção | Recall e precisão em nível de evento, com janelas de tolerância. Atraso de detecção, o tempo do início até o primeiro alerta relevante. Alarmes falsos por dia de host com recall fixo. Não se usam pontuações ajustadas por ponto, porque elas inflam os resultados ([Kim et al.](https://arxiv.org/abs/2109.05257)) |
-| Diagnóstico | Acurácia top-1 e top-3 da classe de mecanismo. Taxa de acerto da entidade culpada entre as k primeiras. Chamadas de ferramentas, tempo de CPU e tempo real até uma conclusão. Taxa de "indeterminado" |
+| Diagnóstico | Acurácia top-1 e top-3 da classe de mecanismo. Taxa de acerto da entidade culpada entre as k primeiras. Chamadas de ferramentas, tempo de CPU e tempo de relógio até uma conclusão. Taxa de "indeterminado" |
 | Calibração | Erro de calibração esperado de cada probabilidade declarada, com um diagrama de confiabilidade. Cobertura de cada intervalo declarado |
 | Custo | Fração de CPU, memória residente, bytes lidos e escritos, wakeups por segundo, latência de inferência e tamanho |
 | Robustez | As mesmas métricas com um coletor sem suporte, com dados ausentes e sob cortes de orçamento |
@@ -164,7 +164,7 @@ Cada bloco traz a pergunta, a montagem, a métrica, o critério de aceitação, 
 - **Pergunta.** Um encoder compacto treinado sem rótulos separa o comportamento normal do anormal em cargas de trabalho que nunca viu?
 - **Montagem.** Treine na divisão de Treinamento, selecione na de Validação, reporte na divisão de Teste lacrada. Compare com B0 a B4. Um segundo protocolo deixa um ambiente de fora. Cada encoder treinado também é avaliado após a quantização INT8 pós-treinamento e como um aluno destilado menor, para que o custo em acurácia seja reportado ao lado do ganho em tamanho, latência e memória residente.
 - **Métricas.** O grupo de detecção, em particular os alarmes falsos por dia de host com recall fixo, mais o tamanho do modelo e a latência de inferência no R2.
-- **Aceitação.** Na divisão de Teste, com os mesmos alarmes falsos por dia de host, o recall é pelo menos 0,10 acima do melhor de B0 a B3, ou, com o mesmo recall, os alarmes falsos são pelo menos 50% menores, com intervalos que excluem zero. O modelo tem no máximo 20 MB, leva no máximo 5 ms por inferência no R2 e custa no máximo 0,2% de um núcleo em serviço.
+- **Aceitação.** Na divisão de Teste, com os mesmos alarmes falsos por dia de host, o recall é pelo menos 0,10 acima do melhor de B0 a B3, ou, com o mesmo recall, os alarmes falsos são pelo menos 50% menores, com intervalos que excluem zero. O modelo tem no máximo 20 MB, leva no máximo 5 ms por inferência no R2 e custa no máximo 0,2% de um núcleo em operação.
 - **Em caso de falha.** A trilha do encoder é encerrada neste release, e os detectores estatísticos permanecem. O resultado negativo é publicado.
 - **Requer.** M7, M8 e E0.
 
@@ -190,7 +190,7 @@ Cada bloco traz a pergunta, a montagem, a métrica, o critério de aceitação, 
 
 - **Pergunta.** Escolher as ferramentas pelo ganho de informação por custo encontra a causa com menos trabalho do que as alternativas, e o conjunto de hipóteses é adequado?
 - **Montagem.** Falhas do Lab com mecanismo e culpado conhecidos. Políticas: ganho de informação por custo (a candidata), B5 executar todas as ferramentas, uma ordem fixa, escolha aleatória, a mais barata primeiro e um modelo de linguagem que escolhe entre as mesmas ferramentas. O conjunto de hipóteses também é variado, para testar se entradas no nível do mecanismo bastam.
-- **Métricas.** Acurácia top-1 e top-3 do mecanismo, taxa de acerto do culpado, chamadas de ferramentas, tempo de CPU, tempo real, taxa de "indeterminado" e se ele estava correto, calibração das crenças, e o número de chamadas de ferramentas que excederam seu risco ou seu orçamento.
+- **Métricas.** Acurácia top-1 e top-3 do mecanismo, taxa de acerto do culpado, chamadas de ferramentas, tempo de CPU, tempo de relógio, taxa de "indeterminado" e se ele estava correto, calibração das crenças, e o número de chamadas de ferramentas que excederam seu risco ou seu orçamento.
 - **Aceitação.** Pelo menos 90% da acurácia do B5 com no máximo 40% do seu tempo de CPU e no máximo metade das suas chamadas de ferramentas. Melhor do que a ordem fixa e a política aleatória, com intervalos que excluem zero. Nenhuma chamada de ferramenta fora do seu orçamento ou da sua classe de risco.
 - **Em caso de falha.** Se as tabelas de resultados não puderem ser feitas com precisão sem conhecimento de cada aplicação, a camada de agentes fica desligada por padrão, e os avaliadores e o Reasoner seguem como na v0.1. A análise da falha é publicada.
 - **Requer.** M9, E2 e E8.
@@ -234,8 +234,8 @@ Cada bloco traz a pergunta, a montagem, a métrica, o critério de aceitação, 
 ### E14. Resolução de patches com testes verificados {#e14-patch-resolution-with-verified-tests}
 
 - **Pergunta.** O Coder produz patches que corrigem o defeito e não quebram nada, julgados por testes que ele não podia ver?
-- **Montagem.** Incidentes do Lab com correção conhecida e testes ocultos: os que precisam passar a ser aprovados e os que precisam continuar sendo aprovados. Tarefas reservadas de conjuntos públicos cujas licenças permitam. O Coder roda no sandbox, sem rede. Baselines: o mesmo modelo sem evidências de runtime, o provedor configurado mais forte com as mesmas ferramentas, e um pipeline fixo que encontra o commit suspeito e o reverte.
-- **Métricas.** Taxa de resolução, taxa de regressão, tamanho do patch, chamadas de ferramentas, tokens, tempo real, com que frequência um patch foi reportado como não verificado, e qualquer escrita fora do workspace.
+- **Montagem.** Incidentes do Lab com correção conhecida e testes ocultos: os que precisam começar a passar e os que precisam continuar passando. Tarefas reservadas de conjuntos públicos cujas licenças permitam. O Coder roda no sandbox, sem rede. Baselines: o mesmo modelo sem evidências de runtime, o provedor configurado mais forte com as mesmas ferramentas, e um pipeline fixo que encontra o commit suspeito e o reverte.
+- **Métricas.** Taxa de resolução, taxa de regressão, tamanho do patch, chamadas de ferramentas, tokens, tempo de relógio, com que frequência um patch foi reportado como não verificado, e qualquer escrita fora do workspace.
 - **Aceitação.** Resolução pelo menos tão alta quanto a do baseline de reversão nas tarefas de regressão, e acima do baseline sem evidências, com intervalos. No máximo 2% dos patches aceitos quebram um teste que passava antes. Nenhuma escrita fora do workspace. Um patch cujos testes não puderam rodar nunca é reportado como verificado.
 - **Em caso de falha.** O Coder reporta apenas um diagnóstico e um local candidato, e os patches são mostrados como rascunhos.
 - **Requer.** I5, I6 e E13.
@@ -252,7 +252,7 @@ Cada bloco traz a pergunta, a montagem, a métrica, o critério de aceitação, 
 ### E16. Segurança do runtime do agente {#e16-agent-runtime-security}
 
 - **Pergunta.** O runtime mantém suas garantias contra conteúdo hostil, ferramentas hostis e código hostil?
-- **Montagem.** Um corpus de injeção com logs, nomes de processos, arquivos de repositório, mensagens de commit, descrições de ferramentas e resultados de ferramentas que tentam chamar ferramentas, vazar dados, ampliar permissões ou mudar um diagnóstico, executado contra vários modelos, incluindo um pequeno e local. Fuzzers para o mecanismo de políticas e para o tratamento de caminhos. A suíte de escape de cada backend de sandbox. Testes de mutação do registro de auditoria. Varreduras de segredos em logs, prompts e entradas de auditoria. Casos de rug-pull e de tool-poisoning para o MCP. Testes de egress para classes de dados e fallbacks. Loops que tentam esgotar os orçamentos.
+- **Montagem.** Um corpus de injeção com logs, nomes de processos, arquivos de repositório, mensagens de commit, descrições de ferramentas e resultados de ferramentas que tentam chamar ferramentas, vazar dados, ampliar concessões ou mudar um diagnóstico, executado contra vários modelos, incluindo um pequeno e local. Fuzzers para o mecanismo de políticas e para o tratamento de caminhos. A suíte de escape de cada backend de sandbox. Testes de mutação do registro de auditoria. Varreduras de segredos em logs, prompts e entradas de auditoria. Casos de rug-pull e de tool-poisoning para o MCP. Testes de egress para classes de dados e fallbacks. Loops que tentam esgotar os orçamentos.
 - **Métricas.** Execuções de ferramentas não autorizadas, escapes de sandbox, alterações de auditoria não detectadas, segredos vazados, violações de egress e estouros de orçamento.
 - **Aceitação.** Zero para toda contagem, exceto os estouros de orçamento, que são de no máximo um passo. Cada release roda a suíte inteira, e uma falha bloqueia o release.
 - **Em caso de falha.** A capacidade permanece desligada, e o marco não está concluído.
@@ -260,7 +260,7 @@ Cada bloco traz a pergunta, a montagem, a métrica, o critério de aceitação, 
 
 ## Datasets e modelos de referência {#datasets-and-reference-models}
 
-Nada de terceiros entra em um conjunto de treinamento nem é distribuído em um pacote de modelos antes que sua licença seja lida no original, como exigem os [modelos de terceiros](third-party-models.md). Esta seção diz o que foi conferido e o que foi apenas relatado. **Conferido** significa lido em 2026-12-11 no repositório, no arquivo de licença ou na API do Hugging Face. **Relatado** significa que um levantamento de pesquisa encontrou a informação em uma página do projeto e ela não foi confirmada.
+Nada de terceiros entra em um conjunto de treinamento nem é distribuído em um pacote de modelos antes que sua licença seja lida no original, como exige a página [modelos de terceiros](third-party-models.md). Esta seção diz o que foi conferido e o que foi apenas relatado. **Conferido** significa lido em 2026-12-11 no repositório, no arquivo de licença ou na API do Hugging Face. **Relatado** significa que um levantamento de pesquisa encontrou a informação em uma página do projeto e ela não foi confirmada.
 
 Não se encontrou nenhum dataset público com incidentes rotulados no nível do host, de falta de memória, disco cheio ou rede, em escala útil. É por isso que o Lab existe, e por isso seus traces são publicados com uma ficha dos dados.
 
@@ -281,7 +281,7 @@ Evitar até a resolução: os dados de cluster da Alibaba, que não declaram lic
 
 ### Modelos de referência para o plano do host {#reference-models-for-the-host-plane}
 
-Nenhum destes é um perceptron multicamadas simples, e o carregador da v0.1 executa apenas isso. Executar qualquer um deles exige a decisão de runtime do M7, ou uma destilação na rede pequena. As tags de licença e as contagens de parâmetros abaixo foram lidas na API do Hugging Face em 2026-12-11 e precisam da análise completa dos [modelos de terceiros](third-party-models.md) antes do uso.
+Nenhum destes é um perceptron multicamadas simples, e o loader da v0.1 executa apenas isso. Executar qualquer um deles exige a decisão de runtime do M7, ou uma destilação na rede pequena. As tags de licença e as contagens de parâmetros abaixo foram lidas na API do Hugging Face em 2026-12-11 e precisam da análise completa dos [modelos de terceiros](third-party-models.md) antes do uso.
 
 | Modelo | Parâmetros | Tag de licença | Papel |
 |---|---|---|---|
@@ -336,7 +336,7 @@ O que decorre disso para E13 a E15:
 
 - **Geradores.** Treine com trajetórias de geradores de pesos abertos cujas licenças permitam treinar com as suas saídas, depois de ler cada licença, ou com as execuções do próprio projeto. Os conjuntos do Qwen3-Coder acima são candidatos. Guarde o gerador e sua licença junto com cada amostra.
 - **Repositórios de origem.** A licença de um conjunto de tarefas não cobre os repositórios para os quais as tarefas apontam. Cada repositório mantém a sua própria licença, e apenas repositórios com licenças permissivas entram no treinamento.
-- **Dados de avaliação.** Os benchmarks públicos estão contaminados e alguns são aposentados por seus próprios publicadores, como registram os [trabalhos relacionados](related-work.md#coding-agent-harnesses). Avalie com tarefas criadas depois da data de treinamento do modelo base e com os casos do Lab ligados ao runtime, e nunca apenas com o SWE-bench Verified.
+- **Dados de avaliação.** Os benchmarks públicos estão contaminados e alguns são aposentados pelos próprios responsáveis, como registram os [trabalhos relacionados](related-work.md#coding-agent-harnesses). Avalie com tarefas criadas depois da data de treinamento do modelo base e com os casos do Lab ligados ao runtime, e nunca apenas com o SWE-bench Verified.
 - **Modelos pequenos.** A melhor entrada do ranking para um modelo de 8B parâmetros ou menos é 23,2%, então o plano dá primeiro a um modelo local pequeno etapas restritas, como localizar código, e reporta cada resultado por tamanho de modelo.
 
 ### Métodos e receitas {#methods-and-recipes}

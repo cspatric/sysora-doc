@@ -55,7 +55,7 @@ Um modelo vê os últimos `window` pontos de cada feature, do mais antigo ao mai
 - Uma feature está pronta depois de `window` pontos desde a sua última interrupção, como o reinício de um contador, e desde o último salto para trás do relógio de mais de um segundo. Um salto para trás menor é descartado.
 - O ponto mais recente não pode ser mais antigo que um intervalo e meio. Uma rodada sem um valor novo para cada feature não gera janela.
 - Valores que não são finitos são descartados.
-- O agente mantém 360 pontos de cada série por padrão, então uma janela não pode ser mais longa que isso. O treinamento recusa uma janela mais longa, porque o modelo nunca poderia rodar.
+- O agente mantém 360 pontos de cada série por padrão, então uma janela não pode ser mais longa que isso. O código de treinamento recusa uma janela mais longa, porque o modelo nunca poderia rodar.
 
 Um teste de contrato mantém este replay igual ao do agente. `ml/tests/fixtures/windows/cases.json` lista à mão um conjunto de casos pequenos: as leituras e as interrupções de cada rodada, e a entrada que o modelo deve receber, ou nenhuma. O código de treinamento reproduz o arquivo em `ml/tests/test_windows_contract.py`, e `crates/agent/tests/windows_contract.rs` o reproduz pelo próprio caminho de replay do agente, com um modelo que registra o que recebe. Os dois devem produzir as entradas listadas com diferença de até `1e-6`, e os dois conferem os limites acima, 360 pontos e um segundo, com os registrados no arquivo. Uma mudança em como o agente constrói uma janela faz um lado falhar até que o outro a acompanhe.
 
@@ -83,7 +83,7 @@ Isso rotula o estado da falha, o que é detecção e não previsão. Uma janela 
 
 ## Destilação a partir de um modelo de previsão {#distillation-from-a-forecasting-model}
 
-Um modelo de previsão pré-treinado não pode rodar no agente, que roda apenas perceptrons multicamada. Mesmo assim, ele pode ensinar um. O `sysora-ml teach` reproduz cada execução, pede ao modelo que preveja cada ponto de cada feature a partir dos pontos anteriores e grava `teacher.json` ao lado do trace: para cada rodada, o quanto o valor real se afastou da mediana da previsão, em unidades da dispersão entre os quantis de 10% e 90%, tomando o pior valor entre as features. Um ponto que o modelo não esperava recebe uma pontuação alta.
+Um modelo de previsão pré-treinado não pode rodar no agente, que roda apenas perceptrons multicamadas. Mesmo assim, ele pode ensinar um. O `sysora-ml teach` reproduz cada execução, pede ao modelo que preveja cada ponto de cada feature a partir dos pontos anteriores e grava `teacher.json` ao lado do trace: para cada rodada, o quanto o valor real se afastou da mediana da previsão, em unidades da dispersão entre os quantis de 10% e 90%, tomando o pior valor entre as features. Um ponto que o modelo não esperava recebe uma pontuação alta.
 
 ```console
 $ cd ml
@@ -111,7 +111,7 @@ O treinamento ajusta os pesos nas execuções de treinamento. A parada antecipad
 
 ## O modelo {#the-model}
 
-O modelo é um perceptron multicamada do tipo que o agente executa: camadas densas com unidades ocultas `relu` ou `tanh` e uma saída com uma sigmoide, entre 0 e 1. Ele é treinado com a entropia cruzada da saída contra o rótulo, ponderada para que as duas classes contem o mesmo, porque os incidentes são janelas raras. Uma penalidade L2 age sobre os pesos, o otimizador é o Adam sobre minibatches embaralhados, e o treinamento para quando a perda de validação não melhora por `--patience` épocas. Ele guarda os pesos da melhor época. A seed fixa os pesos iniciais e o embaralhamento, de modo que os mesmos dados e opções dão o mesmo pacote.
+O modelo é um perceptron multicamadas do tipo que o agente executa: camadas densas com unidades ocultas `relu` ou `tanh` e uma saída com uma sigmoide, entre 0 e 1. Ele é treinado com a entropia cruzada da saída contra o rótulo, ponderada para que as duas classes contem o mesmo, porque os incidentes são janelas raras. Uma penalidade L2 age sobre os pesos, o otimizador é o Adam sobre minibatches embaralhados, e o treinamento para quando a perda de validação não melhora por `--patience` épocas. Ele guarda os pesos da melhor época. A seed fixa os pesos iniciais e o embaralhamento, de modo que os mesmos dados e opções dão o mesmo pacote.
 
 Os pesos são arredondados para `f32` antes de qualquer medição, porque essa é a precisão do arquivo e do agente. Os números do relatório são os do modelo arredondado.
 
@@ -150,7 +150,7 @@ O comando acrescenta um aviso nestes casos:
 ## O que o pipeline não mostra {#what-the-pipeline-does-not-show}
 
 - **Um ritmo diferente é recusado, não adaptado.** Um modelo treinado a um segundo vê um sinal diferente a dez. O pacote registra `interval_ms` e o agente rejeita o modelo quando `agent.interval` é outro número de milissegundos, de modo que um pacote treinado com traces do Lab a um segundo não carrega em um agente que coleta amostras a cada dez segundos. Nada reamostra os dados: para usar um modelo em outro intervalo, grave traces nesse intervalo e treine de novo. Um agente compilado antes de a chave existir a ignora e carrega o modelo.
-- **Comportamento no agente.** O modelo é treinado em `f64` e armazenado em `f32`, e o agente calcula em `f32`. Um teste de contrato faz o carregador em Rust e o lado Python concordarem dentro de `1e-5` em um pacote fixo. A construção das janelas tem o seu próprio teste de contrato, descrito em [Janelas](#windows). Nenhum dos dois testes roda em cada pacote treinado. Para conferir um, reproduza um trace reservado pelo agente com o pacote instalado, como em [Uma primeira execução](#a-first-run), e compare.
+- **Comportamento no agente.** O modelo é treinado em `f64` e armazenado em `f32`, e o agente calcula em `f32`. Um teste de contrato faz o carregador em Rust e o lado Python concordarem dentro de `1e-5` em um pacote fixo. A construção das janelas tem o seu próprio teste de contrato, descrito em [Janelas](#windows). Nenhum dos dois testes roda em cada pacote treinado. Para conferir um, reproduza, no agente, um trace reservado com o pacote instalado, como em [Uma primeira execução](#a-first-run), e compare.
 - **O replay dos alarmes é uma estimativa.** Ele aplica a histerese do agente e nada mais. Deixa de fora os outros observadores, as regras e o agrupamento de achados em incidentes.
 - **Poucas execuções e um só host.** Uma divisão com poucas execuções dá números sem intervalo, e um host não diz nada sobre outro. O `sysora-ml evaluate` calcula intervalos bootstrap para um detector sobre execuções, e o relatório de treinamento não.
 - **Falhas injetadas.** Os scripts do Lab injetam quatro falhas: uma CPU saturada, um limite de memória em um cgroup, um vazamento de memória e um disco saturado. Um modelo treinado com elas reconhece essas, e nada aqui diz como ele se comporta diante de um vazamento real, de um vizinho barulhento ou de um disco com defeito.
@@ -198,7 +198,7 @@ $ sysora models install model/pack
 
 O `sysora models install` verifica o pacote de novo, o copia para `models.dir` e imprime quais modelos carregam dentro do orçamento de memória. Depois reinicie o agente, como descreve [Instalar um pacote de modelos](deployment.md#installing-a-model-pack).
 
-Para ver o que o agente fará com um pacote antes de ele rodar ao vivo, reproduza um trace reservado por ele e leia os achados do observador de modelos:
+Para ver o que o agente fará com um pacote antes de ele rodar ao vivo, reproduza com ele um trace reservado e leia os achados do observador de modelos:
 
 ```console
 $ cat replay.toml

@@ -18,9 +18,9 @@
 - **O último valor superou todos os modelos.** Na pressão de I/O, o último valor ordenou as janelas de teste com uma AUC de 0,998, e nenhum modelo passou de 0,54. Para memória usada acima de 60%, o último valor obteve de 0,82 a 0,83 e os modelos, de 0,78 a 0,81.
 - **O tamanho não ajudou.** Todo modelo parou cedo, com a melhor época entre 0 e 8, então a capacidade extra nunca foi usada. Uma janela mais longa ajudou mais que uma rede mais larga, em 0,01 a 0,02 de AUC, o que está dentro do ruído de 7 a 11 eventos de teste.
 - **O rótulo era fácil demais.** `future-level` pergunta se uma série vai cruzar um nível. A pressão e a memória variam de forma suave, então o valor atual já responde a isso.
-- **Os dados não tinham eventos para aprender.** A memória nunca passou de 70,5%, então um rótulo em 90% não teve nenhuma janela positiva entre 8908. Os kills por falta de memória desse servidor foram limites de cgroup dentro de uma única rodada de 10 segundos, que nenhum modelo de séries do host enxerga.
+- **Os dados não tinham eventos para aprender.** A memória nunca passou de 70,5%, então um rótulo em 90% não teve nenhuma janela positiva entre 8.908. Os kills por falta de memória desse servidor foram limites de cgroup dentro de uma única rodada de 10 segundos, que nenhum modelo de séries do host enxerga.
 
-O que falta são dados com eventos reais no intervalo em que o agente roda, e uma medida de "melhor" que sejam os próprios observadores do agente. Este plano fornece as duas coisas.
+O que falta são dados com eventos reais no intervalo em que o agente roda, e uma medida de "melhor" que seja a dos próprios observadores do agente. Este plano fornece as duas coisas.
 
 **Verify.** O piloto rodou em outra estação de trabalho, com Python 3.12 e numpy 1.26, em um único host e com 2 a 11 eventos por divisão. Os traces dele ficam fora do repositório porque nomeiam o host, e os números dele são dados de desenvolvimento, não resultados.
 
@@ -100,16 +100,16 @@ Cada item é um pull request pequeno, nesta ordem, e nada depois do item 1 come�
 
 ## Ambiente {#environment}
 
-O laptop tem um kernel Linux 7.0 com cgroup v2 e informações de pressão, 16 núcleos e 30 GB de memória. Compilar e treinar exige uma toolchain Rust na versão 1.88 ou mais recente, instalada com o rustup no diretório home, o `uv` para o ambiente de `ml/` com `uv sync --extra train`, e o `fio` para a falha de I/O, se a falha o usar. A campanha roda uma build de release de um único commit, e os diretórios das execuções registram qual.
+O laptop tem um kernel Linux 7.0 com cgroup v2 e informações de pressão, 16 núcleos e 30 GB de memória. Compilar e treinar exigem uma toolchain Rust na versão 1.88 ou mais recente, instalada com o rustup no diretório home, o `uv` para o ambiente de `ml/` com `uv sync --extra train`, e o `fio` para a falha de I/O, se a falha o usar. A campanha roda um build de release de um único commit, e os diretórios das execuções registram qual.
 
 ## Riscos {#risks}
 
 - **Outros trabalhos na máquina.** As duas primeiras campanhas encontraram alarmes falsos que correspondiam a outros trabalhos no host. Um laptop em uso faria dos negativos uma propriedade do seu dono. A campanha roda durante a noite, sem mais nada aberto, e as condições conhecidas vão em `SYSORA_LAB_CONDITIONS`.
 - **Suspensão e calor.** Um laptop que suspende interrompe uma execução, e um que sofre throttling muda o sinal de CPU. A suspensão fica inibida durante a campanha e a máquina permanece ligada na tomada.
 - **Desgaste do disco.** Saturar um drive NVMe durante 300 segundos pode escrever centenas de gigabytes. A falha de I/O privilegia leituras de um arquivo escrito uma vez e pequenas escritas síncronas, e limita os bytes escritos em uma execução, de modo que a campanha escreve uma quantidade declarada, que é reportada.
-- **Um vazamento que prejudica o desktop.** A falha de memória é limitada pelo limite do seu serviço, não usa swap e para quando a memória disponível cai abaixo do seu piso.
+- **Um vazamento que prejudica o desktop.** A falha de memória é contida pelo limite do seu serviço, não usa swap e para quando a memória disponível cai abaixo do seu piso.
 - **Um único host.** Todo modelo terá visto uma única máquina, e a normalização no seu manifesto é a dessa máquina. O relatório avisa sobre isso, e os documentos não afirmarão que um modelo vale para outros hosts até que execuções de outro host digam isso.
-- **Dados de desenvolvimento.** Estas execuções não são a divisão de teste selada do plano de pesquisa, cujas cargas de trabalho ainda não existem. Um modelo que passa aqui é um candidato, e os experimentos do plano de pesquisa ainda valem para ele.
+- **Dados de desenvolvimento.** Estas execuções não são a divisão de teste lacrada do plano de pesquisa, cujas cargas de trabalho ainda não existem. Um modelo que passa aqui é um candidato, e os experimentos do plano de pesquisa ainda valem para ele.
 
 ## Decisões deixadas para o dono {#decisions-left-to-the-owner}
 

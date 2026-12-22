@@ -33,7 +33,7 @@ assert!(environment.is_containerized());
 | --- | --- |
 | Orquestrador | `KUBERNETES_SERVICE_HOST`; `ECS_CONTAINER_METADATA_URI_V4`, `ECS_CONTAINER_METADATA_URI` ou um `AWS_EXECUTION_ENV` que nomeia o ECS; `K_SERVICE` com `K_REVISION`; `NOMAD_ALLOC_ID`. O Kubernetes vence quando vários coincidem. |
 | Runtime de contêiner | a variável `container`; `/run/.containerenv`; `/.dockerenv`; nomes de runtime em `/proc/1/cgroup` e `/proc/self/cgroup`. A evidência explícita vale mais que o texto do cgroup. Um pod do Kubernetes sem nenhuma outra evidência é reportado como `containerd`. |
-| Virtualização | o indicador `hypervisor` da primeira linha `flags` em `/proc/cpuinfo`. Arquiteturas sem uma linha `flags` (ARM) são reportadas como desconhecidas. |
+| Virtualização | a flag `hypervisor` da primeira linha `flags` em `/proc/cpuinfo`. Arquiteturas sem uma linha `flags` (ARM) são reportadas como desconhecidas. |
 | Provedor de nuvem | arquivos DMI em `/sys/class/dmi/id` (fabricante, produto, etiquetas de ativo) e `/sys/hypervisor/uuid`; só quando o DMI não identifica nada, indícios do ambiente como `AWS_EXECUTION_ENV`, `K_SERVICE` ou `CONTAINER_APP_NAME`. |
 | Identidade no Kubernetes | `NODE_NAME`, `POD_NAME`, `POD_NAMESPACE`; o pod recorre ao hostname e o namespace ao arquivo da conta de serviço sob a raiz do host. |
 | Hostname | `/proc/sys/kernel/hostname` e, depois, `HOSTNAME`. |

@@ -39,7 +39,7 @@ assert_eq!(collectors.status().len(), collectors.len());
 
 `sysora_collectors::catalog()` lista cada métrica com o seu nome, a sua unidade e o seu tipo. Os nomes usam snake case minúsculo com pontos, a unidade segue o sufixo (`_bytes`, `_percent`, `_seconds`, `_per_second`), e só os contadores terminam em `_total`.
 
-As taxas e os percentuais que precisam de duas leituras são produzidos a partir da segunda rodada. O intervalo de uma taxa é medido em um relógio monotônico que cada coletor lê na sua vez, então um salto do relógio de parede, para a frente ou para trás, não consegue distorcer uma taxa. O relógio de parede apenas carimba as amostras.
+As taxas e os percentuais que precisam de duas leituras são produzidos a partir da segunda rodada. O intervalo de uma taxa é medido com um relógio monotônico que cada coletor lê na sua vez, então um salto do relógio de parede, para a frente ou para trás, não consegue distorcer uma taxa. O relógio de parede apenas carimba as amostras.
 
 Um contador que recua (um reset ou um estouro) não produz nenhum valor naquela rodada e nunca é substituído por um zero. O coletor registra a interrupção, e `CollectionReport::discontinuities` a lista para que a série possa começar um novo segmento em vez de emendar a lacuna.
 
@@ -62,7 +62,7 @@ Um coletor reporta um sinal que não consegue fornecer por meio de `CollectConte
 
 `CollectorHealth` continua existindo como um resumo do estado de capacidade: `Healthy` para `available`, `Degraded` para `degraded` e `stuck`, e `Unavailable` para `unsupported`, `denied` e `disabled`.
 
-## Coletores customizados {#custom-collectors}
+## Coletores personalizados {#custom-collectors}
 
 ```rust
 use sysora_collectors::{CollectContext, CollectError, Collector, CollectorSet};
@@ -123,7 +123,7 @@ timeout = "500ms"
 retry = "30s"
 ```
 
-Toda chave é opcional e chaves desconhecidas são rejeitadas. O padrão de `enabled` é todos os coletores.
+Toda chave é opcional e chaves desconhecidas são rejeitadas. Por padrão, `enabled` contém todos os coletores.
 
 Os tetos `max_*` mantêm o número de séries limitado em nós com muita atividade. Quando um teto é atingido, as primeiras entradas em uma ordem estável são mantidas e nada falha. O teto do sistema de arquivos conta os mounts medidos, então mounts que não podem ser lidos não ocupam as suas vagas, e um teto que deixa mounts sem examinar marca o coletor como degradado. O teto do cgroup faz o mesmo e nomeia os cgroups que deixou de fora, e um caminho configurado que não existe é reportado na mesma nota.
 
@@ -156,4 +156,4 @@ Os pontos de montagem são resolvidos abaixo da raiz do host, então o coletor d
 - Um valor que não pode ser uma medição é rejeitado ou omitido, e nunca é forçado para dentro da faixa: uma média de carga que não é finita ou é negativa, uma média de pressão fora de 0 a 100 e uma contagem do `statvfs` com o bit mais alto ligado.
 - As quatro colunas de tempo de `/proc/diskstats` têm 32 bits na saída do kernel. Um estouro só é tratado com uma diferença modular quando o valor anterior estava na metade superior da faixa e o novo na metade inferior. Qualquer outra diminuição, e qualquer diminuição de uma contagem de operações ou de setores, é um reset do contador.
 - Em um contêiner, a carga, as contagens de tarefas, `vmstat`, PSI e `meminfo` descrevem o host, a menos que o runtime os virtualize.
-- Os nomes de disco, de rede e de mount são tomados como o kernel os reporta, então os valores dos seus rótulos são tão estáveis quanto a nomenclatura do kernel.
+- Os nomes de disco, de rede e de mount são usados como o kernel os reporta, então os valores dos seus rótulos são tão estáveis quanto a nomenclatura do kernel.

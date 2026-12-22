@@ -6,7 +6,7 @@ O agente lê um único arquivo TOML, `sysora.toml`. Toda chave desta página é 
 
 - `sysora --config <PATH>` ou a variável de ambiente `SYSORA_CONFIG` indica o arquivo. Sem nenhuma das duas, usa-se o primeiro que existir entre estes arquivos: o arquivo do usuário, `$XDG_CONFIG_HOME/sysora/sysora.toml` ou, quando essa variável não está definida com um caminho absoluto, `~/.config/sysora/sysora.toml`, e depois `/etc/sysora/sysora.toml`. O root nunca lê o arquivo do usuário. Quando nenhum existe, valem os padrões embutidos. Um caminho explícito que não pode ser lido nem interpretado é um erro. O mesmo vale para um arquivo inválido que a busca encontra, e a busca não passa para o arquivo seguinte. O arquivo do usuário não faz parte da `0.1.0-alpha.1`, em que só se procura `/etc/sysora/sysora.toml`. O [`sysora init`](cli.md#init) escreve o arquivo.
 - Toda chave tem um padrão, exceto as que as tabelas marcam como obrigatórias: o `kind` de um sink, o `path` de um sink de arquivo e as chaves de identidade e de condição de uma regra personalizada, listadas em [Escrevendo regras personalizadas](#writing-custom-rules). Um arquivo vazio, ou a ausência de arquivo, resulta na configuração padrão. Escreva apenas o que você mudar.
-- Uma chave desconhecida é um erro em todos os níveis. Uma tabela ou chave escrita errado faz o agente parar com uma mensagem que nomeia a chave, a sua posição e as opções válidas:
+- Uma chave desconhecida é um erro em todos os níveis. Uma tabela ou chave com erro de grafia faz o agente parar com uma mensagem que nomeia a chave, a sua posição e as opções válidas:
 
 ```text
 error: invalid configuration: TOML parse error at line 1, column 2
@@ -17,11 +17,11 @@ unknown field `agnet`, expected one of `agent`, `paths`, `store`, `collectors`, 
 ```
 
 - O agente valida toda a configuração antes de iniciar: são recusados um intervalo abaixo de 1 segundo, um `store.stale_after` abaixo de três intervalos, `store.max_series = 0`, um sink de arquivo com caminho vazio ou `max_bytes` igual a zero, um caminho de status vazio enquanto o arquivo de status está ativado, um caminho do gravador vazio ou um `max_bytes` do gravador igual a zero enquanto o gravador está ligado, um orçamento de memória igual a zero enquanto os modelos estão ativados, um nível de log desconhecido e qualquer regra de observador inválida.
-- As durações são strings como `"500ms"`, `"10s"`, `"1m 30s"` ou `"2h"`. As unidades são `ns`, `us`, `ms`, `s`, `m`, `h`, `d` e `w`, os números são inteiros, e um número sozinho é rejeitado. A mesma forma é usada por `--wait` na linha de comando.
+- As durações são strings como `"500ms"`, `"10s"`, `"1m 30s"` ou `"2h"`. As unidades são `ns`, `us`, `ms`, `s`, `m`, `h`, `d` e `w`, os números são inteiros, e um número sem unidade é rejeitado. A mesma forma é usada por `--wait` na linha de comando.
 - Uma lista que você define substitui a lista embutida. Isso vale para `collectors.enabled`, para as listas de filtros de cada coletor e para `sinks`. As regras são a exceção: as regras personalizadas são somadas às regras padrão, como descrito em [Escrevendo regras personalizadas](#writing-custom-rules).
-- O arquivo é lido uma única vez, na inicialização. Mude-o e reinicie o agente. Recarregar com SIGHUP é Conceptual: o agente trata apenas SIGINT e SIGTERM, então o SIGHUP o encerra na hora, como qualquer sinal sem handler, e o arquivo de status continua com `running` definido como true. A unit do systemd não tem `ExecReload`.
+- O arquivo é lido uma única vez, na inicialização. Altere o arquivo e reinicie o agente. Recarregar com SIGHUP é Conceptual: o agente trata apenas SIGINT e SIGTERM, então o SIGHUP o encerra na hora, como qualquer sinal sem handler, e o arquivo de status continua com `running` definido como true. A unit do systemd não tem `ExecReload`.
 
-O `sysora config check` valida um arquivo e encerra com código de saída 1 quando ele é inválido. O `sysora config show` imprime a configuração efetiva, o arquivo combinado sobre os padrões, como TOML. Os dois são descritos em [cli.md](cli.md).
+O `sysora config check` valida um arquivo e encerra com código de saída 1 quando ele é inválido. O `sysora config show` imprime a configuração efetiva, o arquivo mesclado com os padrões, como TOML. Os dois são descritos em [cli.md](cli.md).
 
 | Tabela | O que controla |
 | --- | --- |
@@ -212,7 +212,7 @@ format = "text"
 
 ## `paths` {#paths}
 
-Os coletores e a detecção de ambiente leem cada arquivo através destes três caminhos, e nunca através de um caminho fixo no código. Em um host comum, não mexa neles. Um contêiner que observa o seu nó aponta esses caminhos para os mounts do nó, como em [Observando um nó a partir de um contêiner](#observing-a-node-from-a-container).
+Os coletores e a detecção de ambiente leem cada arquivo por estes três caminhos, e nunca por um caminho fixo no código. Em um host comum, não mexa neles. Um contêiner que observa o seu nó aponta esses caminhos para os mounts do nó, como em [Observando um nó a partir de um contêiner](#observing-a-node-from-a-container).
 
 | Chave | Tipo | Padrão | Significado |
 | --- | --- | --- | --- |
@@ -272,7 +272,7 @@ Um dispositivo de bloco montado em vários lugares é medido uma vez, no seu pri
 
 Os mounts temporários que o containerd cria enquanto trabalha com imagens são ignorados por padrão. Em um host Docker observado por um dia, quatro deles ficaram montados como somente leitura por cerca de dez minutos, e a regra `storage.read_only` gerou um aviso para cada um. Um sistema de arquivos que é somente leitura por design e não é coberto por uma exclusão, como uma raiz somente leitura de um contêiner, ainda gera esse aviso, porque a regra olha para o estado do mount e não para uma mudança de estado.
 
-Um mount `overlay` diferente de `/` que o agente não pode ler é anotado como `denied` na sua própria série, e o coletor não é marcado como degradado. Um overlay responde ao `statvfs` com os números do sistema de arquivos sob o seu diretório superior (verificado em um kernel Linux 7.0, montando um overlay em um namespace de usuário sem privilégios e comparando os dois resultados de `statfs`), e esse sistema de arquivos tem o seu próprio mount. Um agente que não é root encontra isso com os sistemas de arquivos raiz de contêineres quando o runtime guarda o seu armazenamento fora do `/var/lib/docker` padrão, que o `exclude_mount_prefixes` padrão não cobre. Qualquer outra falha, e um `/` negado, ainda degrada o coletor.
+Um mount `overlay` diferente de `/` que o agente não pode ler é anotado como `denied` na sua própria série, e o coletor não é marcado como degradado. Um overlay responde ao `statvfs` com os números do sistema de arquivos sob o seu diretório superior (verificado em um kernel Linux 7.0, montando um overlay em um namespace de usuário sem privilégios e comparando os dois resultados de `statfs`), e esse sistema de arquivos tem o seu próprio mount. Um agente que não é root encontra isso nos sistemas de arquivos raiz de contêineres quando o runtime guarda o seu armazenamento fora do `/var/lib/docker` padrão, que o `exclude_mount_prefixes` padrão não cobre. Qualquer outra falha, e um `/` negado, ainda degrada o coletor.
 
 ### `collectors.disk` {#collectorsdisk}
 
@@ -299,13 +299,13 @@ O coletor precisa do cgroup v2. Se `<sys>/fs/cgroup/cgroup.controllers` não exi
 | `include_self` | booleano | `true` | Medir o cgroup em que o agente roda. As suas séries trazem `cgroup="self"`. |
 | `paths` | array de strings | `[]` | Mais cgroups a medir, como caminhos abaixo da raiz do cgroup v2, por exemplo `"system.slice/docker.service"`. Cada série traz o caminho no rótulo `cgroup`. Um `*` dentro de um componente corresponde a qualquer sequência de caracteres, veja [Curingas em caminhos de cgroup](#wildcards-in-cgroup-paths). Um caminho com `..` é ignorado. Um caminho sem `*` que não existe, ou que não é um diretório, marca o coletor como degradado, veja [O que o coletor de cgroup reporta](#what-the-cgroup-collector-reports). |
 | `max_cgroups` | inteiro | `16` | No máximo este número de cgroups é medido, incluindo o do próprio agente. Quando mais são selecionados, os primeiros são mantidos, na ordem de `paths` e por nome dentro de um mesmo curinga, e a rodada diz quantos ficaram de fora. |
-| `names` | tabela | veja [`collectors.cgroup.names`](#collectorscgroupnames) | Nomes de contêineres, desativado por padrão. |
+| `names` | tabela | veja [`collectors.cgroup.names`](#collectorscgroupnames) | Nomes de contêineres, desativados por padrão. |
 
 #### Curingas em caminhos de cgroup {#wildcards-in-cgroup-paths}
 
 Um `*` em um caminho representa qualquer sequência de caracteres, inclusive nenhuma, dentro de um componente do caminho. Ele nunca corresponde a uma barra `/`. Não existe `**`, nem `?`, nem classe de caracteres, e um `?` ou um `[` é um caractere comum. `system.slice/docker-*.scope` seleciona todo scope de contêiner que o Docker cria com o driver de cgroup do systemd.
 
-- O padrão é expandido sobre a árvore de cgroups em atividade a cada rodada. Um contêiner que inicia passa a ser medido a partir da primeira rodada que vê o seu diretório, e um que desaparece deixa de ser medido, sem reiniciar.
+- O padrão é expandido com base na árvore de cgroups atual a cada rodada. Um contêiner que inicia passa a ser medido a partir da primeira rodada que vê o seu diretório, e um que desaparece deixa de ser medido, sem reiniciar.
 - Só diretórios correspondem, e um link simbólico não é seguido.
 - As correspondências de um padrão são ordenadas por nome, então a seleção continua a mesma de uma rodada para outra enquanto nada muda.
 - De um diretório são examinadas no máximo 4096 entradas. O limite é fixo no código. Um padrão que o atinge marca o coletor como degradado, veja abaixo.
@@ -362,7 +362,7 @@ A consulta foi executada contra a API do Docker Engine em um host com o driver d
 
 Quatro seções de detectores e uma seção de incidentes. Os detectores são descritos em [observers.md](observers.md).
 
-Cada uma de `observers.threshold`, `observers.forecast`, `observers.anomaly` e `observers.shift` recebe as mesmas quatro chaves.
+Cada uma de `observers.threshold`, `observers.forecast`, `observers.anomaly` e `observers.shift` aceita as mesmas quatro chaves.
 
 | Chave | Tipo | Padrão | Significado |
 | --- | --- | --- | --- |
@@ -391,7 +391,7 @@ Os achados do mesmo domínio são agrupados em um incidente. Veja [Incidentes](o
 | `dir` | caminho | `"/usr/share/sysora/models"` | O diretório com o `manifest.toml` e os arquivos de pesos `.safetensors`. Quando esta chave fica no padrão e esse diretório não existe, a linha de comando usa `share/sysora/models` sob o prefixo do seu próprio executável, como o diretório de um pacote de plataforma do npm, se ele contém um `manifest.toml` ([ADR 0021](adr/0021-model-pack-next-to-the-binary.md)). O `sysora config show` e o `sysora doctor` imprimem o diretório em uso. Um diretório ausente não é um erro: o agente roda com os seus observadores estatísticos e o `sysora doctor` reporta isso como informação. Um pacote presente mas inválido é reportado no arquivo de status, e o agente continua rodando. |
 | `memory_budget_mb` | inteiro, acima de 0 | `100` | Memória que os modelos carregados podem usar em conjunto, em MiB (1 MiB são 1.048.576 bytes). Os modelos são carregados na ordem do manifesto até o orçamento se esgotar, e um que não cabe é rejeitado por inteiro. Precisa ser maior que 0 enquanto os modelos estão ativados. |
 
-Os pacotes npm, os tarballs de release e a imagem de contêiner trazem o pacote `sysora-trained` a partir da `0.1.0-alpha.3` ([a ficha do modelo](../models/sysora-trained/README.md)). O formato e o carregador são descritos em [observers.md](observers.md#the-model-pack).
+Os pacotes npm, os tarballs de release e a imagem de contêiner trazem o pacote `sysora-trained` a partir da `0.1.0-alpha.3` ([a ficha do modelo](../models/sysora-trained/README.md)). O formato e o loader são descritos em [observers.md](observers.md#the-model-pack).
 
 O [ADR 0004](adr/0004-host-model-memory-budget.md) chama esta chave de `models.host_budget_mb`. O nome implementado é `memory_budget_mb`.
 
@@ -435,7 +435,7 @@ O gravador escreve as amostras e as interrupções de série de cada rodada em u
 | `max_bytes` | inteiro, acima de 0 | `67108864` (64 MiB) | Quando uma rodada levaria o arquivo além deste tamanho, o arquivo é rotacionado antes, e o novo arquivo começa com o seu próprio cabeçalho, para que possa passar por replay sozinho. |
 | `keep` | inteiro | `3` | Arquivos rotacionados mantidos, chamados de `<path>.1` (o mais novo) a `<path>.<keep>`. Com `0`, o arquivo é apagado na rotação. |
 
-Um trace guarda valores de rótulos, como pontos de montagem, nomes de dispositivos e o nome do host, então proteja-o como um log. No intervalo padrão, um trace cresce cerca de 19 MB por dia, e os padrões mantêm entre 10 e 14 dias, conforme o quão cheio esteja o arquivo atual.
+Um trace guarda valores de rótulos, como pontos de montagem, nomes de dispositivos e o nome do host, então proteja-o como um log. No intervalo padrão, um trace cresce cerca de 19 MB por dia, e os padrões mantêm entre 10 e 14 dias, dependendo de quão cheio estiver o arquivo atual.
 
 Um gravador que não consegue escrever é contado no status, registrado uma vez no log e tentado de novo na rodada seguinte. Ele não para o agente. Um caminho que não pode ser aberto na inicialização é um erro, como no caso de um sink de arquivo.
 
@@ -530,7 +530,7 @@ raise_after = 1
 clear_after = 2
 ```
 
-A regra padrão `storage.read_only` é uma regra de início, porque a raiz de um contêiner executado com `--read-only` é somente leitura desde o começo, e o mesmo vale para `/etc/hostname`, que o Docker monta nele. Para voltar à regra baseada em nível da `0.1.0-alpha.2`, na qual todo sistema de arquivos somente leitura gera um aviso, substitua a regra padrão pelo seu id com uma regra que deixe `signal` em `"latest"` ([Substituindo uma regra padrão](#replacing-a-default-rule)).
+A regra padrão `storage.read_only` é uma regra onset, porque a raiz de um contêiner executado com `--read-only` é somente leitura desde o começo, e o mesmo vale para `/etc/hostname`, que o Docker monta nele. Para voltar à regra baseada em nível da `0.1.0-alpha.2`, na qual todo sistema de arquivos somente leitura gera um aviso, substitua a regra padrão pelo seu id com uma regra que deixe `signal` em `"latest"` ([Substituindo uma regra padrão](#replacing-a-default-rule)).
 
 ### Regras de previsão {#forecast-rules}
 
@@ -589,7 +589,7 @@ min_scale = 1000.0
 
 ### Regras de mudança {#shift-rules}
 
-Uma regra de mudança encontra um nível que se deslocou e continua deslocado, usando um CUSUM. Ela toma a mediana dos `baseline` pontos mais antigos e depois soma quanto cada um dos `recent` pontos mais novos se afasta dela, menos `drift`, sem nunca ficar abaixo de zero. Ela precisa de `baseline + recent` pontos de histórico, então essa soma não pode exceder `store.capacity_per_series`. Não há regras de mudança padrão.
+Uma regra de mudança encontra um nível que se deslocou e continua deslocado, usando um CUSUM. Ela calcula a mediana dos `baseline` pontos mais antigos e depois soma quanto cada um dos `recent` pontos mais novos se afasta dela, menos `drift`, sem nunca ficar abaixo de zero. Ela precisa de `baseline + recent` pontos de histórico, então essa soma não pode exceder `store.capacity_per_series`. Não há regras de mudança padrão.
 
 | Chave | Tipo | Padrão | Significado |
 | --- | --- | --- | --- |
@@ -618,7 +618,7 @@ min_scale = 0.25
 
 Os valores destes exemplos mostram a forma de cada regra. Não são recomendações calibradas: calibre os limites com os seus próprios hosts.
 
-Toda regra avalia uma série enquanto o seu ponto mais novo não tiver mais de um intervalo e meio, de modo que uma série que perde uma rodada é avaliada de novo no seu ponto mais novo. Além desse limite a série fica indisponível, e o seu achado é mantido, sem ser gerado nem encerrado.
+Toda regra avalia uma série enquanto o seu ponto mais novo não for mais antigo que um intervalo e meio, de modo que uma série que perde uma rodada é avaliada de novo no seu ponto mais novo. Além desse limite a série fica indisponível, e o seu achado é mantido, sem ser gerado nem encerrado.
 
 ### Acompanhando a pontuação de um modelo {#watching-a-model-score}
 
@@ -736,7 +736,7 @@ O `cpu.pressure` lê a fração do intervalo em que as tarefas ficaram paralisad
 | `memory.exhaustion_forecast` | `mem.available_bytes` | memory | 0 | 1h | 15m |
 | `container.memory_forecast` | `cgroup.memory_used_percent` | container | 100 | 1h | 15m |
 
-As regras de previsão padrão definem os seus próprios valores e não usam os padrões de uma regra personalizada: uma `window` de 180 pontos, `min_points` de 60, `min_r_squared` de 0,9, e `raise_after` e `clear_after` de 6. No intervalo padrão de 10 segundos, uma regra precisa de dez minutos de leituras depois de cada início antes de poder fazer previsões.
+As regras de previsão padrão definem os seus próprios valores e não usam os padrões de uma regra personalizada: uma `window` de 180 pontos, `min_points` de 60, `min_r_squared` de 0,9, e `raise_after` e `clear_after` de 6. No intervalo padrão de 10 segundos, uma regra precisa de dez minutos de leituras depois de cada inicialização antes de poder fazer previsões.
 
 ### Regras de anomalia padrão {#default-anomaly-rules}
 

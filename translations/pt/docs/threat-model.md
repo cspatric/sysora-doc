@@ -170,7 +170,7 @@ Cada controle tem um identificador nos [requisitos](#security-requirements) que 
 | ID | Ameaça | Adversário | Controles | Residual |
 |---|---|---|---|---|
 | T32 | Fadiga de aprovação: o operador aprova tudo | V7 | SR-8, SR-44 | Comportamento humano |
-| T33 | Uma configuração de autonomia ampla com uma lista de permissão larga | V7 | SR-45 | Um operador que ignora todos os avisos |
+| T33 | Uma configuração de autonomia ampla com uma lista de permissão abrangente | V7 | SR-45 | Um operador que ignora todos os avisos |
 
 ## Requisitos de segurança {#security-requirements}
 
@@ -191,7 +191,7 @@ Cada requisito é algo que um teste pode reprovar. Os testes estão listados dep
 | SR-11 | O código de um repositório roda apenas em um sandbox sem rede, sem credenciais, com uma base somente leitura, limites de recursos e encerramento forçado por timeout, a menos que uma concessão amplie algum desses itens |
 | SR-12 | O Git roda contra repositórios não confiáveis com hooks, filtros, fsmonitor e comandos configurados desativados, ou dentro do sandbox |
 | SR-13 | Um servidor MCP entra na lista de permissão e é fixado por identidade. As descrições de suas ferramentas são fixadas por hash, e qualquer mudança exige uma nova aprovação. Uma ferramenta de risco desconhecido é tratada como a classe mais alta |
-| SR-14 | Toda sessão tem limites de tokens, passos, chamadas de ferramentas, tempo real e custo. Atingir um deles encerra a sessão como escalada |
+| SR-14 | Toda sessão tem limites de tokens, passos, chamadas de ferramentas, tempo de relógio e custo. Atingir um deles encerra a sessão como escalada |
 | SR-15 | Uma mudança em arquivos de build, de autenticação, de criptografia ou de dependências é sinalizada para revisão |
 | SR-16 | Um patch e um pull request são produzidos pelo Coder e verificados por um Verifier que não compartilha o contexto dele. Nada é mesclado nem implantado pelo Sysora |
 | SR-17 | Um provedor externo só é usado se a configuração do agente o nomear. Uma alternativa de reserva não pode enfraquecer a classe de dados da primeira escolha, a menos que a configuração permita |
@@ -203,7 +203,7 @@ Cada requisito é algo que um teste pode reprovar. Os testes estão listados dep
 | SR-23 | Os parâmetros de ação são enumerações, faixas de valores e identificadores. Não são strings livres concatenadas em comandos |
 | SR-24 | O executor roda como um usuário dedicado, com as capacidades que o catálogo de ações dele exige e nenhuma outra. Ele não oferece shell |
 | SR-25 | O backend do sandbox é escolhido pelo risco da tarefa, e cada backend tem uma suíte de testes de escape publicada |
-| SR-26 | O conteúdo é escaneado em busca de segredos e dados pessoais, que são ocultados antes de ele entrar no contexto de um modelo, em um registro ou em uma entrada de auditoria |
+| SR-26 | O conteúdo é escaneado em busca de segredos e dados pessoais, que são mascarados antes de ele entrar no contexto de um modelo, em um registro ou em uma entrada de auditoria |
 | SR-27 | Cada provedor tem uma classe de dados. Conteúdo acima da classe de um provedor não é enviado a ele |
 | SR-28 | O acesso à rede das ferramentas fica desativado por padrão e, quando concedido, passa por uma lista de permissão |
 | SR-29 | Processos que guardam credenciais desativam core dumps, zeram os segredos depois do uso e se recusam a iniciar com arquivos de credenciais que outros podem ler |
@@ -246,7 +246,7 @@ Uma mudança que adiciona uma ferramenta, um provedor, um backend de sandbox ou 
 ## Premissas e questões em aberto {#assumptions-and-open-issues}
 
 - O kernel, o hardware e a própria estação de trabalho do operador são considerados confiáveis. Um root em um host monitorado burla o agente desse host, e o design limita a esse host o que um atacante ganha com isso.
-- Um provedor de modelos consegue ler o que lhe é enviado. As classes de dados e a ocultação reduzem o que é enviado. Elas não mudam o que ele consegue ler.
+- Um provedor de modelos consegue ler o que lhe é enviado. As classes de dados e o mascaramento reduzem o que é enviado. Elas não mudam o que ele consegue ler.
 - A injeção de prompt não tem hoje uma defesa completa. O design aposta em limites de capacidade, validação em código, aprovações e verificação, e o corpus de injeção mede o quanto isso se sustenta.
 - Landlock, seccomp e namespaces de usuário dependem do kernel e de sua configuração. Um host sem eles recebe um sandbox mais fraco, e o estado mais fraco é informado, nunca escondido.
 - Em aberto: a escolha dos backends de sandbox e de suas suítes de escape, a linguagem de política, a forma da proveniência dos argumentos do SR-18, a custódia da chave de auditoria, e se um segundo aprovador é obrigatório para algumas ações. Cada um precisa de um ADR antes do código que depende dele.

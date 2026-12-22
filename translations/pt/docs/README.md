@@ -1,6 +1,6 @@
 # Documentação do Sysora {#sysora-documentation}
 
-> O Sysora é uma **proposta** com uma parte construída: o agente observador v0.1. Estes documentos descrevem o design e as restrições pretendidos, e marcam o que existe. Sempre que um documento disser "will" ou "should", leia como uma intenção de design a ser validada. Somente esse agente está publicado, como pré-lançamentos no GitHub, no `ghcr.io` e no npm.
+> O Sysora é uma **proposta** com uma parte construída: o agente observador v0.1. Estes documentos descrevem o design e as restrições pretendidos, e marcam o que existe. Sempre que um documento disser "vai" ou "deve", leia como uma intenção de design a ser validada. Somente esse agente está publicado, como pré-lançamentos no GitHub, no `ghcr.io` e no npm.
 
 ## Ordem de leitura {#reading-order}
 
@@ -22,7 +22,7 @@ Propostas que aguardam aprovação. Elas levam o projeto de um observador a um s
 1. [Análise de lacunas](gap-analysis.md) — o que a v0.1 tem e o que falta frente à nova direção, com evidências, prioridades e uma auditoria de correção das métricas.
 2. [Arquitetura de autonomia](autonomy.md) — percepção, representação, cognição e agência no host, com as invariantes que as ligam.
 3. [Orçamentos](budgets.md) — o envelope de recursos e como ele é dividido e imposto.
-4. [Runtime de agentes](agent-runtime.md) — provedores de modelos, o harness, o motor de ferramentas, o Coder, o MCP e os dados de treinamento.
+4. [Runtime de agentes](agent-runtime.md) — provedores de modelos, o harness, o mecanismo de ferramentas, o Coder, o MCP e os dados de treinamento.
 5. [Módulos](modules.md) — o mapa de crates, as camadas e as regras que mantêm o agente do host pequeno.
 6. [Modelo de ameaças](threat-model.md) — ativos, adversários, ameaças, requisitos de segurança e os testes que os verificam.
 7. [Plano de pesquisa](research-plan.md) — o benchmark, os baselines e os experimentos que decidem o que é distribuído.

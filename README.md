@@ -106,7 +106,7 @@ A language puts its prefix in front: `/pt`, `/pt/docs/cli`, `/es/docs/cli`. The 
 2. **Showcase.** The presentation video, when there is one, and how to connect an AI agent: one tab per client and one command to copy. Both are centered, the video above the connect panel, and neither sits in a card. The *MCP* link of the header jumps to it, at `/#connect`.
 3. **Numbers.** Collectors, metrics, default rules, the size of the model pack and the resident memory, in one small centered row. The values are in `src/config/facts.ts`, and `facts.test.ts` fails when the synced readme stops saying the same thing.
 4. **How it works.** Observe, detect and explain, in three short steps.
-5. **Small models.** A chart of one signal with its normal range, two anomalies and a forecast that crosses the limit (`src/components/SignalChart.tsx`), next to the three models of the trained pack. The curve is built by `src/lib/signal.ts` from a fixed seed: a rolling median with a band of four median absolute deviations, and a least-squares fit for the forecast. It is an illustration, and the page says so.
+5. **Small models.** The three models of the trained pack as three small agents, each with a spider mark, its domain, the window it reads and its size, and a trace of its signal that draws itself when the section enters the viewport. A dot marks when the model flags the fault and another when the default rules do, at the median delays of the model card (`src/config/nano.ts`, kept in step with `content/models/sysora-trained/README.md` by `nano.test.ts`). The curves are schematic: `src/lib/agentTrace.ts` draws one point per round from a fixed seed, so the shapes are an illustration and only the delays are measured, in the Lab. The page says "Lab evidence only", and the accessible text of each trace says that it is schematic.
 6. **Principles.** Local-first and read-only.
 7. **Closing.** The setup prompt bar again, with its preview opening upward, and the two buttons.
 
@@ -324,7 +324,7 @@ seo/            the build step that writes one page per route, 404.html, robots.
 public/         favicon, brand files and static assets
 scripts/        sync-docs.mjs, translations.mjs, build-brand.mjs and render-brand.sh
 src/brand       the mark geometry, the wordmark outline and the asset generator
-src/components  header, GitHub button, landing and its sections, signal chart, footer, setup prompt, connect panel, sidebar, table of contents, search, markdown, diagrams, video
+src/components  header, GitHub button, landing and its sections, agent traces, footer, setup prompt, connect panel, sidebar, table of contents, search, markdown, diagrams, video
 src/config      the presentation video, the MCP endpoint, the logos of the agents, the numbers of the landing page, the site address and the social image
 src/hooks       theme, scroll position, copy, active heading, GitHub stars and the tags of a page
 src/viz         the hero figure: the blueprint of floor, axes, contours and vectors, the spiders and callouts on it, the probe and the walking spider

@@ -1,3 +1,4 @@
+import type { NanoId } from '../config/nano.ts'
 import type { PromptSentences } from '../lib/setupPrompt.ts'
 import type { Locale } from './locales'
 
@@ -25,17 +26,20 @@ export interface PitchStep {
   text: string
 }
 
+export interface NanoText {
+  text: string
+  result: string
+}
+
 export interface PitchMessages {
   stats: { collectors: string; metrics: string; rules: string; models: string; memory: string }
   how: { title: string; lead: string; steps: readonly [PitchStep, PitchStep, PitchStep] }
   signal: {
     title: string
     lead: string
-    illustration: string
-    aria: string
-    legend: { signal: string; band: string; anomaly: string; forecast: string; threshold: string }
     modelsTitle: string
-    models: readonly [PitchStep, PitchStep, PitchStep]
+    models: Readonly<Record<NanoId, NanoText>>
+    trace: { fault: string; model: string; rules: string; never: string; aria: string }
     caveat: string
   }
   principles: { title: string; items: readonly [PitchStep, PitchStep] }
@@ -199,16 +203,14 @@ const en: Messages = {
     },
     signal: {
       title: 'Catch the leak before the outage',
-      lead: 'An anomaly detector flags the spike. A forecast reads the slope of the leak and tells you when it will cross the line. Each micro-agent watches a signal like this one.',
-      illustration: 'An illustration, not measured data.',
-      aria: 'Chart of a memory signal with a normal band, two anomalies flagged outside it and a dashed forecast that reaches the limit after the last sample.',
-      legend: { signal: 'memory in use', band: 'normal range', anomaly: 'anomaly', forecast: 'forecast', threshold: 'limit' },
+      lead: 'Each micro-agent is a tiny model that watches one kind of signal beside the rules. It flags a fault sooner, or one the rules never see.',
       modelsTitle: 'Small models, not an LLM',
-      models: [
-        { title: 'nano-memory', text: 'Finds memory leaks that the default rules miss.' },
-        { title: 'nano-cpu', text: 'Finds the same CPU faults as the rules, sooner.' },
-        { title: 'nano-io', text: 'Finds the same I/O faults as the rules, sooner.' },
-      ],
+      models: {
+        'nano-memory': { text: 'Finds memory leaks that the default rules miss.', result: 'Lab: 5 of 5 leaks found, a median 80 s after they began. The rules found none.' },
+        'nano-cpu': { text: 'Finds the same CPU faults as the rules, sooner.', result: 'Lab: 5 of 5 faults found, a median 20 s after they began. The rules took 60 s.' },
+        'nano-io': { text: 'Finds the same I/O faults as the rules, sooner.', result: 'Lab: 5 of 5 faults found, a median 20 s after they began. The rules took 30 s.' },
+      },
+      trace: { fault: 'fault', model: 'model', rules: 'rules', never: 'never', aria: 'A schematic signal: the fault begins, and the model and the rules each flag it at the median delay measured in the Lab.' },
       caveat: 'Inference in pure Rust on the CPU, with the SHA-256 digest checked before a model loads. A missing or tampered model is rejected and the agent keeps running. Lab evidence only: nothing yet shows how they do on production hosts.',
     },
     principles: {
@@ -337,16 +339,14 @@ const pt: Messages = {
     },
     signal: {
       title: 'Pegue o vazamento antes da queda',
-      lead: 'Um detector de anomalia sinaliza o pico. Uma previsão lê a inclinação do vazamento e diz quando ele vai cruzar a linha. Cada microagente observa um sinal como este.',
-      illustration: 'Uma ilustração, não são dados medidos.',
-      aria: 'Gráfico de um sinal de memória com uma faixa normal, duas anomalias fora dela e uma previsão tracejada que chega ao limite depois da última amostra.',
-      legend: { signal: 'memória em uso', band: 'faixa normal', anomaly: 'anomalia', forecast: 'previsão', threshold: 'limite' },
+      lead: 'Cada microagente é um modelo minúsculo que observa um tipo de sinal ao lado das regras. Ele aponta a falha mais cedo, ou uma que as regras nunca veem.',
       modelsTitle: 'Modelos pequenos, não um LLM',
-      models: [
-        { title: 'nano-memory', text: 'Encontra vazamentos de memória que as regras padrão não pegam.' },
-        { title: 'nano-cpu', text: 'Encontra os mesmos problemas de CPU que as regras, mais cedo.' },
-        { title: 'nano-io', text: 'Encontra os mesmos problemas de E/S que as regras, mais cedo.' },
-      ],
+      models: {
+        'nano-memory': { text: 'Encontra vazamentos de memória que as regras padrão não pegam.', result: 'Lab: 5 de 5 vazamentos encontrados, em uma mediana de 80 s após o início. As regras não acharam nenhum.' },
+        'nano-cpu': { text: 'Encontra os mesmos problemas de CPU que as regras, mais cedo.', result: 'Lab: 5 de 5 falhas encontradas, em uma mediana de 20 s após o início. As regras levaram 60 s.' },
+        'nano-io': { text: 'Encontra os mesmos problemas de E/S que as regras, mais cedo.', result: 'Lab: 5 de 5 falhas encontradas, em uma mediana de 20 s após o início. As regras levaram 30 s.' },
+      },
+      trace: { fault: 'falha', model: 'modelo', rules: 'regras', never: 'nunca', aria: 'Um sinal esquemático: a falha começa, e o modelo e as regras a apontam cada um na mediana de atraso medida no Lab.' },
       caveat: 'Inferência em Rust puro na CPU, com o digest SHA-256 conferido antes de o modelo carregar. Um modelo ausente ou adulterado é rejeitado e o agente continua rodando. Só evidência de Lab: nada mostra ainda como eles se saem em hosts de produção.',
     },
     principles: {
@@ -520,16 +520,14 @@ const es: Messages = {
     },
     signal: {
       title: 'Detecta la fuga antes de la caída',
-      lead: 'Un detector de anomalías señala el pico. Una previsión lee la pendiente de la fuga y te dice cuándo cruzará la línea. Cada microagente observa una señal como esta.',
-      illustration: 'Una ilustración, no son datos medidos.',
-      aria: 'Gráfico de una señal de memoria con un rango normal, dos anomalías fuera de él y una previsión punteada que llega al límite después de la última muestra.',
-      legend: { signal: 'memoria en uso', band: 'rango normal', anomaly: 'anomalía', forecast: 'previsión', threshold: 'límite' },
+      lead: 'Cada microagente es un modelo diminuto que observa un tipo de señal junto a las reglas. Señala el fallo antes, o uno que las reglas nunca ven.',
       modelsTitle: 'Modelos pequeños, no un LLM',
-      models: [
-        { title: 'nano-memory', text: 'Encuentra fugas de memoria que las reglas por defecto no detectan.' },
-        { title: 'nano-cpu', text: 'Encuentra los mismos fallos de CPU que las reglas, antes.' },
-        { title: 'nano-io', text: 'Encuentra los mismos fallos de E/S que las reglas, antes.' },
-      ],
+      models: {
+        'nano-memory': { text: 'Encuentra fugas de memoria que las reglas por defecto no detectan.', result: 'Lab: 5 de 5 fugas encontradas, a una mediana de 80 s tras empezar. Las reglas no encontraron ninguna.' },
+        'nano-cpu': { text: 'Encuentra los mismos fallos de CPU que las reglas, antes.', result: 'Lab: 5 de 5 fallos encontrados, a una mediana de 20 s tras empezar. Las reglas tardaron 60 s.' },
+        'nano-io': { text: 'Encuentra los mismos fallos de E/S que las reglas, antes.', result: 'Lab: 5 de 5 fallos encontrados, a una mediana de 20 s tras empezar. Las reglas tardaron 30 s.' },
+      },
+      trace: { fault: 'fallo', model: 'modelo', rules: 'reglas', never: 'nunca', aria: 'Una señal esquemática: el fallo empieza, y el modelo y las reglas lo señalan cada uno en la mediana de retraso medida en el Lab.' },
       caveat: 'Inferencia en Rust puro sobre la CPU, con el digest SHA-256 comprobado antes de cargar el modelo. Un modelo ausente o alterado se rechaza y el agente sigue funcionando. Solo evidencia de Lab: nada muestra todavía cómo rinden en hosts de producción.',
     },
     principles: {

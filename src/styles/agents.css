@@ -1,0 +1,264 @@
+.pitch-agents {
+  gap: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.pitch .pitch-subtitle {
+  margin-top: 0.5rem;
+  font-size: 1.05rem;
+  color: var(--muted-foreground);
+}
+
+.agents {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.5rem clamp(2rem, 4vw, 3.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent {
+  --draw: 2s;
+  --base: calc(var(--i, 0) * 120ms + 300ms);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.agent-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.agent-avatar {
+  display: inline-flex;
+  flex: none;
+  color: var(--heading);
+}
+
+.agent-avatar svg {
+  animation: agent-breathe 5s ease-in-out infinite;
+}
+
+.agent-id {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.agent-id code {
+  padding: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--heading);
+}
+
+.agent-id span {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted-foreground);
+}
+
+.agent-text {
+  font-size: 1.025rem;
+  letter-spacing: -0.012em;
+  line-height: 1.4;
+  color: var(--heading);
+}
+
+.agent-result {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+
+.trace {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.trace-area {
+  fill: rgb(var(--viz-line) / 0.12);
+  opacity: 0;
+}
+
+.trace-onset {
+  stroke: rgb(var(--viz-dim) / 0.7);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.trace-line {
+  fill: none;
+  stroke: rgb(var(--viz-text) / 0.92);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.trace-still,
+.trace-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: rgb(var(--viz-dim));
+}
+
+.trace-tag,
+.trace-rod {
+  opacity: 0;
+}
+
+.trace-rod {
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.trace-dot,
+.trace-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+}
+
+.is-model .trace-rod {
+  stroke: rgb(var(--viz-line) / 0.8);
+}
+
+.is-model .trace-dot {
+  fill: rgb(var(--viz-hot));
+}
+
+.is-model .trace-ring {
+  fill: none;
+  stroke: rgb(var(--viz-line));
+  stroke-width: 1.5;
+}
+
+.is-model .trace-tag {
+  fill: rgb(var(--viz-hot));
+}
+
+.is-rules .trace-rod {
+  stroke: rgb(var(--viz-dim) / 0.7);
+}
+
+.is-rules .trace-dot {
+  fill: rgb(var(--viz-dim));
+}
+
+.reveal[data-visible='true'] .trace-line {
+  animation: trace-draw var(--draw) linear var(--base) forwards;
+}
+
+.reveal[data-visible='true'] .trace-area {
+  animation: trace-fade 0.9s ease-out calc(var(--base) + var(--draw) * 0.55) forwards;
+}
+
+.reveal[data-visible='true'] .trace-flag {
+  --at-delay: calc(var(--base) + var(--draw) * var(--at, 1));
+}
+
+.reveal[data-visible='true'] .trace-dot,
+.reveal[data-visible='true'] .trace-ring {
+  animation: trace-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--at-delay) forwards;
+}
+
+.reveal[data-visible='true'] .is-model .trace-ring {
+  animation:
+    trace-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--at-delay) forwards,
+    trace-pulse 2.8s ease-out calc(var(--at-delay) + 0.9s) infinite;
+}
+
+.reveal[data-visible='true'] .trace-rod {
+  animation: trace-fade 0.6s ease-out calc(var(--at-delay) + 0.15s) forwards;
+}
+
+.reveal[data-visible='true'] .trace-tag {
+  animation: trace-fade 0.6s ease-out calc(var(--at-delay) + 0.3s) forwards;
+}
+
+@keyframes trace-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes trace-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes trace-pop {
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes trace-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  80%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes agent-breathe {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@media (max-width: 860px) {
+  .agents {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-avatar svg {
+    animation: none;
+  }
+
+  .trace-line {
+    stroke-dashoffset: 0;
+  }
+
+  .trace-area,
+  .trace-tag,
+  .trace-rod {
+    opacity: 1;
+  }
+
+  .trace-dot,
+  .trace-ring {
+    transform: none;
+  }
+
+  .is-model .trace-ring {
+    opacity: 0.5;
+  }
+
+  .reveal[data-visible='true'] .trace-line,
+  .reveal[data-visible='true'] .trace-area,
+  .reveal[data-visible='true'] .trace-dot,
+  .reveal[data-visible='true'] .trace-ring,
+  .reveal[data-visible='true'] .is-model .trace-ring,
+  .reveal[data-visible='true'] .trace-rod,
+  .reveal[data-visible='true'] .trace-tag {
+    animation: none;
+  }
+}

@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom'
 import { DOCS_ROOT } from '../content/navigation'
 import { facts } from '../config/facts'
+import { nanoModels } from '../config/nano'
 import { useReveal } from '../hooks/useReveal'
 import { useLocale } from '../i18n/useLocale'
+import { AgentTrace } from './AgentTrace'
 import { Icon } from './Icon'
 import { Lead } from './Lead'
+import { Logo } from './Logo'
 import { SetupPrompt } from './SetupPrompt'
-import { SignalChart } from './SignalChart'
 
 export function Proof() {
   const { messages } = useLocale()
@@ -60,24 +62,40 @@ export function HowItWorks() {
 
 export function SmallModels() {
   const { messages } = useLocale()
+  const reveal = useReveal<HTMLElement>()
   const signal = messages.pitch.signal
   return (
-    <section className="pitch pitch-signal" aria-labelledby="pitch-signal">
-      <div className="pitch-signal-copy">
+    <section ref={reveal} className="pitch pitch-agents reveal" aria-labelledby="pitch-signal">
+      <header className="pitch-head reveal-item">
         <h2 id="pitch-signal">{signal.title}</h2>
         <Lead text={signal.lead} className="pitch-lead" />
-        <h3 className="pitch-subtitle">{signal.modelsTitle}</h3>
-        <ul className="model-list">
-          {signal.models.map((model) => (
-            <li key={model.title}>
-              <code>{model.title}</code>
-              <span>{model.text}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="pitch-caveat">{signal.caveat}</p>
-      </div>
-      <SignalChart />
+      </header>
+      <h3 className="pitch-subtitle reveal-item" style={{ '--i': 1 }}>
+        {signal.modelsTitle}
+      </h3>
+      <ul className="agents">
+        {nanoModels.map((model, index) => (
+          <li key={model.id} className="agent reveal-item" style={{ '--i': index + 2 }}>
+            <div className="agent-head">
+              <span className="agent-avatar" aria-hidden="true">
+                <Logo size={38} />
+              </span>
+              <div className="agent-id">
+                <code>{model.id}</code>
+                <span>
+                  {model.domain} · {model.windowRounds} × {facts.intervalSeconds} s · {model.sizeKB} KB
+                </span>
+              </div>
+            </div>
+            <AgentTrace model={model} />
+            <p className="agent-text">{signal.models[model.id].text}</p>
+            <p className="agent-result">{signal.models[model.id].result}</p>
+          </li>
+        ))}
+      </ul>
+      <p className="pitch-caveat reveal-item" style={{ '--i': 5 }}>
+        {signal.caveat}
+      </p>
     </section>
   )
 }

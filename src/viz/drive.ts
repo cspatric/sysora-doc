@@ -1,38 +1,44 @@
-import { SETTLED, beatAt } from '../lib/cycle.ts'
-import { ITERATIONS, sampleFlow, type Flow, type Frame } from '../lib/flow.ts'
-import type { Point } from '../lib/landscape.ts'
-import type { Labels } from './actors.ts'
+import type { Point } from '../lib/geometry.ts'
 import { readPalette, type Palette } from './palette.ts'
+
+export interface Summary {
+  round: number
+  pods: number
+  flagged: number
+}
 
 export interface Host {
   stage: HTMLElement
   readout: HTMLElement
-  labels: Labels
+  format: (summary: Summary) => string
+}
+
+export interface Timing {
+  start: number
+  still: number
 }
 
 export interface Paint {
   time: number
-  presence: number
-  sample: Frame
   pointer: Point | null
   palette: Palette
 }
 
 export interface Renderer {
   resize: (width: number, height: number, ratio: number) => void
-  paint: (input: Paint) => void
+  paint: (input: Paint) => Summary
   invalidate: () => void
   dispose: () => void
 }
 
 const MAX_STEP = 0.1
 
-export function drive(host: Host, flow: Flow, renderer: Renderer): () => void {
-  const { stage, readout, labels } = host
+export function drive(host: Host, renderer: Renderer, timing: Timing): () => void {
+  const { stage, readout, format } = host
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
   let palette: Palette = readPalette(stage)
-  let clock = reducedMotion.matches ? SETTLED : 0
+  let clock = reducedMotion.matches ? timing.still : timing.start
   let pointer: Point | null = null
   let ready = false
   let onscreen = false
@@ -40,20 +46,12 @@ export function drive(host: Host, flow: Flow, renderer: Renderer): () => void {
   let last = 0
   let caption = ''
 
-  const writeCaption = (sample: Frame) => {
-    const step = Math.round(sample.progress * ITERATIONS)
-    const text = `${labels.step} ${String(step).padStart(3, '0')} · ⟨L⟩ ${sample.loss.toFixed(2)}`
+  const paint = () => {
+    if (!ready) return
+    const text = format(renderer.paint({ time: clock, pointer, palette }))
     if (text === caption) return
     caption = text
     readout.textContent = text
-  }
-
-  const paint = () => {
-    if (!ready) return
-    const beat = beatAt(clock)
-    const sample = sampleFlow(flow, beat.progress, beat.tide)
-    renderer.paint({ time: clock, presence: beat.presence, sample, pointer, palette })
-    writeCaption(sample)
   }
 
   const repaint = () => {
@@ -107,7 +105,7 @@ export function drive(host: Host, flow: Flow, renderer: Renderer): () => void {
     repaint()
   })
   const motionChanged = () => {
-    if (reducedMotion.matches) clock = SETTLED
+    if (reducedMotion.matches) clock = timing.still
     renderer.invalidate()
     sync()
     repaint()

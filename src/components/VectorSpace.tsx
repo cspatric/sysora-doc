@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useLocale } from '../i18n/useLocale'
-import { mountMap } from '../viz/controller'
+import { mountSpace } from '../viz/controller'
+import type { Summary } from '../viz/drive'
 
-export function MicroAgents() {
+export function VectorSpace() {
   const { messages } = useLocale()
   const stage = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const readout = useRef<HTMLSpanElement>(null)
 
-  const labels = useMemo(
-    () => ({ agent: messages.vizAgent, domains: messages.vizDomains, step: messages.vizStep }),
+  const format = useMemo(
+    () => (summary: Summary) =>
+      `${messages.vizRound} ${String(summary.round).padStart(4, '0')} · ${messages.vizPods} ${summary.pods} · ${messages.vizFlagged} ${summary.flagged}`,
     [messages],
   )
 
@@ -20,32 +22,31 @@ export function MicroAgents() {
       readout: readout.current,
     }
     if (!host.stage || !host.canvas || !host.readout) return undefined
-    return mountMap({
+    return mountSpace({
       stage: host.stage,
       canvas: host.canvas,
       readout: host.readout,
-      labels,
+      format,
     })
-  }, [labels])
+  }, [format])
 
   return (
     <div className="hero-visual">
       <figure className="viz">
         <div className="viz-stage" ref={stage}>
           <canvas ref={canvas} role="img" aria-label={messages.vizAria} />
-          <p className="viz-math viz-equation" aria-hidden="true">
-            L(<i>x</i>) = −ln Σ<sub>i</sub> w<sub>i</sub> exp(−½ (<i>x</i> − μ<sub>i</sub>)<sup>T</sup> Σ<sub>i</sub>
-            <sup>−1</sup> (<i>x</i> − μ<sub>i</sub>))
+          <p className="viz-math viz-vector" aria-hidden="true">
+            <i>v</i> = (cpu, mem, io) ∈ ℝ<sup>3</sup>
           </p>
-          <p className="viz-math viz-gradient" aria-hidden="true">
-            ∇L(<i>x</i>) = Σ<sub>i</sub> γ<sub>i</sub>(<i>x</i>) Σ<sub>i</sub>
-            <sup>−1</sup> (<i>x</i> − μ<sub>i</sub>)
+          <p className="viz-math viz-norm" aria-hidden="true">
+            ‖<i>v</i>‖ = √(cpu<sup>2</sup> + mem<sup>2</sup> + io<sup>2</sup>)
           </p>
-          <p className="viz-math viz-update" aria-hidden="true">
-            <i>x</i> ← <i>x</i> − η∇L(<i>x</i>) + √(2T) ξ
+          <p className="viz-math viz-score" aria-hidden="true">
+            <i>z</i> = (<i>x</i> − med) / (1.4826 · MAD)
           </p>
-          <p className="viz-math viz-rates" aria-hidden="true">
-            η = 0.042 · T = 0.0025
+          <p className="viz-math viz-rule" aria-hidden="true">
+            |<i>z</i>| &gt; <i>z</i>
+            <sub>w</sub> → flag
           </p>
           <p className="viz-math viz-readout" aria-hidden="true">
             <span ref={readout} />

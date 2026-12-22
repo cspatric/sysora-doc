@@ -1,31 +1,67 @@
 import type { Camera } from '../lib/camera.ts'
-import { planFlight } from '../lib/flight.ts'
-import type { Flow } from '../lib/flow.ts'
+import { AXES, sampleFleet, trailOf, type Slot } from '../lib/fleet.ts'
+import { planSway } from '../lib/sway.ts'
 import type { Margins } from '../lib/view.ts'
-import type { Labels } from './actors.ts'
-import { drawCallouts3d, drawRings3d, drawSpiders3d, drawTrails3d } from './actors3d.ts'
-import type { Renderer } from './drive.ts'
-import { createContours, drawAxes, drawFloor, drawLegend, drawMesh, drawOriginVectors } from './blueprint.ts'
-import { drawProbe3d } from './probe3d.ts'
-import type { Scene } from './scene.ts'
+import { bandFace } from '../lib/world.ts'
+import { drawBand, drawBaseline } from './band.ts'
+import type { Renderer, Summary } from './drive.ts'
+import { drawAxes, drawFloor } from './grid.ts'
+import { obstaclesOf } from './obstacles.ts'
+import { nearest, type Candidate } from './pick.ts'
+import {
+  CUBE_HALF,
+  drawCubes,
+  drawProjection,
+  drawRings,
+  drawTrail,
+  drawVectors,
+  place,
+  type Placed,
+} from './pods.ts'
+import { drawTag, type Choice, type Extent, type Obstacle, type Tag } from './tag.ts'
+import { pixelSize, type Viewpoint } from './viewpoint.ts'
 
 interface Plan {
   at: (seconds: number) => Camera
-  width: number
-  height: number
-  compact: boolean
+  extent: Extent
+}
+
+interface Remembered {
+  choice: Choice
+  at: number
 }
 
 const COMPACT_WIDTH = 480
-const MARGINS: Margins = { left: 12, right: 12, top: 28, bottom: 22 }
-const COMPACT_MARGINS: Margins = { left: 8, right: 8, top: 24, bottom: 20 }
+const MARGINS: Margins = { left: 30, right: 36, top: 30, bottom: 52 }
+const COMPACT_MARGINS: Margins = { left: 20, right: 26, top: 26, bottom: 40 }
+const TRAIL_SPAN = 2.4
+const TRAIL_POINTS = 10
+const HOVER_REACH = 16
+const SPOT_SPAN = 2.2
+const SPOT_FADE = 0.3
+const MEMORY_SPAN = 0.3
+const EMPTY: Summary = { round: 0, pods: 0, flagged: 0 }
 
-export function createSpaceRenderer(canvas: HTMLCanvasElement, flow: Flow, labels: Labels): Renderer | null {
+function signed(value: number): string {
+  return `${value < 0 ? '−' : '+'}${Math.abs(value).toFixed(1)}`
+}
+
+function tagOf(entry: Placed): Tag {
+  const { frame } = entry
+  const percent = (slot: Slot) => Math.round(frame.reading[slot] * 100)
+  if (frame.status !== 'Running') return { title: frame.name, subtitle: frame.status, flagged: frame.flagged }
+  if (frame.flagged) {
+    return { title: frame.name, subtitle: `${AXES[frame.axis]} z ${signed(frame.z[frame.axis])}`, flagged: true }
+  }
+  return { title: frame.name, subtitle: `cpu ${percent(0)}%  mem ${percent(1)}%  io ${percent(2)}%`, flagged: false }
+}
+
+export function createSpaceRenderer(canvas: HTMLCanvasElement): Renderer | null {
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
 
-  const drawContours = createContours()
   let plan: Plan | null = null
+  const remembered = new Map<number, Remembered>()
 
   return {
     resize(width, height, ratio) {
@@ -34,29 +70,63 @@ export function createSpaceRenderer(canvas: HTMLCanvasElement, flow: Flow, label
       canvas.height = Math.round(height * ratio)
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
       const margins = compact ? COMPACT_MARGINS : MARGINS
-      plan = { at: planFlight({ width, height, rotated: height > width * 1.15, margins }), width, height, compact }
+      plan = { at: planSway({ width, height, margins }), extent: { width, height, compact } }
     },
 
-    paint({ time, presence, sample, pointer, palette }) {
-      if (!plan) return
-      const camera = plan.at(time)
-      const scene: Scene = { camera, field: sample.field, palette, compact: plan.compact }
-      ctx.clearRect(0, 0, plan.width, plan.height)
-      drawFloor(ctx, scene)
-      drawMesh(ctx, scene)
-      drawContours(ctx, scene)
-      drawAxes(ctx, scene)
-      drawOriginVectors(ctx, scene, sample)
-      if (presence > 0) {
-        ctx.globalAlpha = presence
-        drawTrails3d(ctx, scene, flow, sample)
-        drawRings3d(ctx, scene, sample, time)
-        drawSpiders3d(ctx, scene, sample, time)
-        drawCallouts3d(ctx, scene, sample, labels, time)
+    paint({ time, pointer, palette }) {
+      if (!plan) return EMPTY
+      const { extent } = plan
+      const view: Viewpoint = { camera: plan.at(time), palette, compact: extent.compact }
+      const fleet = sampleFleet(time)
+      const placed = place(view, fleet.pods)
+
+      const candidates: Candidate[] = placed.map((entry) => ({
+        index: entry.index,
+        at: entry.at,
+        reach: Math.max(HOVER_REACH, pixelSize(view, CUBE_HALF * 2, entry.at.depth)),
+      }))
+      const hovered = nearest(candidates, pointer)
+      const flagged = placed.filter((entry) => entry.frame.flagged)
+      const focus = new Set<number>(flagged.map((entry) => entry.index))
+      if (hovered !== null) focus.add(hovered)
+      const focused = placed.filter((entry) => focus.has(entry.index))
+
+      const lit = flagged.map((entry) => bandFace(entry.frame.axis, entry.frame.z[entry.frame.axis] > 0))
+      const pulse = 0.5 + 0.5 * Math.sin(time * 4)
+
+      ctx.clearRect(0, 0, extent.width, extent.height)
+      drawFloor(ctx, view)
+      drawAxes(
+        ctx,
+        view,
+        focused.map((entry) => entry.frame.reading),
+      )
+      drawBand(ctx, view, lit, pulse)
+      drawBaseline(ctx, view)
+      for (const entry of focused) drawProjection(ctx, view, entry.frame.reading, entry.frame.flagged)
+      drawVectors(ctx, view, placed)
+      for (const entry of flagged) drawTrail(ctx, view, trailOf(entry.index, time, TRAIL_SPAN, TRAIL_POINTS))
+      drawCubes(ctx, view, placed, focus)
+      drawRings(ctx, view, placed, time)
+      const taken: Obstacle[] = obstaclesOf(view, placed, lit)
+      const label = (entry: Placed, slot: number): void => {
+        const memory = remembered.get(entry.index)
+        const previous = memory && time >= memory.at && time - memory.at <= MEMORY_SPAN ? memory.choice : undefined
+        const drawn = drawTag(ctx, palette, tagOf(entry), entry.at, extent, slot, taken, previous)
+        taken.push(...drawn.footprint)
+        remembered.set(entry.index, { choice: drawn.choice, at: time })
+      }
+      focused.forEach(label)
+
+      const spot = placed.find((entry) => entry.index === Math.floor(time / SPOT_SPAN) % fleet.pods.length)
+      if (spot && !focus.has(spot.index)) {
+        const into = time % SPOT_SPAN
+        ctx.globalAlpha = Math.min(1, into / SPOT_FADE, (SPOT_SPAN - into) / SPOT_FADE) * spot.frame.presence
+        label(spot, focused.length)
         ctx.globalAlpha = 1
       }
-      if (pointer) drawProbe3d(ctx, scene, pointer, sample)
-      drawLegend(ctx, scene, sample, labels)
+
+      return { round: fleet.round, pods: fleet.pods.length, flagged: fleet.flagged }
     },
 
     invalidate() {},

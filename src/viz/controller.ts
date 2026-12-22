@@ -1,19 +1,17 @@
-import { buildFlow } from '../lib/flow.ts'
-import type { Labels } from './actors.ts'
-import { drive } from './drive.ts'
+import { START_AT, STILL_AT } from '../lib/fleet.ts'
+import { drive, type Summary } from './drive.ts'
 import { createSpaceRenderer } from './space.ts'
 
-export interface MapParts {
+export interface SpaceParts {
   canvas: HTMLCanvasElement
   stage: HTMLElement
   readout: HTMLElement
-  labels: Labels
+  format: (summary: Summary) => string
 }
 
-export function mountMap(parts: MapParts): () => void {
-  const { canvas, stage, readout, labels } = parts
-  const flow = buildFlow()
-  const renderer = createSpaceRenderer(canvas, flow, labels)
+export function mountSpace(parts: SpaceParts): () => void {
+  const { canvas, stage, readout, format } = parts
+  const renderer = createSpaceRenderer(canvas)
   if (!renderer) return () => undefined
-  return drive({ stage, readout, labels }, flow, renderer)
+  return drive({ stage, readout, format }, renderer, { start: START_AT, still: STILL_AT })
 }

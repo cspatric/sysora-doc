@@ -10,9 +10,9 @@ import { Connect } from './Connect'
 import { FutureAgent } from './FutureAgent'
 import { Icon } from './Icon'
 import { Lead } from './Lead'
-import { MicroAgents } from './MicroAgents'
 import { FinalCall, HowItWorks, Principles, Proof, SmallModels } from './Pitch'
 import { SetupPrompt } from './SetupPrompt'
+import { VectorSpace } from './VectorSpace'
 import { VideoSection } from './VideoSection'
 
 export function Landing() {
@@ -43,7 +43,7 @@ export function Landing() {
             {messages.versionLabel} <strong>{site.version}</strong>
           </p>
         </div>
-        <MicroAgents />
+        <VectorSpace />
       </section>
 
       <div className="showcase">

@@ -126,9 +126,9 @@ export interface Messages {
   videoFrameTitle: string
   videoUnsupported: string
   vizAria: string
-  vizAgent: string
-  vizDomains: string[]
-  vizStep: string
+  vizRound: string
+  vizPods: string
+  vizFlagged: string
   connectTitle: string
   connectLead: string
   connectClients: string
@@ -282,10 +282,11 @@ const en: Messages = {
   videoPlay: 'Play the presentation video',
   videoFrameTitle: 'Sysora presentation video',
   videoUnsupported: 'Your browser cannot play this video.',
-  vizAria: 'Animated three-dimensional map of a loss landscape with three basins, seen from a slowly swaying camera. Small spiders, the micro-agents, walk down the gradient and gather around three labeled agents, each one watching one signal, and then the run starts again. Moving the pointer over the map shows the gradient and the path downhill from that point.',
-  vizAgent: 'agent',
-  vizDomains: ['memory', 'disk', 'network'],
-  vizStep: 'step',
+  vizAria:
+    'Animated three-dimensional vector space with axes for cpu, memory and io. Six pods are points in it, each joined to the origin by a vector, and a dashed box marks their normal band. One pod at a time leaves the band along one axis, is flagged, and then comes back, sometimes after a restart. Moving the pointer over a pod shows its readings.',
+  vizRound: 'round',
+  vizPods: 'pods',
+  vizFlagged: 'flagged',
   connectTitle: 'Connect your AI agent',
   connectLead: 'Let Claude, Cursor or any MCP client read these docs, so it installs and uses Sysora from the real pages instead of guessing.',
   connectClients: 'AI client',
@@ -439,10 +440,11 @@ const pt: Messages = {
   videoPlay: 'Reproduzir o vídeo de apresentação',
   videoFrameTitle: 'Vídeo de apresentação do Sysora',
   videoUnsupported: 'Seu navegador não consegue reproduzir este vídeo.',
-  vizAria: 'Mapa tridimensional animado de uma paisagem de perda com três bacias, visto por uma câmera que balança devagar. Pequenas aranhas, os microagentes, descem o gradiente e se reúnem em torno de três agentes rotulados, cada um observando um sinal, e depois a execução recomeça. Mover o ponteiro sobre o mapa mostra o gradiente e o caminho morro abaixo a partir daquele ponto.',
-  vizAgent: 'agente',
-  vizDomains: ['memória', 'disco', 'rede'],
-  vizStep: 'passo',
+  vizAria:
+    'Espaço vetorial tridimensional animado com eixos de cpu, memória e io. Seis pods são pontos nele, cada um ligado à origem por um vetor, e uma caixa tracejada marca a faixa normal. Um pod por vez sai da faixa ao longo de um eixo, é sinalizado e volta, às vezes depois de um reinício. Passar o ponteiro sobre um pod mostra suas leituras.',
+  vizRound: 'rodada',
+  vizPods: 'pods',
+  vizFlagged: 'sinalizados',
   connectTitle: 'Conecte seu agente de IA',
   connectLead: 'Deixe o Claude, o Cursor ou qualquer cliente MCP ler esta documentação, para instalar e usar o Sysora a partir das páginas reais, sem adivinhar.',
   connectClients: 'Cliente de IA',
@@ -641,10 +643,11 @@ const es: Messages = {
   videoPlay: 'Reproducir el vídeo de presentación',
   videoFrameTitle: 'Vídeo de presentación de Sysora',
   videoUnsupported: 'Tu navegador no puede reproducir este vídeo.',
-  vizAria: 'Mapa tridimensional animado de un paisaje de pérdida con tres cuencas, visto desde una cámara que se balancea despacio. Pequeñas arañas, los microagentes, bajan por el gradiente y se reúnen alrededor de tres agentes etiquetados, cada uno observando una señal, y después la ejecución empieza de nuevo. Mover el puntero sobre el mapa muestra el gradiente y el camino cuesta abajo desde ese punto.',
-  vizAgent: 'agente',
-  vizDomains: ['memoria', 'disco', 'red'],
-  vizStep: 'paso',
+  vizAria:
+    'Espacio vectorial tridimensional animado con ejes de cpu, memoria e io. Seis pods son puntos en él, cada uno unido al origen por un vector, y una caja discontinua marca la banda normal. Un pod a la vez sale de la banda a lo largo de un eje, se marca y vuelve, a veces tras un reinicio. Pasar el puntero sobre un pod muestra sus lecturas.',
+  vizRound: 'ronda',
+  vizPods: 'pods',
+  vizFlagged: 'marcados',
   connectTitle: 'Conecta tu agente de IA',
   connectLead: 'Deja que Claude, Cursor o cualquier cliente MCP lea esta documentación, para instalar y usar Sysora desde las páginas reales, sin adivinar.',
   connectClients: 'Cliente de IA',

@@ -1,6 +1,6 @@
 import { advanceCrawler, createCrawler, sizeOf, strike, type Crawler } from '../lib/crawler.ts'
 import { CYCLE_LENGTH, gait } from '../lib/spider.ts'
-import { knockout } from './actors.ts'
+import { knockout } from './draw.ts'
 import { readPalette, withAlpha, type Palette } from './palette.ts'
 import { drawSpiderSprite } from './spiderSprite.ts'
 

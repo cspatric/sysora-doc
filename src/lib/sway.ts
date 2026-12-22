@@ -20,8 +20,8 @@ const AZIMUTH_SAMPLES = 17
 const ELEVATION_SAMPLES = 7
 
 export const SWAY = {
-  azimuth: { centre: 0.62, swing: 0.32, period: 36, phase: -0.75 },
-  elevation: { centre: 0.52, swing: 0.1, period: 24, phase: 1.3 },
+  azimuth: { centre: 0.8, swing: 0.2, period: 36, phase: -0.75 },
+  elevation: { centre: 0.45, swing: 0.1, period: 24, phase: 1.3 },
 } as const
 
 export const FIGURE_POINTS: readonly Vec3[] = [...FLOOR_CORNERS, ...AXIS_TIPS, ...PEAKS]
